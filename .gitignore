@@ -1,0 +1,17 @@
+node_modules/
+.next/
+dist/
+target/
+.anchor/
+test-ledger/
+*.db
+*.db-journal
+.env
+.env.*
+!.env.example
+*.keypair.json
+id.json
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+data/

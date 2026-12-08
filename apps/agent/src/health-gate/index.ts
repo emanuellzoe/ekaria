@@ -1,0 +1,51 @@
+import { GLOBAL_RULES, type HealthResult, type PoolSnapshot } from "@ekaria/shared";
+import { askJson, claudeEnabled } from "../claude.js";
+import { logger } from "../log.js";
+import { computeFactors, deterministicReason, scoreFromFactors } from "./score.js";
+
+const log = logger("health-gate");
+
+export function scorePool(p: PoolSnapshot): HealthResult {
+  const factors = computeFactors(p);
+  const score = scoreFromFactors(factors);
+  return {
+    mint: p.baseMint,
+    pool: p.address,
+    score,
+    factors,
+    reason: deterministicReason(p, factors, score),
+    updatedAt: Date.now(),
+  };
+}
+
+export const isRejected = (h: HealthResult) => h.score < GLOBAL_RULES.rejectBelowScore;
+
+/**
+ * Claude menulis alasan 1–2 kalimat. Skor TIDAK diubah Claude.
+ * Dipanggil hanya untuk token kandidat (hemat biaya), sisanya pakai alasan deterministik.
+ */
+export async function explain(p: PoolSnapshot, h: HealthResult): Promise<HealthResult> {
+  if (!claudeEnabled()) return h;
+  try {
+    const out = await askJson<{ reason: string }>(
+      "Kamu analis risiko token Solana. Tulis alasan skor kesehatan dalam 1–2 kalimat Bahasa Indonesia yang lugas.",
+      JSON.stringify({
+        token: p.name,
+        score: h.score,
+        factors: h.factors,
+        liquidityUsd: p.liquidityUsd,
+        volume24hUsd: p.volume24hUsd,
+        priceChange24hPct: p.priceChange24hPct,
+        buys24h: p.buys24h,
+        sells24h: p.sells24h,
+        createdAt: p.createdAt,
+        format: { reason: "string" },
+      }),
+      200,
+    );
+    return { ...h, reason: out.reason.slice(0, 280) };
+  } catch (e) {
+    log.warn("Claude gagal, pakai alasan deterministik", String(e));
+    return h;
+  }
+}

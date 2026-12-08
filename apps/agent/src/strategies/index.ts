@@ -1,0 +1,90 @@
+import type { GridParams, RegimeSignals, TrendParams } from "@ekaria/shared";
+import { trendScore } from "../regime-brain/classify.js";
+
+export interface Position {
+  mint: string;
+  pool: string;
+  qty: number; // jumlah token
+  entryPrice: number;
+  peakPrice: number;
+  costUsd: number;
+  openedAt: number;
+  mode: "trend" | "grid";
+  gridFilled?: number[]; // indeks level grid yang terisi
+}
+
+export interface OrderIntent {
+  side: "buy" | "sell";
+  mint: string;
+  pool: string;
+  sizeUsd: number; // untuk buy
+  qty?: number; // untuk sell (jumlah token)
+  reason: string;
+  strategy?: "trend" | "grid";
+  gridLevel?: number;
+}
+
+/** Trend mode: masuk saat skor sinyal ≥ ambang; keluar via TP / SL / trailing. */
+export function trendOrders(
+  mint: string,
+  pool: string,
+  price: number,
+  signals: RegimeSignals,
+  p: TrendParams,
+  budgetUsd: number,
+  pos: Position | undefined,
+): OrderIntent[] {
+  if (!pos) {
+    const s = trendScore(signals);
+    return s >= p.entryThreshold
+      ? [{ side: "buy", mint, pool, sizeUsd: budgetUsd, reason: `trend entry, skor sinyal ${s.toFixed(2)}` }]
+      : [];
+  }
+  const ch = ((price - pos.entryPrice) / pos.entryPrice) * 100;
+  const fromPeak = ((pos.peakPrice - price) / pos.peakPrice) * 100;
+  if (ch >= p.takeProfitPct) return [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason: `take-profit ${ch.toFixed(1)}%` }];
+  if (ch <= -p.stopLossPct) return [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason: `stop-loss ${ch.toFixed(1)}%` }];
+  if (ch > 0 && fromPeak >= p.trailingStopPct)
+    return [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason: `trailing stop ${fromPeak.toFixed(1)}% dari puncak` }];
+  return [];
+}
+
+export function gridLevels(g: GridParams): number[] {
+  const step = (g.upper - g.lower) / g.levels;
+  return Array.from({ length: g.levels + 1 }, (_, i) => g.lower + step * i);
+}
+
+/**
+ * Grid mode (sederhana, cocok untuk siklus 5 menit):
+ * beli 1 slot saat harga turun ke level di bawah tengah yang belum terisi,
+ * jual slot itu saat harga naik ≥ satu level di atasnya.
+ */
+export function gridOrders(
+  mint: string,
+  pool: string,
+  price: number,
+  g: GridParams,
+  budgetUsd: number,
+  pos: Position | undefined,
+): OrderIntent[] {
+  const levels = gridLevels(g);
+  const slotUsd = budgetUsd / Math.ceil(g.levels / 2);
+  const filled = new Set(pos?.gridFilled ?? []);
+  const mid = Math.floor(levels.length / 2);
+
+  for (const i of filled) {
+    if (price >= levels[i + 1]!) {
+      const qty = pos ? pos.qty / Math.max(filled.size, 1) : 0;
+      return [{ side: "sell", mint, pool, sizeUsd: 0, qty, reason: `grid sell level ${i}→${i + 1}`, strategy: "grid", gridLevel: i }];
+    }
+  }
+  for (let i = mid - 1; i >= 0; i--) {
+    if (!filled.has(i) && price <= levels[i]!) {
+      return [{ side: "buy", mint, pool, sizeUsd: slotUsd, reason: `grid buy level ${i}`, strategy: "grid", gridLevel: i }];
+    }
+  }
+  if (price < g.lower * 0.97 && pos) {
+    return [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason: "harga keluar dari band bawah, tutup grid" }];
+  }
+  return [];
+}

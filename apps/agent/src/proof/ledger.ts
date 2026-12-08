@@ -1,0 +1,126 @@
+import { AnchorProvider, BN, Program, Wallet, utils, type Idl } from "@coral-xyz/anchor";
+import { Connection, Keypair, PublicKey } from "@solana/web3.js";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { hashBytes, hashHex, type Decision, type Mode, type Outcome, type PresetName } from "@ekaria/shared";
+import { config } from "../config.js";
+import { logger } from "../log.js";
+
+const log = logger("proof");
+
+const IDL_PATH = fileURLToPath(new URL("../../../../target/idl/ekaria_ledger.json", import.meta.url));
+
+const MODE_CODE: Record<Mode, number> = { trend: 0, grid: 1, halt: 2 };
+const PRESET_CODE: Record<PresetName, number> = { safe: 0, balanced: 1, aggressive: 2 };
+
+/** USD → pico-USD (u64). */
+export const toPico = (usd: number) => new BN(BigInt(Math.max(0, Math.round(usd * 1e12))).toString());
+/** USD → micro-USD (u64). */
+export const toMicro = (usd: number) => new BN(Math.max(0, Math.round(usd * 1e6)).toString());
+
+export interface Ledger {
+  readonly kind: "onchain" | "local";
+  ensureAgent(preset: PresetName): Promise<void>;
+  nextSeq(): Promise<number>;
+  commit(d: Decision): Promise<{ hash: string; sig: string | null }>;
+  attest(o: Outcome): Promise<string | null>;
+  updateHealth(mint: string, score: number, reason: string): Promise<string | null>;
+  nextRescueSeq(): Promise<number>;
+  recordRescue(seq: number, mint: string, liqBefore: number, liqAfter: number, exitPrice: number): Promise<string | null>;
+  finalizeRescue(seq: number, priceAfter1h: number): Promise<string | null>;
+  setStatus(halted: boolean): Promise<string | null>;
+}
+
+export function loadKeypair(path = config.OPERATOR_KEYPAIR_PATH): Keypair {
+  const raw = JSON.parse(readFileSync(path, "utf8")) as number[];
+  return Keypair.fromSecretKey(Uint8Array.from(raw));
+}
+
+/** Ledger lokal untuk mode dry: hanya hitung hash, tidak menyentuh jaringan. */
+class LocalLedger implements Ledger {
+  readonly kind = "local" as const;
+  private seq = 0;
+  private rescueSeq = 0;
+  async ensureAgent() {}
+  async nextSeq() { return this.seq; }
+  async commit(d: Decision) { this.seq = d.seq + 1; return { hash: hashHex(d), sig: null }; }
+  async attest() { return null; }
+  async updateHealth() { return null; }
+  async nextRescueSeq() { return this.rescueSeq; }
+  async recordRescue(seq: number) { this.rescueSeq = seq + 1; return null; }
+  async finalizeRescue() { return null; }
+  async setStatus() { return null; }
+}
+
+class OnchainLedger implements Ledger {
+  readonly kind = "onchain" as const;
+  readonly agentPda: PublicKey;
+  constructor(private program: Program, private authority: Keypair) {
+    [this.agentPda] = PublicKey.findProgramAddressSync([Buffer.from("agent"), authority.publicKey.toBuffer()], program.programId);
+  }
+  private get m() { return this.program.methods as any; } // IDL dimuat dinamis
+  private async agent(): Promise<any | null> {
+    return (this.program.account as any).agent.fetchNullable(this.agentPda);
+  }
+
+  async ensureAgent(preset: PresetName) {
+    if (await this.agent()) return;
+    const sig = await this.m.initAgent(PRESET_CODE[preset]).accounts({ authority: this.authority.publicKey }).rpc();
+    log.info("akun Agent dibuat", { pda: this.agentPda.toBase58(), sig });
+  }
+  async nextSeq() { return Number((await this.agent()).commitCount); }
+  async nextRescueSeq() { return Number((await this.agent()).rescueCount); }
+
+  async commit(d: Decision) {
+    const hash = hashBytes(d);
+    const sig = await this.m
+      .commitDecision(new BN(d.seq), Array.from(hash), MODE_CODE[d.mode], new PublicKey(d.token))
+      .accounts({ authority: this.authority.publicKey })
+      .rpc();
+    return { hash: Buffer.from(hash).toString("hex"), sig };
+  }
+
+  async attest(o: Outcome) {
+    const sigBytes = o.swapSig ? Array.from(utils.bytes.bs58.decode(o.swapSig)) : new Array(64).fill(0);
+    return this.m
+      .attestOutcome(new BN(o.seq), sigBytes, toPico(o.priceIn), toPico(o.priceOut), toMicro(o.sizeUsd), Math.round(o.pnlBps))
+      .accounts({ authority: this.authority.publicKey })
+      .rpc();
+  }
+
+  async updateHealth(mint: string, score: number, reason: string) {
+    return this.m
+      .updateHealth(new PublicKey(mint), score, Array.from(hashBytes(reason)))
+      .accounts({ authority: this.authority.publicKey })
+      .rpc();
+  }
+
+  async recordRescue(seq: number, mint: string, liqBefore: number, liqAfter: number, exitPrice: number) {
+    return this.m
+      .recordRescue(new BN(seq), new PublicKey(mint), toMicro(liqBefore), toMicro(liqAfter), toPico(exitPrice))
+      .accounts({ authority: this.authority.publicKey })
+      .rpc();
+  }
+
+  async finalizeRescue(seq: number, priceAfter1h: number) {
+    return this.m.finalizeRescue(new BN(seq), toPico(priceAfter1h)).accounts({ authority: this.authority.publicKey }).rpc();
+  }
+
+  async setStatus(halted: boolean) {
+    return this.m.setStatus(halted ? 1 : 0).accounts({ authority: this.authority.publicKey }).rpc();
+  }
+}
+
+export function createLedger(): Ledger {
+  if (config.RUN_MODE === "dry") return new LocalLedger();
+  if (!existsSync(IDL_PATH)) throw new Error(`IDL tidak ada di ${IDL_PATH}. Jalankan 'anchor build' dulu.`);
+  if (!config.LEDGER_PROGRAM_ID) throw new Error("LEDGER_PROGRAM_ID kosong");
+
+  const idl = JSON.parse(readFileSync(IDL_PATH, "utf8")) as Idl;
+  idl.address = config.LEDGER_PROGRAM_ID;
+  const authority = loadKeypair();
+  const conn = new Connection(config.ledgerRpc, "confirmed");
+  const provider = new AnchorProvider(conn, new Wallet(authority), { commitment: "confirmed" });
+  log.info("ledger on-chain", { rpc: config.ledgerRpc, program: idl.address, authority: authority.publicKey.toBase58() });
+  return new OnchainLedger(new Program(idl, provider), authority);
+}

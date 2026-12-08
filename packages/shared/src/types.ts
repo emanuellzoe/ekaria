@@ -1,0 +1,111 @@
+export type RunMode = "dry" | "paper" | "live";
+export type PresetName = "safe" | "balanced" | "aggressive";
+export type Regime = "trend" | "range" | "danger";
+export type Mode = "trend" | "grid" | "halt";
+
+/** Pool Solana yang sudah dinormalisasi dari CoinGecko on-chain. */
+export interface PoolSnapshot {
+  address: string;
+  name: string;
+  baseMint: string;
+  quoteMint: string;
+  priceUsd: number;
+  liquidityUsd: number;
+  volume24hUsd: number;
+  priceChange24hPct: number;
+  createdAt: string | null;
+  buys24h: number;
+  sells24h: number;
+  buys5m: number;
+  sells5m: number;
+  fetchedAt: number;
+}
+
+export interface Candle {
+  t: number; // unix detik
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+  v: number;
+}
+
+export interface HealthFactors {
+  liquidity: number;
+  volumeRatio: number;
+  age: number;
+  volatility: number;
+  flow: number;
+}
+
+export interface HealthResult {
+  mint: string;
+  pool: string;
+  score: number; // 0-100
+  factors: HealthFactors;
+  reason: string;
+  updatedAt: number;
+}
+
+export interface RegimeSignals {
+  emaFast: number;
+  emaSlow: number;
+  macdHist: number;
+  rsi: number;
+  bbPosition: number; // 0 = band bawah, 1 = band atas
+  bbWidthPct: number;
+  volatility24hPct: number;
+  globalMcapChange24hPct: number;
+}
+
+export interface TrendParams {
+  entryThreshold: number;
+  takeProfitPct: number;
+  stopLossPct: number;
+  trailingStopPct: number;
+}
+
+export interface GridParams {
+  levels: number; // 6-10
+  lower: number;
+  upper: number;
+  spacingPct: number;
+}
+
+/** Isi lengkap keputusan; hash-nya yang di-commit on-chain. */
+export interface Decision {
+  agent: string;
+  seq: number;
+  mode: Mode;
+  regime: Regime;
+  token: string; // mint
+  pool: string;
+  params: TrendParams | GridParams | null;
+  reason: string;
+  router: "claude" | "deterministic";
+  timestamp: number; // unix ms
+}
+
+export interface Outcome {
+  seq: number;
+  swapSig: string | null;
+  side: "buy" | "sell" | "none";
+  priceIn: number;
+  priceOut: number;
+  sizeUsd: number;
+  pnlBps: number;
+  simulated: boolean;
+}
+
+export interface RescueEvent {
+  seq: number;
+  mint: string;
+  pool: string;
+  trigger: "liquidity_drop" | "health_drop" | "sell_pressure" | "data_unavailable";
+  liqBefore: number;
+  liqAfter: number;
+  exitPrice: number;
+  priceAfter1h: number | null;
+  timestamp: number;
+  txSig: string | null;
+}

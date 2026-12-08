@@ -1,0 +1,20 @@
+[package]
+name = "ekaria_ledger"
+version = "0.1.0"
+description = "Ekaria: commit/attest ledger for agent decisions, health scores and Rug Shield rescues"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "ekaria_ledger"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { version = "0.31.1", features = ["init-if-needed"] }

@@ -1,0 +1,27 @@
+{
+  "name": "@ekaria/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "start": "tsx --env-file-if-exists=../../.env src/index.ts",
+    "day1": "tsx --env-file-if-exists=../../.env src/scripts/day1-check.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.60.0",
+    "@coral-xyz/anchor": "^0.31.1",
+    "@fastify/cors": "^11.0.0",
+    "@solana/web3.js": "^1.98.0",
+    "@ekaria/shared": "workspace:*",
+    "fastify": "^5.4.0",
+    "technicalindicators": "^3.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

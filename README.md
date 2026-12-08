@@ -1,0 +1,59 @@
+# Ekaria
+
+An AI agent that trades long-tail Solana tokens. It trades only healthy tokens, switches strategy with market conditions, locks every decision on-chain before it trades, and exits a position as soon as pool liquidity is pulled.
+
+Built for **Long Tail (CoinGecko API × Superteam)**, AI agents track.
+
+| Layer | What it does |
+| --- | --- |
+| **Health Gate** | Scores Solana pools 0–100 from CoinGecko on-chain data (liquidity, volume/liquidity, pool age, volatility, buy/sell flow). Tokens below 60 are rejected. Claude writes the reason. |
+| **Regime Brain** | Every 5 minutes: EMA 9/21, MACD, RSI, Bollinger and global sentiment → Trend / Grid / Halt. Claude routes; a deterministic classifier takes over on timeout. 30-minute hysteresis. |
+| **Proof Layer** | `hash(decision)` is committed to the `ekaria_ledger` program before any trade, then the outcome is attested. The public Verifier recomputes the hash in the browser. |
+| **Rug Shield** | Watches held pools. Liquidity −30% in 5 min, health < 40, or > 80% sells → sell to USDC (≤ 5% slippage) and record a rescue on-chain. |
+
+## Layout
+
+```
+packages/shared            types, risk presets, canonical hashing (agent + web)
+apps/agent                 Node agent: market-data, health-gate, regime-brain,
+                           strategies, risk, executor (Jupiter), proof, rug-shield, api
+apps/web                   Next.js: Overview, Token checker, Rug Shield feed, Verifier, Console
+programs/ekaria_ledger   Anchor program (commit / attest / health / rescue)
+tests/                     Anchor tests
+```
+
+## Run
+
+Requirements: Node ≥ 22.5 (uses the built-in `node:sqlite`), pnpm, Rust, Solana CLI, Anchor 0.31.
+
+```bash
+pnpm install
+cp .env.example .env              # fill in COINGECKO_API_KEY, ANTHROPIC_API_KEY, OPERATOR_TOKEN
+pnpm day1                         # check CoinGecko + Jupiter endpoints
+
+# dry mode: no network writes, local hashes only
+RUN_MODE=dry pnpm agent
+
+# program
+anchor keys sync && anchor build && anchor test
+anchor deploy --provider.cluster devnet   # then set LEDGER_PROGRAM_ID
+
+# paper mode: live prices, simulated fills, commits on devnet
+RUN_MODE=paper pnpm agent
+
+# web
+cp apps/web/.env.example apps/web/.env.local
+pnpm web
+```
+
+Run modes: `dry` (no network writes), `paper` (live prices, simulated fills, commits on devnet), `live` (mainnet, small capital).
+
+## Safety
+
+- Guardrails live in `apps/agent/src/risk/guard.ts` and are checked before every order. Claude cannot bypass them.
+- No trade happens without a successful on-chain commit.
+- Keys stay in `.env` on the operator machine and never reach the web app. Run `gitleaks detect` before making the repo public.
+
+## Credits
+
+Data by [CoinGecko API](https://www.coingecko.com/en/api). Swaps via Jupiter. Concepts inspired by Gridora and Neural Alpha (BNB Hack: AI Trading Agent Edition); no code was copied.
