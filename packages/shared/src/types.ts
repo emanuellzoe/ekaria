@@ -72,6 +72,33 @@ export interface GridParams {
   spacingPct: number;
 }
 
+/** Snapshot data yang dipakai untuk memutuskan, supaya setiap angka bisa dilacak ke sumbernya. */
+export interface DecisionInputs {
+  source: "coingecko";
+  pool: {
+    address: string;
+    priceUsd: number;
+    liquidityUsd: number;
+    volume24hUsd: number;
+    priceChange24hPct: number;
+    buys24h: number;
+    sells24h: number;
+    fetchedAt: number;
+  };
+  health: { score: number; factors: HealthFactors };
+  signals: RegimeSignals | null;
+  lastCandleT: number | null;
+  candles: number;
+}
+
+export interface OrderPlan {
+  side: "buy" | "sell";
+  sizeUsd: number;
+  qty?: number;
+  reason: string;
+  strategy: "trend" | "grid" | "exit";
+}
+
 /** Isi lengkap keputusan; hash-nya yang di-commit on-chain. */
 export interface Decision {
   agent: string;
@@ -83,6 +110,9 @@ export interface Decision {
   params: TrendParams | GridParams | null;
   reason: string;
   router: "claude" | "deterministic";
+  inputs: DecisionInputs;
+  /** Order yang akan dieksekusi setelah commit (null = tidak ada trade). */
+  order: OrderPlan | null;
   timestamp: number; // unix ms
 }
 
@@ -101,7 +131,9 @@ export interface RescueEvent {
   seq: number;
   mint: string;
   pool: string;
-  trigger: "liquidity_drop" | "health_drop" | "sell_pressure" | "data_unavailable";
+  trigger: "liquidity_drop" | "health_drop" | "sell_pressure" | "data_unavailable" | "kill_switch";
+  /** true = dari replay data historis, bukan kejadian live. Wajib ditampilkan di UI. */
+  replay?: boolean;
   liqBefore: number;
   liqAfter: number;
   exitPrice: number;

@@ -5,6 +5,9 @@ const schema = z.object({
   RUN_MODE: z.enum(["dry", "paper", "live"]).default("paper"),
   PRESET: z.enum(["safe", "balanced", "aggressive"]).default("safe"),
   CYCLE_MINUTES: z.coerce.number().positive().default(5),
+  /** every_cycle: setiap siklus di-commit (track record penuh). trades_only: hanya siklus yang trade (hemat rent di mainnet). */
+  // "COMMIT_POLICY=" kosong di .env berarti pakai default.
+  COMMIT_POLICY: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["every_cycle", "trades_only"]).optional()),
   COINGECKO_PLAN: z.enum(["pro", "demo"]).default("pro"),
   COINGECKO_API_KEY: z.string().default(""),
   ANTHROPIC_API_KEY: z.string().default(""),
@@ -27,6 +30,8 @@ const parsed = schema.parse(process.env);
 
 export const config = {
   ...parsed,
+  // Default: devnet (paper) gratis → commit tiap siklus; mainnet (live) → hanya saat trade.
+  COMMIT_POLICY: parsed.COMMIT_POLICY ?? (parsed.RUN_MODE === "live" ? "trades_only" : "every_cycle"),
   OPERATOR_KEYPAIR_PATH: parsed.OPERATOR_KEYPAIR_PATH.replace(/^~/, homedir()),
   /** paper commit ke devnet, live ke mainnet, dry tidak menyentuh jaringan. */
   ledgerRpc: parsed.RUN_MODE === "live" ? parsed.SOLANA_RPC_MAINNET : parsed.SOLANA_RPC_DEVNET,

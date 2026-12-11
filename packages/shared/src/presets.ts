@@ -49,7 +49,36 @@ export const GLOBAL_RULES = {
   restartCooldownMs: 2 * 60_000,
   modeHysteresisMs: 30 * 60_000,
   maxPriceImpactPct: 2,
+  /** Grid butuh banyak swap kecil; dengan modal live $50–100 biaya tetap per swap memakan profit. */
+  gridEnabledLive: false,
 } as const;
+
+/**
+ * Definisi "long-tail" Ekaria: token di luar major & stablecoin,
+ * dengan likuiditas di rentang ini. Batas bawah tetap mengikuti preset.
+ */
+export const LONG_TAIL = {
+  maxLiquidityUsd: 2_000_000,
+} as const;
+
+/** Token besar / stablecoin / LST yang bukan long-tail. */
+export const EXCLUDED_MINTS = new Set<string>([
+  "So11111111111111111111111111111111111111112", // wSOL
+  "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", // USDC
+  "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", // USDT
+  "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo", // PYUSD
+  "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA", // USDS
+  "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", // JUP
+  "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So", // mSOL
+  "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn", // JitoSOL
+  "bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1", // bSOL
+  "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij", // cbBTC
+  "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh", // WBTC
+  "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs", // WETH
+]);
+
+export const isLongTailCandidate = (mint: string, liquidityUsd: number, minLiquidityUsd: number) =>
+  !EXCLUDED_MINTS.has(mint) && liquidityUsd >= minLiquidityUsd && liquidityUsd <= LONG_TAIL.maxLiquidityUsd;
 
 /** Trigger Rug Shield (angka awal, disetel ulang hari ke-6). */
 export const RUG_SHIELD = {
@@ -60,6 +89,8 @@ export const RUG_SHIELD = {
   sellWindowMs: 5 * 60_000,
   maxConsecutiveFetchFailures: 3,
   pollIntervalMs: 30_000,
+  /** Token yang pernah di-rescue tidak boleh dibeli lagi (permanen). */
+  blacklistAfterRescue: true,
 } as const;
 
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";

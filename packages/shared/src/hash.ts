@@ -18,3 +18,22 @@ export function hashBytes(value: unknown): Uint8Array {
 export function hashHex(value: unknown): string {
   return bytesToHex(hashBytes(value));
 }
+
+/**
+ * Satu langkah rantai hash, sama persis dengan program on-chain:
+ * head_baru = sha256(head_lama || seq (u64 little-endian) || hash_keputusan)
+ */
+export function chainStep(head: Uint8Array, seq: number, decisionHash: Uint8Array): Uint8Array {
+  const buf = new Uint8Array(32 + 8 + 32);
+  buf.set(head, 0);
+  new DataView(buf.buffer).setBigUint64(32, BigInt(seq), true);
+  buf.set(decisionHash, 40);
+  return sha256(buf);
+}
+
+/** Hitung ujung rantai dari daftar hash keputusan berurutan mulai seq 0. */
+export function chainHead(hashesInOrder: Uint8Array[]): Uint8Array {
+  return hashesInOrder.reduce((h, d, seq) => chainStep(h, seq, d), new Uint8Array(32) as Uint8Array);
+}
+
+export { bytesToHex, hexToBytes } from "@noble/hashes/utils";

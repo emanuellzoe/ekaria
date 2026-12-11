@@ -14,6 +14,8 @@ export interface Status {
   peakEquityUsd: number;
   drawdownPct: number;
   tradesToday: number;
+  commitPolicy: string;
+  blacklisted: number;
   positions: { mint: string; pool: string; qty: number; entryPrice: number; priceUsd: number; valueUsd: number; pnlPct: number; mode: string }[];
   lastMode: { token: string; mode: string; reason: string; router: string } | null;
   lastCycleAt: number;

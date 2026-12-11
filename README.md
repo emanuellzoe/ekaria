@@ -9,7 +9,9 @@ Built for **Long Tail (CoinGecko API × Superteam)**, AI agents track.
 | **Health Gate** | Scores Solana pools 0–100 from CoinGecko on-chain data (liquidity, volume/liquidity, pool age, volatility, buy/sell flow). Tokens below 60 are rejected. Claude writes the reason. |
 | **Regime Brain** | Every 5 minutes: EMA 9/21, MACD, RSI, Bollinger and global sentiment → Trend / Grid / Halt. Claude routes; a deterministic classifier takes over on timeout. 30-minute hysteresis. |
 | **Proof Layer** | `hash(decision)` is committed to the `ekaria_ledger` program before any trade, then the outcome is attested. The public Verifier recomputes the hash in the browser. |
-| **Rug Shield** | Watches held pools. Liquidity −30% in 5 min, health < 40, or > 80% sells → sell to USDC (≤ 5% slippage) and record a rescue on-chain. |
+| **Rug Shield** | Watches held pools. Liquidity −30% in 5 min, health < 40, or > 80% sells → sell to USDC (≤ 5% slippage) and record a rescue on-chain. Rescued tokens are blacklisted. |
+
+Decisions that resolve conflicts between these layers (emergency exits, mode switches, long-tail definition, commit policy) are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Layout
 
@@ -34,9 +36,9 @@ pnpm day1                         # check CoinGecko + Jupiter endpoints
 # dry mode: no network writes, local hashes only
 RUN_MODE=dry pnpm agent
 
-# program
-anchor keys sync && anchor build && anchor test
-anchor deploy --provider.cluster devnet   # then set LEDGER_PROGRAM_ID
+# program (localnet tests)
+anchor build && anchor test
+anchor deploy --provider.cluster devnet
 
 # paper mode: live prices, simulated fills, commits on devnet
 RUN_MODE=paper pnpm agent

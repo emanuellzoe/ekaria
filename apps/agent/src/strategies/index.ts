@@ -9,7 +9,10 @@ export interface Position {
   peakPrice: number;
   costUsd: number;
   openedAt: number;
+  /** Strategi yang membuka posisi; posisi dikelola strategi ini sampai ditutup. */
   mode: "trend" | "grid";
+  /** Parameter saat posisi dibuka (tidak ikut berubah kalau regime berganti). */
+  params: TrendParams | GridParams;
   gridFilled?: number[]; // indeks level grid yang terisi
 }
 
@@ -20,8 +23,10 @@ export interface OrderIntent {
   sizeUsd: number; // untuk buy
   qty?: number; // untuk sell (jumlah token)
   reason: string;
-  strategy?: "trend" | "grid";
+  strategy: "trend" | "grid" | "exit";
   gridLevel?: number;
+  /** Parameter strategi untuk disimpan di posisi baru. */
+  params?: TrendParams | GridParams;
 }
 
 /** Trend mode: masuk saat skor sinyal ≥ ambang; keluar via TP / SL / trailing. */
@@ -29,23 +34,24 @@ export function trendOrders(
   mint: string,
   pool: string,
   price: number,
-  signals: RegimeSignals,
+  signals: RegimeSignals | null,
   p: TrendParams,
   budgetUsd: number,
   pos: Position | undefined,
 ): OrderIntent[] {
   if (!pos) {
+    if (!signals) return [];
     const s = trendScore(signals);
     return s >= p.entryThreshold
-      ? [{ side: "buy", mint, pool, sizeUsd: budgetUsd, reason: `trend entry, skor sinyal ${s.toFixed(2)}` }]
+      ? [{ side: "buy", mint, pool, sizeUsd: budgetUsd, reason: `trend entry, skor sinyal ${s.toFixed(2)}`, strategy: "trend", params: p }]
       : [];
   }
+  const sell = (reason: string): OrderIntent[] => [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason, strategy: "trend" }];
   const ch = ((price - pos.entryPrice) / pos.entryPrice) * 100;
   const fromPeak = ((pos.peakPrice - price) / pos.peakPrice) * 100;
-  if (ch >= p.takeProfitPct) return [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason: `take-profit ${ch.toFixed(1)}%` }];
-  if (ch <= -p.stopLossPct) return [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason: `stop-loss ${ch.toFixed(1)}%` }];
-  if (ch > 0 && fromPeak >= p.trailingStopPct)
-    return [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason: `trailing stop ${fromPeak.toFixed(1)}% dari puncak` }];
+  if (ch >= p.takeProfitPct) return sell(`take-profit ${ch.toFixed(1)}%`);
+  if (ch <= -p.stopLossPct) return sell(`stop-loss ${ch.toFixed(1)}%`);
+  if (ch > 0 && fromPeak >= p.trailingStopPct) return sell(`trailing stop ${fromPeak.toFixed(1)}% dari puncak`);
   return [];
 }
 
@@ -80,11 +86,11 @@ export function gridOrders(
   }
   for (let i = mid - 1; i >= 0; i--) {
     if (!filled.has(i) && price <= levels[i]!) {
-      return [{ side: "buy", mint, pool, sizeUsd: slotUsd, reason: `grid buy level ${i}`, strategy: "grid", gridLevel: i }];
+      return [{ side: "buy", mint, pool, sizeUsd: slotUsd, reason: `grid buy level ${i}`, strategy: "grid", gridLevel: i, params: g }];
     }
   }
   if (price < g.lower * 0.97 && pos) {
-    return [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason: "harga keluar dari band bawah, tutup grid" }];
+    return [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason: "harga keluar dari band bawah, tutup grid", strategy: "grid" }];
   }
   return [];
 }

@@ -11,6 +11,8 @@ const log = logger("proof");
 const IDL_PATH = fileURLToPath(new URL("../../../../target/idl/ekaria_ledger.json", import.meta.url));
 
 const MODE_CODE: Record<Mode, number> = { trend: 0, grid: 1, halt: 2 };
+export type ExitKind = "rug_shield" | "kill_switch";
+const EXIT_CODE: Record<ExitKind, number> = { rug_shield: 0, kill_switch: 1 };
 const PRESET_CODE: Record<PresetName, number> = { safe: 0, balanced: 1, aggressive: 2 };
 
 /** USD → pico-USD (u64). */
@@ -26,7 +28,7 @@ export interface Ledger {
   attest(o: Outcome): Promise<string | null>;
   updateHealth(mint: string, score: number, reason: string): Promise<string | null>;
   nextRescueSeq(): Promise<number>;
-  recordRescue(seq: number, mint: string, liqBefore: number, liqAfter: number, exitPrice: number): Promise<string | null>;
+  recordRescue(seq: number, mint: string, liqBefore: number, liqAfter: number, exitPrice: number, kind: ExitKind): Promise<string | null>;
   finalizeRescue(seq: number, priceAfter1h: number): Promise<string | null>;
   setStatus(halted: boolean): Promise<string | null>;
 }
@@ -95,9 +97,9 @@ class OnchainLedger implements Ledger {
       .rpc();
   }
 
-  async recordRescue(seq: number, mint: string, liqBefore: number, liqAfter: number, exitPrice: number) {
+  async recordRescue(seq: number, mint: string, liqBefore: number, liqAfter: number, exitPrice: number, kind: ExitKind) {
     return this.m
-      .recordRescue(new BN(seq), new PublicKey(mint), toMicro(liqBefore), toMicro(liqAfter), toPico(exitPrice))
+      .recordRescue(new BN(seq), new PublicKey(mint), toMicro(liqBefore), toMicro(liqAfter), toPico(exitPrice), EXIT_CODE[kind])
       .accounts({ authority: this.authority.publicKey })
       .rpc();
   }

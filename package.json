@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "description": "AI agent trading long-tail Solana tokens with Health Gate, Regime Brain, Proof Layer and Rug Shield",
-  "engines": { "node": ">=22.5" },
+  "engines": {
+    "node": ">=22.5"
+  },
   "scripts": {
     "agent": "pnpm --filter @ekaria/agent dev",
     "agent:start": "pnpm --filter @ekaria/agent start",
@@ -12,5 +14,11 @@
     "typecheck": "pnpm -r typecheck",
     "anchor:build": "anchor build",
     "anchor:test": "anchor test"
+  },
+  "devDependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   }
 }

@@ -9,6 +9,7 @@ export interface RiskState {
   tradesToday: number;
   startedAt: number;
   failedSwaps: Map<string, number>; // mint -> waktu gagal
+  blacklist: Set<string>; // mint yang pernah di-rescue
   halted: boolean;
 }
 
@@ -21,8 +22,10 @@ export function drawdownPct(s: RiskState): number {
 }
 
 /**
- * Guardrail keras. Dicek sebelum SETIAP order dan tidak bisa dilewati Claude.
- * Sell selalu diizinkan (mengurangi risiko), kecuali cooldown restart.
+ * Guardrail keras. Dicek sebelum SETIAP order normal dan tidak bisa dilewati Claude.
+ * - Order normal (buy & sell) wajib punya commit on-chain.
+ * - Sell selalu diizinkan setelah commit (mengurangi risiko); cooldown restart hanya untuk buy.
+ * - Exit darurat (Rug Shield, kill-switch) TIDAK lewat fungsi ini: jual dulu, catat on-chain sesudahnya.
  */
 export function check(
   s: RiskState,
@@ -33,9 +36,10 @@ export function check(
   const p = PRESETS[s.preset];
 
   if (!ctx.committed) return { ok: false, reason: "tidak ada commit on-chain yang sukses" };
-  if (now - s.startedAt < GLOBAL_RULES.restartCooldownMs) return { ok: false, reason: "cooldown 2 menit setelah restart" };
   if (o.side === "sell") return { ok: true, order: o };
 
+  if (now - s.startedAt < GLOBAL_RULES.restartCooldownMs) return { ok: false, reason: "cooldown 2 menit setelah restart" };
+  if (s.blacklist.has(o.mint)) return { ok: false, reason: "token pernah di-rescue Rug Shield (daftar hitam)" };
   if (s.halted) return { ok: false, reason: "agent halt" };
   if (drawdownPct(s) >= p.maxDrawdownPct) return { ok: false, reason: `drawdown ≥ ${p.maxDrawdownPct}%` };
   if (s.tradesToday >= p.maxTradesPerDay) return { ok: false, reason: "batas trade harian" };

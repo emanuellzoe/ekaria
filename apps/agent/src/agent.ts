@@ -1,21 +1,50 @@
 import { Connection, Keypair } from "@solana/web3.js";
-import { GLOBAL_RULES, PRESETS, type Decision, type HealthResult, type Outcome, type PoolSnapshot } from "@ekaria/shared";
+import {
+  GLOBAL_RULES,
+  PRESETS,
+  RUG_SHIELD,
+  isLongTailCandidate,
+  type Candle,
+  type Decision,
+  type DecisionInputs,
+  type GridParams,
+  type HealthResult,
+  type OrderPlan,
+  type Outcome,
+  type PoolSnapshot,
+  type RescueEvent,
+  type TrendParams,
+} from "@ekaria/shared";
 import { config } from "./config.js";
 import { logger } from "./log.js";
 import { store } from "./db/store.js";
 import * as cg from "./market-data/coingecko.js";
 import { explain, isRejected, scorePool } from "./health-gate/index.js";
 import { computeSignals } from "./regime-brain/indicators.js";
-import { route } from "./regime-brain/router.js";
+import { route, type RouteResult } from "./regime-brain/router.js";
 import { gridOrders, trendOrders, type OrderIntent, type Position } from "./strategies/index.js";
 import { check, drawdownPct, type RiskState } from "./risk/guard.js";
 import { execute, probeImpactPct, type Fill } from "./executor/index.js";
-import { createLedger, loadKeypair, type Ledger } from "./proof/ledger.js";
+import { createLedger, loadKeypair, type ExitKind, type Ledger } from "./proof/ledger.js";
 import { RugShield, type TriggerEvent } from "./rug-shield/monitor.js";
 
 const log = logger("agent");
 const SWAP_COST_BPS = 30; // perkiraan fee pool + priority fee
+const TREND_ENTRY_THRESHOLD = 0.75;
 
+const isTrend = (p: unknown): p is TrendParams => !!p && typeof p === "object" && "entryThreshold" in p;
+const isGrid = (p: unknown): p is GridParams => !!p && typeof p === "object" && "levels" in p;
+
+/**
+ * Urutan satu keputusan (per token):
+ *   data → Health Gate → Regime Brain → rencana order → risk → COMMIT (input + order) → eksekusi → ATTEST
+ *
+ * Aturan antar-fitur (lihat docs/DECISIONS.md):
+ *  - Posisi dikelola oleh strategi yang membukanya; mode baru hanya untuk posisi baru.
+ *  - Posisi yang skornya turun di bawah ambang preset ditutup (slippage normal).
+ *  - Rug Shield & kill-switch jual TANPA commit, lalu dicatat on-chain (record_rescue).
+ *  - Token yang pernah di-rescue masuk daftar hitam permanen.
+ */
 export class Agent {
   readonly ledger: Ledger;
   readonly shield: RugShield;
@@ -28,6 +57,8 @@ export class Agent {
   private cycling = false;
   private timer: NodeJS.Timeout | null = null;
   private seq = 0;
+  /** Skor terakhir yang sudah ditulis on-chain per mint. */
+  private onchainHealth = new Map<string, number>();
   private dayKey = "";
   lastCycleAt = 0;
   lastError: string | null = null;
@@ -47,6 +78,7 @@ export class Agent {
       tradesToday: 0,
       startedAt: Date.now(),
       failedSwaps: new Map(),
+      blacklist: store.blacklisted(),
       halted: store.get("halted") === "1",
     };
     if (config.RUN_MODE === "live") {
@@ -60,7 +92,14 @@ export class Agent {
     this.seq = await this.ledger.nextSeq();
     for (const p of this.risk.positions.values()) this.shield.watch(p.pool, p.mint, 0, p.entryPrice);
     this.shield.start();
-    log.info("siap", { mode: config.RUN_MODE, preset: config.PRESET, ledger: this.ledger.kind, seq: this.seq });
+    log.info("siap", {
+      mode: config.RUN_MODE,
+      preset: config.PRESET,
+      ledger: this.ledger.kind,
+      commitPolicy: config.COMMIT_POLICY,
+      seq: this.seq,
+      blacklist: this.risk.blacklist.size,
+    });
   }
 
   start() {
@@ -78,15 +117,16 @@ export class Agent {
     this.timer = null;
   }
 
-  /** Kill-switch: jual semua ke USDC, hentikan loop, set status halt on-chain. */
+  /** Kill-switch: jual semua ke USDC (tanpa commit), catat tiap exit on-chain, lalu halt. */
   async kill() {
     this.stop();
     this.risk.halted = true;
     store.set("halted", "1");
     for (const p of [...this.risk.positions.values()]) {
       try {
-        const price = this.pools.get(p.mint)?.priceUsd ?? p.entryPrice;
-        await this.closePosition(p, price, GLOBAL_RULES.emergencySlippageBps, "kill-switch");
+        const pool = this.pools.get(p.mint) ?? (await cg.pool(p.pool));
+        const fill = await this.emergencyExit(p, pool.priceUsd, "kill-switch");
+        if (fill) await this.recordExit("kill_switch", p, pool.liquidityUsd, pool.liquidityUsd, fill.priceUsd, "kill_switch");
       } catch (e) {
         log.error("kill-switch: gagal jual", { mint: p.mint, err: String(e) });
       }
@@ -103,6 +143,7 @@ export class Agent {
       runMode: config.RUN_MODE,
       preset: config.PRESET,
       ledger: this.ledger.kind,
+      commitPolicy: config.COMMIT_POLICY,
       seq: this.seq,
       commits: counts.n,
       attests: counts.a ?? 0,
@@ -111,6 +152,7 @@ export class Agent {
       peakEquityUsd: this.risk.peakEquityUsd,
       drawdownPct: drawdownPct(this.risk),
       tradesToday: this.risk.tradesToday,
+      blacklisted: this.risk.blacklist.size,
       positions: [...this.risk.positions.values()].map((p) => {
         const px = this.pools.get(p.mint)?.priceUsd ?? p.entryPrice;
         return { ...p, priceUsd: px, valueUsd: p.qty * px, pnlPct: ((px - p.entryPrice) / p.entryPrice) * 100 };
@@ -142,11 +184,14 @@ export class Agent {
 
   private async runCycle() {
     // 1. market-data
-    const [candidates, global] = await Promise.all([cg.candidatePools(3), cg.globalMarket().catch(() => ({ mcapChange24hPct: 0, btcDominance: 0 }))]);
+    const [candidates, global] = await Promise.all([
+      cg.candidatePools(3),
+      cg.globalMarket().catch(() => ({ mcapChange24hPct: 0, btcDominance: 0 })),
+    ]);
     for (const p of candidates) this.pools.set(p.baseMint, p);
     this.markToMarket();
 
-    // 2. health-gate (semua kandidat dinilai & disimpan)
+    // 2. health-gate: semua kandidat dinilai & disimpan (bahan Token checker publik)
     const scored: { pool: PoolSnapshot; health: HealthResult }[] = [];
     for (const p of candidates) {
       if (!p.baseMint) continue;
@@ -154,96 +199,146 @@ export class Agent {
       store.upsertHealth(h, p.name);
       scored.push({ pool: p, health: h });
     }
+
+    // Kandidat entry: long-tail (bukan major/stable, likuiditas dalam rentang), lolos ambang preset, tidak di daftar hitam.
     const eligible = scored
-      .filter(({ pool, health }) => !isRejected(health) && health.score >= this.preset.minHealthScore && pool.liquidityUsd >= this.preset.minLiquidityUsd)
+      .filter(
+        ({ pool, health }) =>
+          !isRejected(health) &&
+          health.score >= this.preset.minHealthScore &&
+          isLongTailCandidate(pool.baseMint, pool.liquidityUsd, this.preset.minLiquidityUsd) &&
+          !this.risk.blacklist.has(pool.baseMint),
+      )
       .sort((a, b) => b.health.score - a.health.score);
     log.info("health gate", { dinilai: scored.length, lolos: eligible.length });
 
-    // 3. pilih token: posisi yang dipegang dulu, lalu kandidat terbaik
+    // 3. target: posisi yang dipegang dulu, lalu kandidat terbaik sebanyak slot kosong
     const targets: { pool: PoolSnapshot; health: HealthResult }[] = [];
     for (const pos of this.risk.positions.values()) {
       const pool = this.pools.get(pos.mint) ?? (await cg.pool(pos.pool));
+      this.pools.set(pos.mint, pool);
       targets.push({ pool, health: scorePool(pool) });
     }
-    const slots = this.preset.maxConcurrentTokens - this.risk.positions.size;
+    const slots = Math.max(0, this.preset.maxConcurrentTokens - this.risk.positions.size);
     for (const c of eligible) {
-      if (targets.length >= this.risk.positions.size + Math.max(slots, 0)) break;
+      if (targets.length >= this.risk.positions.size + slots) break;
       if (!this.risk.positions.has(c.pool.baseMint)) targets.push(c);
     }
+
     if (targets.length === 0) {
-      // Tetap commit keputusan Halt supaya track record tidak bolong.
-      const top = scored.sort((a, b) => b.health.score - a.health.score)[0];
-      if (top) await this.decide(top.pool, top.health, global.mcapChange24hPct, true);
-      return;
+      // Tetap catat keputusan Halt supaya track record tidak bolong.
+      const top = [...scored].sort((a, b) => b.health.score - a.health.score)[0];
+      if (top) await this.decide(top.pool, top.health, global.mcapChange24hPct, "Tidak ada token long-tail yang lolos Health Gate.");
+    } else {
+      for (const t of targets) await this.decide(t.pool, t.health, global.mcapChange24hPct, null);
     }
-    for (const t of targets) await this.decide(t.pool, t.health, global.mcapChange24hPct, false);
     this.persist();
   }
 
-  private async decide(pool: PoolSnapshot, health0: HealthResult, globalChg: number, forceHalt: boolean) {
+  private async decide(pool: PoolSnapshot, health0: HealthResult, globalChg: number, forceHaltReason: string | null) {
+    const mint = pool.baseMint;
     const health = await explain(pool, health0);
     store.upsertHealth(health, pool.name);
-    const hsSig = await this.ledger.updateHealth(health.mint, health.score, health.reason).catch((e) => {
-      log.warn("update_health gagal", String(e));
-      return null;
-    });
-    if (hsSig) store.upsertHealth(health, pool.name, hsSig);
+    // Tulis ke chain hanya kalau skornya berubah (hemat biaya transaksi).
+    if (this.onchainHealth.get(mint) !== health.score) {
+      const hsSig = await this.ledger.updateHealth(mint, health.score, health.reason).catch((e) => {
+        log.warn("update_health gagal", String(e));
+        return null;
+      });
+      if (hsSig) {
+        this.onchainHealth.set(mint, health.score);
+        store.upsertHealth(health, pool.name, hsSig);
+      }
+    }
 
-    // 4. regime-brain
-    const candles = await cg.ohlcv(pool.address, "minute", 5, 200).catch(() => []);
+    // Regime Brain
+    const candles: Candle[] = await cg.ohlcv(pool.address, "minute", 5, 200).catch(() => []);
     const signals = computeSignals(candles, pool.priceChange24hPct, globalChg);
-    const routed =
-      forceHalt || !signals
-        ? { regime: "danger" as const, mode: "halt" as const, params: null, reason: forceHalt ? "Tidak ada token lolos Health Gate." : "Data candle belum cukup.", router: "deterministic" as const }
-        : await route({ token: pool.baseMint, price: pool.priceUsd, signals, slippageBps: this.preset.maxSlippageBps, swapCostBps: SWAP_COST_BPS, entryThreshold: 0.75 });
+    const routed: RouteResult =
+      forceHaltReason || !signals
+        ? { regime: "danger", mode: "halt", params: null, reason: forceHaltReason ?? "Data candle belum cukup.", router: "deterministic" }
+        : await route({
+            token: mint,
+            price: pool.priceUsd,
+            signals,
+            slippageBps: this.preset.maxSlippageBps,
+            swapCostBps: SWAP_COST_BPS,
+            entryThreshold: TREND_ENTRY_THRESHOLD,
+          });
     this.lastMode = { token: pool.name, mode: routed.mode, reason: routed.reason, router: routed.router };
 
-    // 5. proof: commit sebelum trade
+    // Rencana order
+    const { order: planned, note } = this.plan(pool, health, routed, signals);
+
+    // Risk (dicek sebelum commit, supaya yang di-commit adalah order yang benar-benar akan dieksekusi)
+    let order: OrderIntent | null = null;
+    let riskNote = note;
+    if (planned) {
+      const impact =
+        planned.side === "buy" && config.RUN_MODE !== "dry"
+          ? await probeImpactPct(planned.mint, planned.sizeUsd, this.preset.maxSlippageBps)
+          : 0;
+      const v = check(this.risk, planned, { healthScore: health.score, liquidityUsd: pool.liquidityUsd, priceImpactPct: impact, committed: true });
+      if (v.ok) {
+        order = v.order;
+        if (v.note) riskNote = v.note;
+      } else {
+        riskNote = `risk menolak: ${v.reason}`;
+        log.info("order ditolak risk", { mint, reason: v.reason });
+      }
+    }
+
+    if (!order && config.COMMIT_POLICY === "trades_only") return; // hemat rent mainnet
+
+    // Commit: hash berisi input data + order yang akan dieksekusi
+    const inputs: DecisionInputs = {
+      source: "coingecko",
+      pool: {
+        address: pool.address,
+        priceUsd: pool.priceUsd,
+        liquidityUsd: pool.liquidityUsd,
+        volume24hUsd: pool.volume24hUsd,
+        priceChange24hPct: pool.priceChange24hPct,
+        buys24h: pool.buys24h,
+        sells24h: pool.sells24h,
+        fetchedAt: pool.fetchedAt,
+      },
+      health: { score: health.score, factors: health.factors },
+      signals,
+      lastCandleT: candles.at(-1)?.t ?? null,
+      candles: candles.length,
+    };
+    const orderPlan: OrderPlan | null = order
+      ? { side: order.side, sizeUsd: order.sizeUsd, qty: order.qty, reason: order.reason, strategy: order.strategy }
+      : null;
     const decision: Decision = {
       agent: this.ledger.kind,
       seq: this.seq,
       mode: routed.mode,
       regime: routed.regime,
-      token: pool.baseMint,
+      token: mint,
       pool: pool.address,
       params: routed.params,
-      reason: `${health.reason} | ${routed.reason}`,
+      reason: [health.reason, routed.reason, riskNote].filter(Boolean).join(" | "),
       router: routed.router,
+      inputs,
+      order: orderPlan,
       timestamp: Date.now(),
     };
-    let committed = false;
     try {
       const { hash, sig } = await this.ledger.commit(decision);
       store.saveDecision(decision, hash, sig);
-      committed = true;
       this.seq++;
     } catch (e) {
       log.error("commit gagal, tidak ada trade", String(e));
       return;
     }
 
-    // 6. strategies → risk → executor
-    const pos = this.risk.positions.get(pool.baseMint);
-    const budget = (this.risk.equityUsd * this.preset.maxPositionPct) / 100;
-    let orders: OrderIntent[] = [];
-    if (routed.mode === "trend" && routed.params && "entryThreshold" in routed.params && signals) {
-      orders = trendOrders(pool.baseMint, pool.address, pool.priceUsd, signals, routed.params, budget, pos);
-    } else if (routed.mode === "grid" && routed.params && "levels" in routed.params) {
-      orders = gridOrders(pool.baseMint, pool.address, pool.priceUsd, routed.params, budget, pos);
-    } else if (routed.mode === "halt" && pos) {
-      orders = [{ side: "sell", mint: pos.mint, pool: pos.pool, sizeUsd: 0, qty: pos.qty, reason: "regime danger → halt, tutup posisi" }];
-    }
+    // Eksekusi
+    const pos = this.risk.positions.get(mint);
+    const fill = order ? await this.fill(order, pool, this.preset.maxSlippageBps) : null;
 
-    let fill: Fill | null = null;
-    const order = orders[0];
-    if (order) {
-      const impact = order.side === "buy" && config.RUN_MODE !== "dry" ? await probeImpactPct(order.mint, order.sizeUsd, this.preset.maxSlippageBps) : 0;
-      const v = check(this.risk, order, { healthScore: health.score, liquidityUsd: pool.liquidityUsd, priceImpactPct: impact, committed });
-      if (!v.ok) log.info("order ditolak risk", { mint: order.mint, reason: v.reason });
-      else fill = await this.fill(v.order, pool, this.preset.maxSlippageBps);
-    }
-
-    // 7. attest (selalu, termasuk siklus tanpa trade)
+    // Attest (selalu, termasuk siklus tanpa trade)
     const outcome: Outcome = {
       seq: decision.seq,
       swapSig: fill?.swapSig ?? null,
@@ -252,7 +347,7 @@ export class Agent {
       priceOut: fill?.priceUsd ?? pool.priceUsd,
       sizeUsd: fill?.sizeUsd ?? 0,
       pnlBps: fill?.side === "sell" && pos ? Math.round(((fill.priceUsd - pos.entryPrice) / pos.entryPrice) * 10_000) : 0,
-      simulated: fill?.simulated ?? true,
+      simulated: fill?.simulated ?? config.RUN_MODE !== "live",
     };
     try {
       const sig = await this.ledger.attest(outcome);
@@ -260,6 +355,45 @@ export class Agent {
     } catch (e) {
       log.error("attest gagal", String(e));
     }
+  }
+
+  /** Pilih order untuk satu token. Posisi yang ada dikelola strategi pembukanya. */
+  private plan(
+    pool: PoolSnapshot,
+    health: HealthResult,
+    routed: RouteResult,
+    signals: ReturnType<typeof computeSignals>,
+  ): { order: OrderIntent | null; note: string | null } {
+    const mint = pool.baseMint;
+    const pos = this.risk.positions.get(mint);
+    const budget = (this.risk.equityUsd * this.preset.maxPositionPct) / 100;
+    const exit = (reason: string): OrderIntent => ({ side: "sell", mint, pool: pool.address, sizeUsd: 0, qty: pos!.qty, reason, strategy: "exit" });
+
+    if (pos) {
+      if (health.score < this.preset.minHealthScore)
+        return { order: exit(`skor ${health.score} di bawah ambang preset ${this.preset.minHealthScore}, tutup posisi`), note: null };
+      if (routed.mode === "halt") return { order: exit("regime danger → halt, tutup posisi"), note: null };
+      if (pos.mode === "trend" && isTrend(pos.params)) {
+        const o = trendOrders(mint, pool.address, pool.priceUsd, signals, pos.params, budget, pos)[0] ?? null;
+        return { order: o, note: routed.mode !== "trend" ? `posisi trend tetap dikelola Trend (regime sekarang ${routed.mode})` : null };
+      }
+      if (pos.mode === "grid" && isGrid(pos.params)) {
+        const o = gridOrders(mint, pool.address, pool.priceUsd, pos.params, budget, pos)[0] ?? null;
+        return { order: o, note: routed.mode !== "grid" ? `posisi grid tetap dikelola Grid (regime sekarang ${routed.mode})` : null };
+      }
+      return { order: exit("parameter posisi tidak dikenal, tutup"), note: null };
+    }
+
+    if (this.risk.blacklist.has(mint)) return { order: null, note: "token di daftar hitam Rug Shield" };
+    if (routed.mode === "trend" && isTrend(routed.params)) {
+      return { order: trendOrders(mint, pool.address, pool.priceUsd, signals, routed.params, budget, undefined)[0] ?? null, note: null };
+    }
+    if (routed.mode === "grid" && isGrid(routed.params)) {
+      if (config.RUN_MODE === "live" && !GLOBAL_RULES.gridEnabledLive)
+        return { order: null, note: "Grid nonaktif di live (modal kecil, biaya tetap per swap)" };
+      return { order: gridOrders(mint, pool.address, pool.priceUsd, routed.params, budget, undefined)[0] ?? null, note: null };
+    }
+    return { order: null, note: null };
   }
 
   private async fill(o: OrderIntent, pool: PoolSnapshot, slippageBps: number): Promise<Fill | null> {
@@ -286,9 +420,18 @@ export class Agent {
         pos.costUsd += f.sizeUsd;
         if (o.gridLevel !== undefined) pos.gridFilled = [...(pos.gridFilled ?? []), o.gridLevel];
       } else {
+        const mode = o.strategy === "grid" ? "grid" : "trend";
         this.risk.positions.set(f.mint, {
-          mint: f.mint, pool: pool.address, qty: f.qty, entryPrice: f.priceUsd, peakPrice: f.priceUsd, costUsd: f.sizeUsd,
-          openedAt: Date.now(), mode: o.strategy ?? "trend", gridFilled: o.gridLevel !== undefined ? [o.gridLevel] : undefined,
+          mint: f.mint,
+          pool: pool.address,
+          qty: f.qty,
+          entryPrice: f.priceUsd,
+          peakPrice: f.priceUsd,
+          costUsd: f.sizeUsd,
+          openedAt: Date.now(),
+          mode,
+          params: o.params!,
+          gridFilled: o.gridLevel !== undefined ? [o.gridLevel] : undefined,
         });
         this.shield.watch(pool.address, f.mint, pool.liquidityUsd, f.priceUsd);
       }
@@ -306,10 +449,12 @@ export class Agent {
     this.persist();
   }
 
-  private async closePosition(p: Position, price: number, slippageBps: number, reason: string): Promise<Fill | null> {
+  /** Jual seluruh posisi dengan slippage darurat. Tidak lewat risk/commit. */
+  private async emergencyExit(p: Position, price: number, reason: string): Promise<Fill | null> {
     const pool = this.pools.get(p.mint) ?? (await cg.pool(p.pool));
-    log.warn("tutup posisi", { mint: p.mint, reason });
-    return this.fill({ side: "sell", mint: p.mint, pool: p.pool, sizeUsd: 0, qty: p.qty, reason }, { ...pool, priceUsd: price }, slippageBps);
+    log.warn("exit darurat", { mint: p.mint, reason });
+    const o: OrderIntent = { side: "sell", mint: p.mint, pool: p.pool, sizeUsd: 0, qty: p.qty, reason, strategy: "exit" };
+    return this.fill(o, { ...pool, priceUsd: price }, GLOBAL_RULES.emergencySlippageBps);
   }
 
   // ------------------------------------------------------------------ rug shield
@@ -317,28 +462,55 @@ export class Agent {
   private async rescue(e: TriggerEvent) {
     const p = this.risk.positions.get(e.mint);
     if (!p) return;
-    // Rug Shield mengalahkan Regime Brain: langsung jual, slippage 5%.
-    const fill = await this.closePosition(p, e.priceUsd, GLOBAL_RULES.emergencySlippageBps, `rug-shield: ${e.detail}`);
+    // Rug Shield mengalahkan Regime Brain: langsung jual, slippage 5%, tanpa menunggu commit.
+    const fill = await this.emergencyExit(p, e.priceUsd, `rug-shield: ${e.detail}`);
     if (!fill) throw new Error("exit darurat gagal");
 
-    const seq = await this.ledger.nextRescueSeq();
-    const txSig = await this.ledger.recordRescue(seq, e.mint, e.liqBefore, e.liqAfter, fill.priceUsd).catch((err) => {
-      log.error("record_rescue gagal", String(err));
-      return null;
-    });
-    const ev = { seq, mint: e.mint, pool: e.pool, trigger: e.trigger, liqBefore: e.liqBefore, liqAfter: e.liqAfter, exitPrice: fill.priceUsd, priceAfter1h: null, timestamp: Date.now(), txSig };
-    store.saveRescue(ev);
+    if (RUG_SHIELD.blacklistAfterRescue) {
+      this.risk.blacklist.add(e.mint);
+      store.blacklist(e.mint, `${e.trigger}: ${e.detail}`);
+    }
+    const ev = await this.recordExit("rug_shield", p, e.liqBefore, e.liqAfter, fill.priceUsd, e.trigger);
 
     // Harga +1 jam untuk menghitung dana yang diselamatkan.
     setTimeout(async () => {
       try {
         const snap = await cg.pool(e.pool);
-        await this.ledger.finalizeRescue(seq, snap.priceUsd);
+        await this.ledger.finalizeRescue(ev.seq, snap.priceUsd);
         store.saveRescue({ ...ev, priceAfter1h: snap.priceUsd });
       } catch (err) {
         log.error("finalize_rescue gagal", String(err));
       }
     }, 61 * 60_000).unref();
+  }
+
+  private async recordExit(
+    kind: ExitKind,
+    p: Position,
+    liqBefore: number,
+    liqAfter: number,
+    exitPrice: number,
+    trigger: RescueEvent["trigger"],
+  ): Promise<RescueEvent> {
+    const seq = await this.ledger.nextRescueSeq();
+    const txSig = await this.ledger.recordRescue(seq, p.mint, liqBefore, liqAfter, exitPrice, kind).catch((err) => {
+      log.error("record_rescue gagal", String(err));
+      return null;
+    });
+    const ev: RescueEvent = {
+      seq,
+      mint: p.mint,
+      pool: p.pool,
+      trigger,
+      liqBefore,
+      liqAfter,
+      exitPrice,
+      priceAfter1h: null,
+      timestamp: Date.now(),
+      txSig,
+    };
+    store.saveRescue(ev);
+    return ev;
   }
 
   // ------------------------------------------------------------------ util

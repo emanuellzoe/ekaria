@@ -39,6 +39,7 @@ db.exec(`
     equity_usd REAL NOT NULL
   );
   CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS blacklist (mint TEXT PRIMARY KEY, reason TEXT NOT NULL, created_at INTEGER NOT NULL);
 `);
 
 export const store = {
@@ -100,6 +101,13 @@ export const store = {
   },
   equitySeries(limit = 500) {
     return db.prepare(`SELECT t, equity_usd FROM equity ORDER BY t DESC LIMIT ?`).all(limit).reverse();
+  },
+
+  blacklist(mint: string, reason: string) {
+    db.prepare(`INSERT OR IGNORE INTO blacklist (mint, reason, created_at) VALUES (?, ?, ?)`).run(mint, reason, Date.now());
+  },
+  blacklisted(): Set<string> {
+    return new Set(db.prepare(`SELECT mint FROM blacklist`).all().map((r) => (r as { mint: string }).mint));
   },
 
   get(k: string): string | null {

@@ -37,8 +37,8 @@ export default function Console() {
       <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat label="Equity" value={s ? fmtUsd(s.equityUsd) : "–"} hint={s ? `cash ${fmtUsd(s.cashUsd)}` : undefined} />
         <Stat label="Drawdown" value={s ? `${s.drawdownPct.toFixed(2)}%` : "–"} />
-        <Stat label="Trades today" value={s?.tradesToday ?? "–"} />
-        <Stat label="Commits / attests" value={s ? `${s.commits} / ${s.attests}` : "–"} hint={s ? `ledger: ${s.ledger}` : undefined} />
+        <Stat label="Trades today" value={s?.tradesToday ?? "–"} hint={s ? `${s.blacklisted} token blacklisted` : undefined} />
+        <Stat label="Commits / attests" value={s ? `${s.commits} / ${s.attests}` : "–"} hint={s ? `ledger: ${s.ledger} · ${s.commitPolicy}` : undefined} />
       </section>
 
       {s?.lastError && <p className="rounded-md border border-bad/40 p-3 text-sm text-bad">Last error: {s.lastError}</p>}

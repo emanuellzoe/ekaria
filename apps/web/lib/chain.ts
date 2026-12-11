@@ -1,39 +1,62 @@
 import { Connection, PublicKey } from "@solana/web3.js";
+import { sha256 } from "@noble/hashes/sha256";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils";
 
 const RPC = process.env.NEXT_PUBLIC_SOLANA_RPC ?? "https://api.devnet.solana.com";
 const PROGRAM = process.env.NEXT_PUBLIC_LEDGER_PROGRAM_ID ?? "";
 const AUTHORITY = process.env.NEXT_PUBLIC_AGENT_AUTHORITY ?? "";
 
 export const chainConfigured = () => Boolean(PROGRAM && AUTHORITY);
-
-function u64le(n: number) {
-  const b = new Uint8Array(8);
-  new DataView(b.buffer).setBigUint64(0, BigInt(n), true);
-  return b;
-}
+const conn = () => new Connection(RPC, "confirmed");
 
 export function agentPda() {
   return PublicKey.findProgramAddressSync([Buffer.from("agent"), new PublicKey(AUTHORITY).toBuffer()], new PublicKey(PROGRAM))[0];
 }
 
-export function decisionPda(seq: number) {
-  return PublicKey.findProgramAddressSync([Buffer.from("decision"), agentPda().toBuffer(), u64le(seq)], new PublicKey(PROGRAM))[0];
+/**
+ * Akun Agent (tanpa IDL). Layout:
+ * 8 discriminator | authority 32 | preset 1 | status 1 | commit_count 8 | attest_count 8 |
+ * next_attest_seq 8 | rescue_count 8 | head 32 | bump 1
+ */
+export async function readAgentOnchain() {
+  const info = await conn().getAccountInfo(agentPda());
+  if (!info) return null;
+  const d = info.data;
+  const v = new DataView(d.buffer, d.byteOffset, d.byteLength);
+  return {
+    pda: agentPda().toBase58(),
+    halted: d[41] === 1,
+    commitCount: Number(v.getBigUint64(42, true)),
+    attestCount: Number(v.getBigUint64(50, true)),
+    head: bytesToHex(d.subarray(74, 106)),
+  };
 }
 
-const toHex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+// Discriminator event Anchor = sha256("event:<Nama>")[0..8]
+const COMMIT_DISC = bytesToHex(sha256(utf8ToBytes("event:DecisionCommitted")).subarray(0, 8));
 
 /**
- * Baca hash dari akun Decision langsung lewat RPC (tanpa IDL).
- * Layout: 8 discriminator | agent 32 | seq 8 | hash 32 | mode 1 | mint 32 | committed_at 8 | status 1 ...
+ * Baca event DecisionCommitted dari transaksi commit. Layout event:
+ * disc 8 | agent 32 | seq 8 | hash 32 | mode 1 | mint 32 | head 32 | committed_at 8
  */
-export async function readDecisionOnchain(seq: number) {
-  const conn = new Connection(RPC, "confirmed");
-  const pda = decisionPda(seq);
-  const info = await conn.getAccountInfo(pda);
-  if (!info) return { pda: pda.toBase58(), exists: false as const };
-  const d = info.data;
-  const hash = toHex(d.subarray(48, 80));
-  const committedAt = Number(new DataView(d.buffer, d.byteOffset + 113, 8).getBigInt64(0, true));
-  const status = d[121] === 1 ? "attested" : "committed";
-  return { pda: pda.toBase58(), exists: true as const, hash, committedAt, status };
+export async function readCommitEvent(sig: string) {
+  const tx = await conn().getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+  if (!tx) return null;
+  if (tx.meta?.err) return { failed: true as const };
+  const agent = agentPda();
+  for (const line of tx.meta?.logMessages ?? []) {
+    if (!line.startsWith("Program data: ")) continue;
+    const b = Uint8Array.from(atob(line.slice(14)), (c) => c.charCodeAt(0));
+    if (b.length < 153 || bytesToHex(b.subarray(0, 8)) !== COMMIT_DISC) continue;
+    if (!new PublicKey(b.subarray(8, 40)).equals(agent)) continue;
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    return {
+      failed: false as const,
+      seq: Number(v.getBigUint64(40, true)),
+      hash: bytesToHex(b.subarray(48, 80)),
+      committedAt: Number(v.getBigInt64(145, true)),
+      blockTime: tx.blockTime ?? null,
+    };
+  }
+  return null;
 }

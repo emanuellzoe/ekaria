@@ -5,17 +5,20 @@ anchor_version = "0.31.1"
 resolution = true
 skip-lint = false
 
-[programs.localnet]
-ekaria_ledger = "11111111111111111111111111111111"
-
 [programs.devnet]
-ekaria_ledger = "11111111111111111111111111111111"
+ekaria_ledger = "7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc"
+
+[programs.localnet]
+ekaria_ledger = "7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc"
 
 [programs.mainnet]
-ekaria_ledger = "11111111111111111111111111111111"
+ekaria_ledger = "7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc"
+
+[registry]
+url = "https://api.apr.dev"
 
 [provider]
-cluster = "devnet"
+cluster = "localnet"
 wallet = "~/.config/solana/ekaria-operator.json"
 
 [scripts]
