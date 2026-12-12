@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CoinGeckoCredit, Logo, SOLANA_URL } from "@/components/Brand";
 
 export function CoinGeckoAttribution() {
   return (
@@ -14,12 +15,15 @@ export function CoinGeckoAttribution() {
           <Link href="/verifier">verifier</Link>
           <a href="https://github.com/emanuellzoe/ekaria" target="_blank" rel="noreferrer">github ↗</a>
         </nav>
-        <p className="footer-data">
-          Data by{" "}
-          <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">
-            Coingecko API
-          </a>
-        </p>
+        <div className="footer-data">
+          <CoinGeckoCredit height={24} />
+          <p className="credit">
+            <span>Receipts committed on</span>
+            <a href={SOLANA_URL} target="_blank" rel="noreferrer" aria-label="Solana">
+              <Logo name="solana-logo" height={16} decorative />
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { COINGECKO_API_URL, Logo, SOLANA_URL } from "@/components/Brand";
 import { Receipt } from "@/components/Receipt";
 import { short } from "@/lib/api";
 import { usePoll } from "@/lib/usePoll";
@@ -11,24 +12,28 @@ const steps = [
     n: "01",
     title: "vibe check",
     tag: "Health Gate",
+    logo: "coingecko-mark" as const,
     body: "Every cycle it scores Solana pools with CoinGecko data: liquidity, volume, pool age, volatility and buy/sell flow. Weak score? It won't touch it.",
   },
   {
     n: "02",
     title: "read the room",
     tag: "Regime Brain",
+    logo: null,
     body: "A local LLM picks trend, grid or halt from real indicators (EMA, MACD, RSI, Bollinger). It has to cite a number, or the math overrules it.",
   },
   {
     n: "03",
     title: "receipts first",
     tag: "Proof Layer",
+    logo: "solana-mark" as const,
     body: "The full decision is hashed and committed to Solana before any order goes out. Each receipt chains to the last, so a bad call can't quietly disappear.",
   },
   {
     n: "04",
     title: "rug radar",
     tag: "Rug Shield",
+    logo: null,
     body: "It watches every pool it holds. Liquidity pulled or sellers taking over? It bails to USDC first and logs the exit on-chain right after.",
   },
 ];
@@ -65,6 +70,7 @@ export default function Landing() {
         <div className="hero-copy">
           <p className="sticker">
             <span className={live ? "pulse" : "pulse pulse-off"} aria-hidden="true" />
+            <Logo name="solana-mark" height={12} decorative />
             {live ? "live" : "recorded"} on solana devnet · paper trading
           </p>
           <h1 className="hero-title">
@@ -92,6 +98,18 @@ export default function Landing() {
           <Receipt row={latest} />
         </div>
       </section>
+
+      {/* ------------------------------------------------ built on */}
+      <div className="built-on" aria-label="Built with">
+        <a href={SOLANA_URL} target="_blank" rel="noreferrer" className="built-on-item">
+          <span className="built-on-label">receipts committed on</span>
+          <Logo name="solana-logo" height={20} />
+        </a>
+        <a href={COINGECKO_API_URL} target="_blank" rel="noreferrer" className="built-on-item">
+          <span className="built-on-label">market data powered by</span>
+          <Logo name="coingecko-api" height={26} />
+        </a>
+      </div>
 
       {/* ------------------------------------------------ ticker */}
       <div className="ticker" aria-label="Agent stats">
@@ -121,7 +139,10 @@ export default function Landing() {
             <li key={s.n} className="step">
               <span className="step-n">{s.n}</span>
               <h3>{s.title}</h3>
-              <span className="step-tag">{s.tag}</span>
+              <span className="step-tag">
+                {s.logo && <Logo name={s.logo} height={12} decorative />}
+                {s.tag}
+              </span>
               <p>{s.body}</p>
             </li>
           ))}

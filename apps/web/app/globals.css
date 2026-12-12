@@ -197,6 +197,22 @@ mark { background: var(--color-wind); color: var(--color-ink); padding: 0 .12em;
 .pipeline h3 { font-size: .92rem; font-weight: 700; }
 .pipeline p { font-size: .8rem; color: var(--color-mute); }
 
+/* ------------------------------------------------------------------ brand logos (official files, unmodified) */
+
+.logo { display: inline-block; flex: none; max-width: none; }
+.credit { display: inline-flex; align-items: center; gap: .6rem; color: var(--color-mute); font-size: .78rem; }
+.credit a { display: inline-flex; border-radius: .3rem; transition: opacity .15s; }
+.credit a:hover { opacity: .8; }
+.footer-data { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 2rem; }
+.sticker .logo { margin-right: -.15rem; }
+.step-tag { display: inline-flex; align-items: center; gap: .35rem; }
+.receipt-chain { display: inline-flex; align-items: center; gap: .35rem; }
+
+.built-on { max-width: 76rem; margin: 0 auto 2.5rem; padding: 0 1.5rem; display: flex; flex-wrap: wrap; gap: .8rem; }
+.built-on-item { display: inline-flex; align-items: center; gap: .9rem; padding: .7rem 1.1rem; border: 1px solid var(--color-line); border-radius: .9rem; background: var(--color-panel); transition: border-color .15s, transform .15s; }
+.built-on-item:hover { border-color: var(--color-paper); transform: translateY(-2px); }
+.built-on-label { font: 500 .7rem/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-mute); }
+
 /* ------------------------------------------------------------------ responsive + motion */
 
 @media (max-width: 960px) {
@@ -214,6 +230,7 @@ mark { background: var(--color-wind); color: var(--color-ink); padding: 0 .12em;
   .closer { margin-inline: 1rem; padding: 3rem 1.5rem; }
 }
 @media (max-width: 560px) {
+  .built-on-item { width: 100%; justify-content: space-between; }
   .steps { grid-template-columns: 1fr; }
   .monitor-heading { align-items: flex-start; flex-direction: column; }
   .monitor-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }

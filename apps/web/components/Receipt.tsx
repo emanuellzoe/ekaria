@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/Brand";
 import { useEffect, useState } from "react";
 import { api, explorer, fmtUsd, short } from "@/lib/api";
 import type { DecisionRow, HealthRow } from "@/lib/types";
@@ -73,7 +74,10 @@ export function Receipt({ row }: { row: DecisionRow | null }) {
           <dd>{short(row.hash, 8)}</dd>
         </div>
         <div>
-          <dt>ON SOLANA</dt>
+          <dt className="receipt-chain">
+            <Logo name="solana-mark" height={11} decorative />
+            ON SOLANA
+          </dt>
           <dd>
             {row.commitSig ? (
               <a href={explorer("tx", row.commitSig)} target="_blank" rel="noreferrer">

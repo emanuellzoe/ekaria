@@ -21,7 +21,7 @@ export function hashHex(value: unknown): string {
 
 /**
  * One hash-chain step, identical to the on-chain program:
- * head_baru = sha256(head_lama || seq (u64 little-endian) || hash_keputusan)
+ * new_head = sha256(old_head || seq (u64 little-endian) || decision_hash)
  */
 export function chainStep(head: Uint8Array, seq: number, decisionHash: Uint8Array): Uint8Array {
   const buf = new Uint8Array(32 + 8 + 32);

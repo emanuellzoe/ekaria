@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { api, explorer, short } from "@/lib/api";
 import type { HealthRow } from "@/lib/types";
+import { CoinGeckoCredit } from "@/components/Brand";
 
 const color = (s: number) => (s >= 75 ? "text-wind" : s >= 60 ? "text-warn" : "text-bad");
 const FACTOR_LABEL: Record<string, string> = {
@@ -29,7 +30,10 @@ export default function Tokens() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Token checker</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Token checker</h1>
+        <CoinGeckoCredit height={20} />
+      </div>
       <form onSubmit={search} className="flex gap-2">
         <input
           value={q}
