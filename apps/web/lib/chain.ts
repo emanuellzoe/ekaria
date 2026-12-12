@@ -54,6 +54,8 @@ export async function readCommitEvent(sig: string) {
       failed: false as const,
       seq: Number(v.getBigUint64(40, true)),
       hash: bytesToHex(b.subarray(48, 80)),
+      /** Ujung rantai tepat setelah keputusan ini di-commit. */
+      head: bytesToHex(b.subarray(113, 145)),
       committedAt: Number(v.getBigInt64(145, true)),
       blockTime: tx.blockTime ?? null,
     };

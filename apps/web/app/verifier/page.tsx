@@ -58,13 +58,29 @@ export default function Verifier() {
       if (!agent) return setChain({ state: "error", detail: "agent account not found" });
       const rows = await fetchAll(agent.commitCount);
       const gap = rows.findIndex((r, i) => r.seq !== i);
-      if (rows.length !== agent.commitCount || gap !== -1)
-        return setChain({ state: "mismatch", detail: `chain has ${agent.commitCount} decisions, API returned ${rows.length}${gap !== -1 ? ` (gap at #${gap})` : ""}` });
+      if (rows.length === 0 || gap !== -1)
+        return setChain({ state: "mismatch", detail: `missing decisions${gap !== -1 ? ` (gap at #${gap})` : ""}` });
       const head = bytesToHex(chainHead(rows.map((r) => hashBytes(r.decision))));
+
+      if (rows.length === agent.commitCount) {
+        return setChain(
+          head === agent.head
+            ? { state: "match", detail: `all ${agent.commitCount} decisions match the on-chain head ${short(head, 6)}. None deleted, edited or reordered.` }
+            : { state: "mismatch", detail: `recomputed head ${short(head, 6)} ≠ on-chain ${short(agent.head, 6)}` },
+        );
+      }
+      // Data ini (mis. snapshot) berhenti sebelum ujung rantai saat ini: cocokkan dengan head yang
+      // tercatat on-chain di event commit keputusan terakhirnya.
+      const last = rows[rows.length - 1]!;
+      const ev = last.commitSig ? await readCommitEvent(last.commitSig) : null;
+      if (!ev || ev.failed) return setChain({ state: "error", detail: `could not read the commit event of #${last.seq}` });
       setChain(
-        head === agent.head
-          ? { state: "match", detail: `all ${agent.commitCount} decisions match the on-chain head ${short(head, 6)}. None deleted, edited or reordered.` }
-          : { state: "mismatch", detail: `recomputed head ${short(head, 6)} ≠ on-chain ${short(agent.head, 6)}` },
+        ev.head === head
+          ? {
+              state: "match",
+              detail: `decisions #0–#${last.seq} match the on-chain head ${short(head, 6)} recorded at #${last.seq}. None deleted, edited or reordered. The chain has since grown to ${agent.commitCount} decisions.`,
+            }
+          : { state: "mismatch", detail: `recomputed head ${short(head, 6)} ≠ on-chain head at #${last.seq} ${short(ev.head, 6)}` },
       );
     } catch (e) {
       setChain({ state: "error", detail: String(e) });

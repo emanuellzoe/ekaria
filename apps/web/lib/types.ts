@@ -20,6 +20,8 @@ export interface Status {
   lastMode: { token: string; mode: string; reason: string; router: string } | null;
   lastCycleAt: number;
   lastError: string | null;
+  /** Diisi kalau data berasal dari snapshot statis (agent tidak live). */
+  snapshotAt?: number;
 }
 
 export interface DecisionRow {

@@ -1,9 +1,83 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787";
+/**
+ * Sumber data:
+ * - NEXT_PUBLIC_API_URL diisi → API agent live; kalau agent tidak bisa dihubungi, jatuh ke snapshot.
+ * - NEXT_PUBLIC_API_URL kosong (mis. di Vercel) → hanya snapshot statis /snapshot.json.
+ * Snapshot tidak perlu dipercaya: Verifier mencocokkan setiap hash dengan rantai di Solana.
+ */
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+
+interface Snapshot {
+  generatedAt: number;
+  status: Record<string, unknown> | null;
+  stats: Record<string, unknown>;
+  decisions: { seq: number }[];
+  health: { mint: string; name: string }[];
+  rescues: unknown[];
+  equity: unknown[];
+}
+
+let snapshotPromise: Promise<Snapshot> | null = null;
+const loadSnapshot = () =>
+  (snapshotPromise ??= fetch("/snapshot.json", { cache: "no-store" }).then((r) => {
+    if (!r.ok) throw new Error("snapshot not available");
+    return r.json() as Promise<Snapshot>;
+  }));
+
+/** Jawab request GET dari snapshot, meniru endpoint API agent. */
+async function fromSnapshot<T>(path: string): Promise<T> {
+  const snap = await loadSnapshot();
+  const url = new URL(path, "http://snapshot");
+  const q = url.searchParams;
+  const parts = url.pathname.split("/").filter(Boolean);
+  const out = (v: unknown) => v as T;
+
+  switch (parts[0]) {
+    case "status":
+      return out({ ...(snap.status ?? {}), running: false, snapshotAt: snap.generatedAt });
+    case "stats":
+      return out(snap.stats);
+    case "rescues":
+      return out(snap.rescues);
+    case "equity":
+      return out(snap.equity);
+    case "decisions": {
+      if (parts[1] !== undefined) {
+        const row = snap.decisions.find((d) => d.seq === Number(parts[1]));
+        if (!row) throw new Error(`404 ${path}`);
+        return out(row);
+      }
+      const limit = Math.min(Number(q.get("limit") ?? 50), 200);
+      const before = q.get("before");
+      const rows = before === null ? snap.decisions : snap.decisions.filter((d) => d.seq < Number(before));
+      return out(rows.slice(0, limit)); // snapshot sudah urut seq turun
+    }
+    case "health": {
+      if (parts[1] !== undefined) {
+        const row = snap.health.find((h) => h.mint === parts[1]);
+        if (!row) throw new Error(`404 ${path}`);
+        return out(row);
+      }
+      const term = (q.get("q") ?? "").toLowerCase();
+      return out(snap.health.filter((h) => !term || h.name.toLowerCase().includes(term) || h.mint.toLowerCase().includes(term)).slice(0, 50));
+    }
+  }
+  throw new Error(`404 ${path}`);
+}
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, { cache: "no-store", ...init });
-  if (!res.ok) throw new Error(`${res.status} ${path}`);
-  return res.json() as Promise<T>;
+  const isRead = !init?.method || init.method === "GET";
+  if (API_URL) {
+    try {
+      const res = await fetch(`${API_URL}${path}`, { cache: "no-store", ...init });
+      if (!res.ok) throw new Error(`${res.status} ${path}`);
+      return (await res.json()) as T;
+    } catch (e) {
+      if (!isRead) throw e; // kontrol operator tidak pernah jatuh ke snapshot
+    }
+  } else if (!isRead) {
+    throw new Error("Operator controls need a live agent API (NEXT_PUBLIC_API_URL).");
+  }
+  return fromSnapshot<T>(path);
 }
 
 export const fmtUsd = (n: number) =>

@@ -14,9 +14,14 @@ export default function Console() {
 
   const control = async (action: "start" | "stop" | "kill") => {
     if (action === "kill" && !confirm("Kill-switch: sell every position to USDC and stop the agent?")) return;
+    if (!API_URL || s?.snapshotAt) return setMsg("Controls need the live agent API. This page is showing a snapshot.");
     sessionStorage.setItem("operatorToken", token);
-    const res = await fetch(`${API_URL}/control/${action}`, { method: "POST", headers: { authorization: `Bearer ${token}` } });
-    setMsg(res.ok ? `${action}: ok` : `${action}: ${res.status}`);
+    try {
+      const res = await fetch(`${API_URL}/control/${action}`, { method: "POST", headers: { authorization: `Bearer ${token}` } });
+      setMsg(res.ok ? `${action}: ok` : `${action}: ${res.status}`);
+    } catch {
+      setMsg(`${action}: agent unreachable`);
+    }
   };
 
   return (
