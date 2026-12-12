@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PageIntro } from "@/components/Story";
 import { usePoll } from "@/lib/usePoll";
 import { explorer, fmtUsd, short } from "@/lib/api";
 import type { DecisionRow, Status } from "@/lib/types";
@@ -28,10 +29,13 @@ export default function Home() {
 
   return (
     <div className="overview">
-      <div className="monitor-heading">
-        <div><p className="eyebrow">DASHBOARD</p><h1>what the agent is doing</h1><p className="text-mute text-sm mt-2">Monitor Ekaria’s Solana decisions and verify their on-chain proof.</p></div>
-        <Link href="/verifier" className="proof-button">Open verifier <span aria-hidden="true">→</span></Link>
-      </div>
+      <PageIntro
+        step="decide"
+        title={<>what the agent is <i>doing</i></>}
+        why={<>Every 5 minutes the agent picks a healthy token, reads its chart and chooses a plan: <b>trend</b> (ride the move), <b>grid</b> (buy low, sell high inside a range) or <b>halt</b> (stay out). Each row below is one of those decisions, and each one was written to Solana as a receipt before anything happened. Money here is simulated (paper trading); prices are real.</>}
+      >
+        <Link href="/verifier" className="proof-button">Check the receipts <span aria-hidden="true">→</span></Link>
+      </PageIntro>
       <div className="status-strip" aria-live="polite">
         <strong data-live={state === "Running"}><i aria-hidden="true" />{state}</strong>
         <span>{s ? `${s.runMode} mode · ${s.ledger} ledger` : error ? "Agent API unavailable. No live metrics shown." : "Waiting for agent API…"}</span>

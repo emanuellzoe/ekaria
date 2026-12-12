@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api, explorer, short } from "@/lib/api";
 import type { HealthRow } from "@/lib/types";
 import { CoinGeckoCredit } from "@/components/Brand";
+import { PageIntro } from "@/components/Story";
 
 const color = (s: number) => (s >= 75 ? "text-wind" : s >= 60 ? "text-warn" : "text-bad");
 const FACTOR_LABEL: Record<string, string> = {
@@ -30,10 +31,13 @@ export default function Tokens() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Token checker</h1>
+      <PageIntro
+        step="pick"
+        title={<>is this token <i>safe?</i></>}
+        why={<>Most small Solana tokens are traps: thin pools, fake volume, or creators ready to pull the money. Before trading, the agent gives every pool a health score from 0 to 100 using CoinGecko data. Below its bar (75 on the &ldquo;safe&rdquo; setting it runs now), it won&apos;t touch it. Search any token to see its score and why.</>}
+      >
         <CoinGeckoCredit height={20} />
-      </div>
+      </PageIntro>
       <form onSubmit={search} className="flex gap-2">
         <input
           value={q}

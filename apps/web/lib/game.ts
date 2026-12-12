@@ -61,16 +61,39 @@ export async function latestForecast(): Promise<LiveForecast | null> {
   return null;
 }
 
-/** 5-minute candles for a pool, oldest first. The last one may still be forming. */
-export async function fetchCandles(pool: string, limit = 60): Promise<ForecastCandle[]> {
-  const res = await fetch(`${GT}/pools/${pool}/ohlcv/minute?aggregate=5&limit=${limit}&currency=usd`, {
-    headers: { accept: "application/json" },
-  });
-  if (!res.ok) throw new Error(`CoinGecko on-chain API ${res.status}`);
-  const j = (await res.json()) as { data: { attributes: { ohlcv_list: number[][] } } };
-  return j.data.attributes.ohlcv_list
-    .map(([t, o, h, l, c]) => ({ t: t!, o: o!, h: h!, l: l!, c: c! }))
-    .sort((a, b) => a.t - b.t);
+const cache = new Map<string, { at: number; data: Promise<ForecastCandle[]> }>();
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function loadCandles(pool: string, limit: number): Promise<ForecastCandle[]> {
+  let last: unknown;
+  // The free API rate-limits bursts (a 429 shows up in the browser as "Failed to fetch"), so back off and retry.
+  for (const delay of [0, 1500, 4000, 8000]) {
+    if (delay) await wait(delay);
+    try {
+      const res = await fetch(`${GT}/pools/${pool}/ohlcv/minute?aggregate=5&limit=${limit}&currency=usd`, {
+        headers: { accept: "application/json" },
+      });
+      if (!res.ok) throw new Error(`CoinGecko on-chain API ${res.status}`);
+      const j = (await res.json()) as { data: { attributes: { ohlcv_list: number[][] } } };
+      return j.data.attributes.ohlcv_list
+        .map(([t, o, h, l, c]) => ({ t: t!, o: o!, h: h!, l: l!, c: c! }))
+        .sort((a, b) => a.t - b.t);
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw new Error(`candle data is busy right now, try again in a minute (${String(last)})`);
+}
+
+/** 5-minute candles for a pool, oldest first. The last one may still be forming. Cached for 20 s. */
+export function fetchCandles(pool: string, limit = 60): Promise<ForecastCandle[]> {
+  const key = `${pool}:${limit}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < 20_000) return hit.data;
+  const data = loadCandles(pool, limit);
+  cache.set(key, { at: Date.now(), data });
+  data.catch(() => cache.delete(key));
+  return data;
 }
 
 export type Tally = { played: number; you: number; agent: number; ties: number };
@@ -103,4 +126,57 @@ export function flatGuess(lastClose: number, t0: number, n = 3): ForecastCandle[
     l: lastClose * 0.998,
     c: lastClose,
   }));
+}
+
+/** One past live call, scored against what the candles actually did. */
+export interface PastCall {
+  seq: number;
+  name: string;
+  sig: string | null;
+  t0: number;
+  score: number;
+  regime: string | null;
+}
+
+/**
+ * The agent's track record on its latest calls whose candles have all closed. Each call comes from a committed
+ * decision (a receipt on Solana), so the record can't be cherry-picked after the fact.
+ */
+export async function agentRecord(
+  rows: { seq: number; commitSig: string | null; decision: import("@ekaria/shared").Decision }[],
+  names: Map<string, string>,
+  max = 6,
+): Promise<PastCall[]> {
+  const { similarity } = await import("@ekaria/shared");
+  const nowS = Math.floor(Date.now() / 1000);
+  const calls = rows
+    .filter((r) => r.decision.forecast?.candles.length)
+    .filter((r) => r.decision.forecast!.candles.at(-1)!.t + CANDLE_SEC + 60 <= nowS)
+    .slice(0, max);
+  const byPool = new Map<string, ForecastCandle[]>();
+  for (const pool of new Set(calls.map((c) => c.decision.pool))) {
+    try {
+      byPool.set(pool, await fetchCandles(pool, 300));
+      await wait(800); // stay under the free API's burst limit
+    } catch {
+      /* skip pools we can't load */
+    }
+  }
+  const out: PastCall[] = [];
+  for (const r of calls) {
+    const fc = r.decision.forecast!;
+    const cs = byPool.get(r.decision.pool);
+    if (!cs) continue;
+    const actual = fc.candles.map((k) => cs.find((c) => c.t === k.t)).filter(Boolean) as ForecastCandle[];
+    if (actual.length !== fc.candles.length) continue;
+    out.push({
+      seq: r.seq,
+      name: names.get(r.decision.token) ?? `${r.decision.token.slice(0, 4)}…`,
+      sig: r.commitSig,
+      t0: fc.candles[0]!.t,
+      score: similarity(fc.candles, actual),
+      regime: fc.regime ?? null,
+    });
+  }
+  return out;
 }

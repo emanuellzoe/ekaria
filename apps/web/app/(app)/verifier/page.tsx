@@ -4,6 +4,8 @@ import { bytesToHex, chainHead, hashBytes, hashHex } from "@ekaria/shared";
 import { explorer, short } from "@/lib/api";
 import { fetchAll } from "@/lib/decisions";
 import { TamperLab } from "@/components/TamperLab";
+import { PageIntro } from "@/components/Story";
+import Link from "next/link";
 import { usePoll } from "@/lib/usePoll";
 import { chainConfigured, readAgentOnchain, readCommitEvent } from "@/lib/chain";
 import type { DecisionRow } from "@/lib/types";
@@ -94,10 +96,19 @@ export default function Verifier() {
 
   return (
     <div className="space-y-6">
+      <PageIntro
+        step="prove"
+        title={<>don&apos;t trust it. <i>check it.</i></>}
+        why={<>Any bot can post a great track record. This page proves Ekaria&apos;s is real: it re-checks every receipt against Solana, right in your browser. Three ways to test it: <b>check</b> every receipt here, <b>try to forge one</b> in the <a href="#tamper-title" className="text-wind underline">Tamper Lab</a> below, or <b>race its sealed predictions</b> in <Link href="/play" className="text-wind underline">Beat the AI</Link>.</>}
+      >
+        <button onClick={verifyAll} className="proof-button">
+          Verify all
+        </button>
+      </PageIntro>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Verifier</h1>
           <p className="mt-1 max-w-2xl text-sm text-mute">
+            <b className="text-paper">How the check works:</b>{" "}
             Each decision (the CoinGecko data it used, the health factors, indicator values and the planned order) is hashed
             and committed to Solana before the agent trades. This page recomputes the hash in your browser and reads the
             commit transaction on Solana. &quot;Verify all&quot; also folds every decision into a hash chain and compares it with the
@@ -105,9 +116,6 @@ export default function Verifier() {
             Paper fills are labelled.
           </p>
         </div>
-        <button onClick={verifyAll} className="proof-button">
-          Verify all
-        </button>
       </div>
       {chain.state !== "idle" && (
         <p

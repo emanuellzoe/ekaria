@@ -1,5 +1,6 @@
 "use client";
 import { usePoll } from "@/lib/usePoll";
+import { PageIntro } from "@/components/Story";
 import { explorer, fmtUsd, short } from "@/lib/api";
 import type { RescueEvent } from "@/lib/types";
 
@@ -15,9 +16,14 @@ export default function Feed() {
   const { data, error } = usePoll<RescueEvent[]>("/rescues", 5_000);
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Rug Shield feed</h1>
+      <PageIntro
+        step="protect"
+        title={<>rug exits, <i>logged.</i></>}
+        why={<>A <b>rug pull</b> is when the people behind a token pull the money out of its trading pool, so the price crashes and holders can&apos;t sell. Rug Shield watches every pool the agent holds and sells to USDC (a dollar-pegged coin) the moment that money starts leaving. Every escape lands here and on Solana.</>}
+      />
       {error && <p className="text-sm text-bad">{error}</p>}
       <p className="max-w-2xl text-sm text-mute">
+        <b className="text-paper">The exact rules:</b>{" "}
         Rug Shield polls every pool the agent holds and sells to USDC when liquidity drops &gt;30% in 5 minutes, the health
         score falls below 40, or sells exceed 80% of recent trades. It reduces losses on gradual rugs and dumps; a liquidity
         pull inside a single transaction cannot be front-run. Exits skip the pre-trade commit for speed and are recorded

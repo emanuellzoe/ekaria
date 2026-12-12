@@ -6,7 +6,7 @@ import { api, explorer, fmtUsd, short } from "@/lib/api";
 import type { DecisionRow, HealthRow } from "@/lib/types";
 
 /** Barcode drawn from the decision hash: each hex digit sets one bar's width. */
-function Barcode({ hash }: { hash: string }) {
+export function Barcode({ hash }: { hash: string }) {
   return (
     <div className="barcode" aria-hidden="true">
       {hash.slice(0, 48).split("").map((c, i) => (

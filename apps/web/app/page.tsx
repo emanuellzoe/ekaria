@@ -3,40 +3,26 @@
 import Link from "next/link";
 import { COINGECKO_API_URL, Logo, SOLANA_URL } from "@/components/Brand";
 import { Receipt } from "@/components/Receipt";
+import { STORY } from "@/components/Story";
 import "./landing-idea.css";
 import { short } from "@/lib/api";
 import { usePoll } from "@/lib/usePoll";
 import type { DecisionRow, Status } from "@/lib/types";
 
-const steps = [
-  {
-    n: "01",
-    title: "vibe check",
-    tag: "Health Gate",
-    logo: "coingecko-mark" as const,
-    body: "Every cycle it scores Solana pools with CoinGecko data: liquidity, volume, pool age, volatility and buy/sell flow. Weak score? It won't touch it.",
-  },
-  {
-    n: "02",
-    title: "read the room",
-    tag: "Regime Brain",
-    logo: null,
-    body: "A local LLM picks trend, grid or halt from real indicators (EMA, MACD, RSI, Bollinger). It has to cite a number, or the math overrules it.",
-  },
-  {
-    n: "03",
-    title: "receipts first",
-    tag: "Proof Layer",
-    logo: "solana-mark" as const,
-    body: "The full decision is hashed and committed to Solana before any order goes out. Each receipt chains to the last, so a bad call can't quietly disappear.",
-  },
-  {
-    n: "04",
-    title: "rug radar",
-    tag: "Rug Shield",
-    logo: null,
-    body: "It watches every pool it holds. Liquidity pulled or sellers taking over? It bails to USDC first and logs the exit on-chain right after.",
-  },
+const problems = [
+  ["small tokens are wild.", "Thousands of new Solana tokens launch every day. Many are scams built to crash: a rug pull."],
+  ["ai bots say “trust me”.", "Trading bots post great track records. Screenshots can be faked, losing trades quietly deleted."],
+  ["so you can't tell.", "Is the bot good, or just good at hiding? Today there's no way to check."],
+];
+
+const glossary = [
+  ["receipt", "A short fingerprint of a decision (what the agent saw, decided and why) saved on Solana before it acts. Change one letter of the decision and the fingerprint no longer matches."],
+  ["hash", "That fingerprint. A one-way math function: easy to compute, impossible to fake."],
+  ["solana", "A public blockchain. Anything written there stays, with a timestamp, and nobody (not even us) can edit it."],
+  ["rug pull", "When a token's creators pull the money out of its pool. Price crashes, holders can't sell."],
+  ["candle", "5 minutes of price in one bar: where it opened and closed, plus its high and low."],
+  ["paper trading", "Real prices, fake money. The agent trades for real in simulation, so nobody's funds are at risk."],
+  ["devnet", "Solana's free test network. Same rules as the real one, no real money."],
 ];
 
 const finePrint = [
@@ -80,19 +66,19 @@ export default function Landing() {
             that keeps its <mark>receipts</mark>.
           </h1>
           <p className="hero-sub">
-            Every AI agent says &ldquo;trust me&rdquo;. Ekaria posts a receipt to Solana before every move: what it saw,
-            what it thought and what it&apos;s about to do. Trading long-tail Solana tokens is the stress test.{" "}
+            Ekaria is an AI bot that trades small Solana tokens. Before every move, it writes a receipt on Solana: what it
+            saw, what it decided and why. Receipts can&apos;t be edited or deleted, so its track record can&apos;t be faked.{" "}
             <em>No vibes. Just receipts.</em>
           </p>
           <div className="hero-ctas">
-            <Link href="/verifier" className="btn btn-lime">
-              check the receipts <span aria-hidden="true">→</span>
-            </Link>
-            <Link href="/verifier#tamper-title" className="btn btn-ghost">
-              try to cheat it
-            </Link>
+            <a href="#how" className="btn btn-lime">
+              how it works <span aria-hidden="true">↓</span>
+            </a>
             <Link href="/play" className="btn btn-ghost">
               beat the ai
+            </Link>
+            <Link href="/verifier" className="btn btn-ghost">
+              check the receipts
             </Link>
           </div>
         </div>
@@ -131,100 +117,140 @@ export default function Landing() {
         </div>
       </div>
 
-      {/* ------------------------------------------------ how it thinks */}
+      {/* ------------------------------------------------ problem */}
       <section className="section">
+        <div className="section-head">
+          <p className="kicker">the problem, in 10 seconds</p>
+          <h2 className="section-title">
+            ai traders want your <i>trust.</i>
+          </h2>
+        </div>
+        <ol className="problem">
+          {problems.map(([h, p], i) => (
+            <li key={h}>
+              <span>{String(i + 1).padStart(2, "0")}</span>
+              <h3>{h}</h3>
+              <p>{p}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="problem-answer">
+          Ekaria&apos;s answer: <mark>a bot that can&apos;t lie about its past</mark>, because it writes everything down on
+          Solana first.
+        </p>
+      </section>
+
+      {/* ------------------------------------------------ how it works */}
+      <section className="section" id="how">
         <div className="section-head">
           <p className="kicker">how it works</p>
           <h2 className="section-title">
-            four steps, <i>zero</i> blind trust.
+            four steps, every <i>5 minutes.</i>
           </h2>
+          <p className="section-sub">Each step has its own page, so you can watch it happen.</p>
         </div>
         <ol className="steps">
-          {steps.map((s) => (
-            <li key={s.n} className="step">
-              <span className="step-n">{s.n}</span>
+          {STORY.map((s) => (
+            <li key={s.key} className="step">
+              <span className="step-n">0{s.n}</span>
               <h3>{s.title}</h3>
-              <span className="step-tag">
-                {s.logo && <Logo name={s.logo} height={12} decorative />}
-                {s.tag}
-              </span>
-              <p>{s.body}</p>
+              <span className="step-tag">{s.tag}</span>
+              <p>{s.plain}</p>
+              <Link href={s.href} className="step-link">
+                see {s.page} <span aria-hidden="true">→</span>
+              </Link>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* ------------------------------------------------ hash chain */}
-      <section className="section chain-section">
+      {/* ------------------------------------------------ three ways to check */}
+      <section className="section">
         <div className="section-head">
-          <p className="kicker">the proof</p>
+          <p className="kicker">step 4, up close</p>
           <h2 className="section-title">
-            don&apos;t trust. <i>verify.</i>
+            three ways to catch it <i>lying.</i>
           </h2>
           <p className="section-sub">
-            Every receipt is folded into one running hash stored on Solana. Edit, delete or reorder a single old decision and
-            every hash after it breaks. The Verifier redoes the math in your browser. No login, no &ldquo;trust me bro&rdquo;.
+            You don&apos;t have to take our word for any of this. Pick one, it takes a minute.
           </p>
         </div>
-        <div className="chain" aria-label="Latest decisions in the hash chain">
-          {chain.length === 0 && <p className="receipt-muted">loading the chain…</p>}
-          {chain.map((r, i) => (
-            <div key={r.seq} className="chain-link">
-              <div className={i === chain.length - 1 ? "block block-head" : "block"}>
-                <span className="block-seq">#{r.seq}</span>
-                <span className="block-hash">{short(r.hash, 6)}</span>
-                <span className="block-mode">{r.decision.mode}</span>
-                {i === chain.length - 1 && <span className="block-tag">head</span>}
-              </div>
-              {i < chain.length - 1 && <span className="chain-arrow" aria-hidden="true">→</span>}
+        <div className="ways">
+          <Link href="/verifier" className="way">
+            <span className="way-verb">check</span>
+            <div className="way-art chain" aria-hidden="true">
+              {chain.map((r, i) => (
+                <span key={r.seq} className={i === chain.length - 1 ? "on" : ""}>
+                  #{r.seq}
+                  <small>{short(r.hash, 3)}</small>
+                </span>
+              ))}
             </div>
-          ))}
-        </div>
-        <div className="hero-ctas">
-          <Link href="/verifier" className="btn btn-lime">
-            run the verifier <span aria-hidden="true">→</span>
+            <h3>re-check every receipt</h3>
+            <p>
+              Your browser rebuilds each receipt and compares it with Solana. All {status?.commits ?? "…"} of them, chained
+              together, so one missing or edited decision breaks the chain.
+            </p>
+            <span className="way-go">open the verifier →</span>
           </Link>
-          <Link href="/verifier#tamper-title" className="btn btn-ghost">
-            or try to cheat it
+          <Link href="/verifier#tamper-title" className="way">
+            <span className="way-verb">break</span>
+            <div className="way-art forge" aria-hidden="true">
+              <code>health: 42 → 95</code>
+              <code>result: loss → win</code>
+              <b>✗ doesn&apos;t match solana</b>
+            </div>
+            <h3>try to fake one</h3>
+            <p>
+              The Tamper Lab lets you edit a real receipt: turn a loss into a win, pump a score. Watch the fingerprint stop
+              matching. Edits never leave your browser.
+            </p>
+            <span className="way-go">open the tamper lab →</span>
+          </Link>
+          <Link href="/play" className="way way-hot">
+            <span className="way-verb">beat</span>
+            <svg className="way-art teaser-candles" viewBox="0 0 360 120" aria-hidden="true">
+              {[[20, 70, 52, 80, 60], [60, 60, 40, 72, 46], [100, 48, 30, 58, 36], [140, 40, 34, 66, 58], [180, 56, 44, 70, 50]].map(([x, o, h, l, c]) => (
+                <g key={x} className={c! < o! ? "t-up" : "t-down"}>
+                  <line x1={x! + 8} x2={x! + 8} y1={h} y2={l} />
+                  <rect x={x} width={16} y={Math.min(o!, c!)} height={Math.max(2, Math.abs(o! - c!))} rx={2} />
+                </g>
+              ))}
+              <line className="t-div" x1={214} x2={214} y1={6} y2={114} />
+              {[[230, 50, 34], [270, 34, 22], [310, 22, 30]].map(([x, o, c]) => (
+                <g key={x} className="t-you">
+                  <line x1={x! + 10} x2={x! + 10} y1={Math.min(o!, c!) - 10} y2={Math.max(o!, c!) + 10} />
+                  <rect x={x} width={20} y={Math.min(o!, c!)} height={Math.max(2, Math.abs(o! - c!))} rx={2} />
+                  <circle cx={x! + 10} cy={c} r={4} />
+                </g>
+              ))}
+            </svg>
+            <h3>beat its predictions</h3>
+            <p>
+              The agent predicts the next 3 price candles and seals its call on Solana before they happen. Draw yours. Closest
+              to reality wins. A game, and the proof that it can&apos;t change its mind afterwards.
+            </p>
+            <span className="way-go">play beat the ai →</span>
           </Link>
         </div>
       </section>
 
-      {/* ------------------------------------------------ game */}
-      <section className="section game-teaser">
+      {/* ------------------------------------------------ glossary */}
+      <section className="section">
         <div className="section-head">
-          <p className="kicker">the game</p>
+          <p className="kicker">words, decoded</p>
           <h2 className="section-title">
-            think you read charts better? <i>beat the ai.</i>
+            new to crypto? <i>start here.</i>
           </h2>
-          <p className="section-sub">
-            Every cycle the agent calls the next three 5-minute candles from the same brain it trades with, and seals the call
-            on Solana before they form. Draw yours. When the candles close, the one closer to reality wins. It can&apos;t
-            change its call after the fact, and you can check that on Solana.
-          </p>
         </div>
-        <svg className="teaser-candles" viewBox="0 0 360 120" aria-hidden="true">
-          {[[20, 70, 52, 80, 60], [60, 60, 40, 72, 46], [100, 48, 30, 58, 36], [140, 40, 34, 66, 58], [180, 56, 44, 70, 50]].map(([x, o, h, l, c]) => (
-            <g key={x} className={c! < o! ? "t-up" : "t-down"}>
-              <line x1={x! + 8} x2={x! + 8} y1={h} y2={l} />
-              <rect x={x} width={16} y={Math.min(o!, c!)} height={Math.max(2, Math.abs(o! - c!))} rx={2} />
-            </g>
+        <dl className="glossary">
+          {glossary.map(([w, d]) => (
+            <div key={w}>
+              <dt>{w}</dt>
+              <dd>{d}</dd>
+            </div>
           ))}
-          <line className="t-div" x1={214} x2={214} y1={6} y2={114} />
-          {[[230, 50, 34], [270, 34, 22], [310, 22, 30]].map(([x, o, c]) => (
-            <g key={x} className="t-you">
-              <line x1={x! + 10} x2={x! + 10} y1={Math.min(o!, c!) - 10} y2={Math.max(o!, c!) + 10} />
-              <rect x={x} width={20} y={Math.min(o!, c!)} height={Math.max(2, Math.abs(o! - c!))} rx={2} />
-              <circle cx={x! + 10} cy={c} r={4} />
-            </g>
-          ))}
-          <text x={226} y={112}>your call ?</text>
-        </svg>
-        <div className="hero-ctas">
-          <Link href="/play" className="btn btn-lime">
-            play beat the agent <span aria-hidden="true">→</span>
-          </Link>
-        </div>
+        </dl>
       </section>
 
       {/* ------------------------------------------------ bigger idea */}

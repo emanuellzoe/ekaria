@@ -7,8 +7,7 @@
 .idea-note { margin-top: 1.2rem; max-width: 46rem; color: var(--color-mute); font-size: .82rem; line-height: 1.6; }
 @media (max-width: 860px) { .idea-steps { grid-template-columns: 1fr; } }
 
-.game-teaser { display: grid; gap: 1.4rem; }
-.teaser-candles { width: min(100%, 560px); height: auto; }
+.teaser-candles { width: 100%; height: auto; }
 .teaser-candles line { stroke-width: 2; }
 .teaser-candles .t-up line, .teaser-candles .t-up rect { stroke: #7f9a3a; fill: #7f9a3a; }
 .teaser-candles .t-down line, .teaser-candles .t-down rect { stroke: #9c4c37; fill: #9c4c37; }
@@ -16,3 +15,45 @@
 .teaser-candles .t-you line, .teaser-candles .t-you rect { stroke: var(--color-paper); fill: rgb(243 239 227 / .12); }
 .teaser-candles .t-you circle { fill: var(--color-wind); stroke: var(--color-ink); stroke-width: 2; }
 .teaser-candles text { fill: var(--color-wind); font: 600 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+
+/* problem */
+.problem { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
+.problem li { padding: 1.3rem; border: 1.5px solid var(--color-line); border-radius: 1.1rem; background: var(--color-panel); }
+.problem span { font: 700 .75rem/1 var(--font-mono); color: var(--color-bad); }
+.problem h3 { margin: .6rem 0 .4rem; font-size: 1.3rem; font-weight: 800; letter-spacing: -.04em; }
+.problem p { color: #cfcab9; line-height: 1.55; font-size: .95rem; }
+.problem-answer { margin-top: 1.4rem; font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 700; letter-spacing: -.03em; }
+.problem-answer mark { padding: 0 .3rem; background: var(--color-wind); color: var(--color-ink); border-radius: .3rem; }
+
+/* steps link */
+.step-link { display: inline-block; margin-top: .9rem; color: var(--color-wind); font-weight: 700; font-size: .88rem; }
+.step-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* three ways */
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.way { position: relative; display: flex; flex-direction: column; gap: .6rem; padding: 1.3rem; border: 1.5px solid var(--color-line); border-radius: 1.2rem; background: var(--color-panel); color: inherit; text-decoration: none; transition: border-color .2s, transform .2s; }
+.way:hover { border-color: var(--color-wind); transform: translateY(-3px); }
+.way-hot { border-color: rgb(200 255 61 / .45); }
+.way-verb { align-self: flex-start; padding: .25rem .7rem; border-radius: 999px; background: var(--color-wind); color: var(--color-ink); font: 800 .75rem/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.way h3 { font-size: 1.35rem; font-weight: 800; letter-spacing: -.045em; }
+.way p { color: #cfcab9; font-size: .92rem; line-height: 1.55; flex: 1; }
+.way-go { color: var(--color-wind); font-weight: 700; font-size: .9rem; }
+.way-art { min-height: 120px; display: flex; align-items: center; }
+.way-art.chain { gap: .35rem; flex-wrap: wrap; }
+.way-art.chain span { display: grid; padding: .5rem .6rem; border: 1px solid var(--color-line); border-radius: .5rem; font: 700 .72rem/1.3 var(--font-mono); }
+.way-art.chain span.on { border-color: var(--color-wind); color: var(--color-wind); }
+.way-art.chain small { color: var(--color-mute); font-weight: 400; }
+.way-art.forge { flex-direction: column; align-items: flex-start; justify-content: center; gap: .3rem; font: .8rem/1.3 var(--font-mono); }
+.way-art.forge code { padding: .15rem .45rem; border-radius: .3rem; background: rgb(255 181 71 / .12); color: var(--color-warn); text-decoration: line-through; text-decoration-color: rgb(255 92 57 / .7); }
+.way-art.forge b { margin-top: .3rem; color: var(--color-bad); }
+
+/* glossary */
+.glossary { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .3rem 1.6rem; margin: 0; }
+.glossary div { padding: .9rem 0; border-top: 1px solid var(--color-line); }
+.glossary dt { font: 700 .85rem/1.2 var(--font-mono); color: var(--color-wind); }
+.glossary dd { margin: .35rem 0 0; color: #cfcab9; font-size: .9rem; line-height: 1.55; }
+
+@media (max-width: 900px) {
+  .problem, .ways { grid-template-columns: 1fr; }
+}
+#how { scroll-margin-top: 110px; }

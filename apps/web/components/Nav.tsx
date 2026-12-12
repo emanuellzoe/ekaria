@@ -4,12 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
-  { href: "/play", label: "beat the agent" },
-  { href: "/dashboard", label: "dashboard" },
-  { href: "/tokens", label: "tokens" },
-  { href: "/feed", label: "rug shield" },
-  { href: "/verifier", label: "verifier" },
-  { href: "/console", label: "console" },
+  { href: "/#how", label: "how it works" },
+  { href: "/tokens", label: "token safety" },
+  { href: "/dashboard", label: "the agent" },
+  { href: "/feed", label: "rug exits" },
+  { href: "/verifier", label: "receipts" },
 ];
 
 export function Nav() {
@@ -28,8 +27,8 @@ export function Nav() {
             </Link>
           ))}
         </div>
-        <Link href="/verifier" className="nav-cta">
-          verify <span aria-hidden="true">↗</span>
+        <Link href="/play" className="nav-cta" aria-current={pathname === "/play" ? "page" : undefined}>
+          beat the ai <span aria-hidden="true">↗</span>
         </Link>
       </nav>
     </header>

@@ -22,6 +22,8 @@ export interface Forecast {
 export const FORECAST_MODEL = "ekaria-regime-v2";
 export const CANDLE_SEC = 300;
 export const FORECAST_LEN = 3;
+/** Players get at least this long to draw before the first predicted candle opens. */
+export const MIN_LEAD_SEC = 240;
 
 const sig = (n: number) => Number(n.toPrecision(6));
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -35,7 +37,7 @@ export interface ForecastContext {
 
 /**
  * The agent's read of the next `n` 5-minute candles, derived from the same Regime Brain it trades with,
- * starting with the first candle that opens after `nowSec`:
+ * starting with the first candle that opens at least `minLeadSec` after `nowSec`:
  * - trend: continue in the direction of EMA 9/21 and MACD, sized by the EMA gap;
  * - range: drift back toward the Bollinger middle (the agent is running a grid there);
  * - danger: RSI extremes snap back, otherwise lean down with wider wicks (the agent has halted).
@@ -46,6 +48,7 @@ export function forecastNext(
   nowSec: number,
   ctx?: ForecastContext | null,
   n = FORECAST_LEN,
+  minLeadSec = 0,
 ): ForecastCandle[] | null {
   const closed = history.filter((c) => c.t + CANDLE_SEC <= nowSec);
   if (closed.length < 21 || !history.length) return null;
@@ -72,7 +75,7 @@ export function forecastNext(
     wickMul = 0.9;
   }
 
-  const firstT = (Math.floor(nowSec / CANDLE_SEC) + 1) * CANDLE_SEC;
+  const firstT = Math.ceil((nowSec + Math.max(1, minLeadSec)) / CANDLE_SEC) * CANDLE_SEC;
   const out: ForecastCandle[] = [];
   let open = last;
   for (let i = 0; i < n; i++) {

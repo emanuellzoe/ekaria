@@ -1,8 +1,10 @@
 import { Connection, Keypair } from "@solana/web3.js";
 import {
   CANDLE_SEC,
+  FORECAST_LEN,
   FORECAST_MODEL,
   forecastNext,
+  MIN_LEAD_SEC,
   GLOBAL_RULES,
   PRESETS,
   RUG_SHIELD,
@@ -329,7 +331,7 @@ export class Agent {
       order: orderPlan,
       forecast: (() => {
         // The same regime and signals the agent just acted on drive its candle call.
-        const fc = signals ? forecastNext(candles, Math.floor(Date.now() / 1000), { regime: routed.regime, signals }) : null;
+        const fc = signals ? forecastNext(candles, Math.floor(Date.now() / 1000), { regime: routed.regime, signals }, FORECAST_LEN, MIN_LEAD_SEC) : null;
         return fc ? { model: FORECAST_MODEL, timeframeSec: CANDLE_SEC, regime: routed.regime, candles: fc } : null;
       })(),
       timestamp: Date.now(),
