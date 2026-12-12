@@ -10,9 +10,14 @@ const schema = z.object({
   COMMIT_POLICY: z.preprocess((v) => (v === "" ? undefined : v), z.enum(["every_cycle", "trades_only"]).optional()),
   COINGECKO_PLAN: z.enum(["pro", "demo"]).default("pro"),
   COINGECKO_API_KEY: z.string().default(""),
-  ANTHROPIC_API_KEY: z.string().default(""),
-  CLAUDE_MODEL: z.string().default("claude-sonnet-5-5"),
-  CLAUDE_TIMEOUT_MS: z.coerce.number().default(20_000),
+  /** Otak AI agent. Semua opsi punya tier gratis; "none" = hanya logika deterministik. */
+  LLM_PROVIDER: z.enum(["gemini", "groq", "openrouter", "ollama", "none"]).default("ollama"),
+  LLM_MODEL: z.string().default(""), // kosong = model default penyedia
+  LLM_BASE_URL: z.string().default(""), // kosong = URL default penyedia
+  LLM_TIMEOUT_MS: z.coerce.number().default(60_000),
+  GEMINI_API_KEY: z.string().default(""),
+  GROQ_API_KEY: z.string().default(""),
+  OPENROUTER_API_KEY: z.string().default(""),
   SOLANA_RPC_MAINNET: z.string().url().default("https://api.mainnet-beta.solana.com"),
   SOLANA_RPC_DEVNET: z.string().url().default("https://api.devnet.solana.com"),
   OPERATOR_KEYPAIR_PATH: z.string().default("~/.config/solana/ekaria-operator.json"),
@@ -21,6 +26,7 @@ const schema = z.object({
   JUPITER_API_KEY: z.string().default(""),
   LIVE_CAPITAL_USD: z.coerce.number().positive().default(50),
   API_PORT: z.coerce.number().default(8787),
+  API_HOST: z.string().default("127.0.0.1"),
   DB_PATH: z.string().default("./data/ekaria.db"),
   TELEGRAM_BOT_TOKEN: z.string().default(""),
   TELEGRAM_CHAT_ID: z.string().default(""),

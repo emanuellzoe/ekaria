@@ -1,59 +1,63 @@
 "use client";
-import Link from "next/link";
-import { Stat } from "@/components/Stat";
-import { usePoll } from "@/lib/usePoll";
-import { fmtUsd } from "@/lib/api";
-import type { Status } from "@/lib/types";
 
-const MODE_COLOR: Record<string, string> = { trend: "text-wind", grid: "text-sky-300", halt: "text-warn" };
+import Link from "next/link";
+import { usePoll } from "@/lib/usePoll";
+import { explorer, fmtUsd, short } from "@/lib/api";
+import type { DecisionRow, Status } from "@/lib/types";
+
+const steps = [
+  ["Health Gate", "Score pools using CoinGecko market data."],
+  ["Regime Brain", "Choose Trend, Grid, or Halt."],
+  ["Proof Layer", "Commit a hash before a normal order."],
+  ["Rug Shield", "Monitor held pools for emergency exits."],
+];
 
 export default function Home() {
-  const { data: s, error } = usePoll<Status>("/status");
-  const { data: stats } = usePoll<{ n: number; a: number; tokensScored: number; rescues: number }>("/stats", 30_000);
+  const { data: status, error } = usePoll<Status>("/status");
+  const { data: stats, error: statsError } = usePoll<{ tokensScored: number; rescues: number }>(error ? null : "/stats", 30_000);
+  const { data: decisions, error: decisionError } = usePoll<DecisionRow[]>(error ? null : "/decisions?limit=5");
+  const s = error ? null : status;
+  const state = error ? "Offline" : !s ? "Connecting" : s.halted ? "Halted" : s.running ? "Running" : "Stopped";
+  const rows = error || decisionError ? null : decisions;
+  const metrics = [
+    ["Decisions recorded", s?.commits, s ? `${s.attests} attested` : "Agent ledger"],
+    ["Tokens scored", error || statsError ? null : stats?.tokensScored, "Health Gate"],
+    ["Rescues recorded", error || statsError ? null : stats?.rescues, "Rug Shield"],
+    ["Drawdown", s ? `${s.drawdownPct.toFixed(1)}%` : null, s ? `${fmtUsd(s.equityUsd)} equity` : "Portfolio risk"],
+  ];
 
   return (
-    <div className="space-y-10">
-      <section>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          An AI agent for long-tail Solana tokens, <span className="text-wind">with a verifiable track record</span>
-        </h1>
-        <p className="mt-3 max-w-2xl text-mute">
-          Health Gate filters unhealthy tokens. Regime Brain switches between Trend, Grid and Halt. Every decision is
-          committed on-chain before it trades, and Rug Shield exits the moment liquidity is pulled.
-        </p>
-      </section>
-
-      {error && <p className="text-sm text-bad">Agent API unreachable: {error}</p>}
-
-      <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Stat label="On-chain commits" value={stats?.n ?? "–"} hint={`${stats?.a ?? 0} attested`} />
-        <Stat label="Tokens scored" value={stats?.tokensScored ?? "–"} />
-        <Stat label="Rug Shield rescues" value={stats?.rescues ?? "–"} />
-        <Stat label="Drawdown" value={s ? `${s.drawdownPct.toFixed(1)}%` : "–"} hint={s ? `equity ${fmtUsd(s.equityUsd)}` : undefined} />
-      </section>
-
-      {s?.lastMode && (
-        <section className="rounded-lg border border-line bg-panel p-5">
-          <div className="text-xs text-mute">Current mode · {s.lastMode.token} · via {s.lastMode.router}</div>
-          <div className={`mt-1 text-2xl font-semibold uppercase ${MODE_COLOR[s.lastMode.mode] ?? ""}`}>{s.lastMode.mode}</div>
-          <p className="mt-2 text-sm text-mute">{s.lastMode.reason}</p>
+    <div className="overview">
+      <div className="monitor-heading">
+        <div><p className="eyebrow">WORKSPACE / OVERVIEW</p><h1>Agent overview</h1><p className="text-mute text-sm mt-2">Monitor Ekaria’s Solana decisions and verify their on-chain proof.</p></div>
+        <Link href="/verifier" className="proof-button">Open verifier <span aria-hidden="true">→</span></Link>
+      </div>
+      <div className="status-strip" aria-live="polite">
+        <strong data-live={state === "Running"}><i aria-hidden="true" />{state}</strong>
+        <span>{s ? `${s.runMode} mode · ${s.ledger} ledger` : error ? "Agent API unavailable. No live metrics shown." : "Waiting for agent API…"}</span>
+        {s?.lastCycleAt ? <span className="cycle-time">Last cycle {new Date(s.lastCycleAt).toLocaleTimeString()}</span> : null}
+      </div>
+      <dl className="monitor-metrics">
+        {metrics.map(([name, value, hint]) => <div key={name}><dt>{name}</dt><dd>{value ?? "—"}</dd><dd className="metric-hint">{hint}</dd></div>)}
+      </dl>
+      <div className="monitor-grid">
+        <section className="monitor-panel min-w-0" aria-labelledby="activity-title">
+          <div className="panel-heading"><div><p className="eyebrow">LEDGER / ACTIVITY</p><h2 id="activity-title">Recent decisions</h2></div><Link href="/verifier" className="small-link">View ledger <span aria-hidden="true">→</span></Link></div>
+          {rows?.length ? <div className="overflow-x-auto"><table className="decision-table"><thead><tr><th scope="col">Seq.</th><th scope="col">Token</th><th scope="col">Mode</th><th scope="col">Proof</th></tr></thead><tbody>
+            {rows.map(({ seq, decision, commitSig }) => <tr key={seq}><td>#{seq}</td><td>{short(decision.token, 5)}</td><td className="capitalize">{decision.mode}</td><td>{commitSig ? <a href={explorer("tx", commitSig)} target="_blank" rel="noreferrer" className="small-link" aria-label={`Solana transaction for decision ${seq}`}>Transaction ↗</a> : "Local only"}</td></tr>)}
+          </tbody></table></div> : <div className="activity-empty">
+            <div className="ledger-glyph" aria-hidden="true">≡</div>
+            <p>{error || decisionError ? "Decision stream unavailable" : rows ? "No decisions recorded" : "Loading decisions…"}</p>
+            <p className="text-mute text-sm">{error || decisionError ? "Decisions will appear when the agent API is available." : rows ? "Each recorded decision will appear here with its proof." : "Fetching recent ledger activity."}</p>
+          </div>}
+          {s?.lastMode && <div className="latest-route"><p className="eyebrow">LAST ROUTE / {s.lastMode.router}</p><p><strong className="capitalize">{s.lastMode.mode}</strong> · {s.lastMode.token}</p><p className="text-mute text-sm">{s.lastMode.reason}</p></div>}
+          {s?.lastError && <p className="latest-route text-sm text-warn">Last cycle reported an error. Check the agent logs.</p>}
         </section>
-      )}
-
-      <section className="grid gap-4 md:grid-cols-3">
-        <Link href="/tokens" className="rounded-lg border border-line p-5 hover:border-wind">
-          <div className="font-medium">Token checker →</div>
-          <p className="mt-1 text-sm text-mute">Search a Solana token and see its health score and the reason.</p>
-        </Link>
-        <Link href="/feed" className="rounded-lg border border-line p-5 hover:border-wind">
-          <div className="font-medium">Rug Shield feed →</div>
-          <p className="mt-1 text-sm text-mute">Live alerts and recorded rescues.</p>
-        </Link>
-        <Link href="/verifier" className="rounded-lg border border-line p-5 hover:border-wind">
-          <div className="font-medium">Verifier →</div>
-          <p className="mt-1 text-sm text-mute">Recompute every decision hash and match it with the chain.</p>
-        </Link>
-      </section>
+        <section className="monitor-panel" aria-labelledby="pipeline-title">
+          <div className="panel-heading"><div><p className="eyebrow">AGENT LOGIC</p><h2 id="pipeline-title">Decision pipeline</h2></div></div>
+          <ol className="pipeline">{steps.map(([name, description], i) => <li key={name}><span className="step-number">0{i + 1}</span><div><h3>{name}</h3><p>{description}</p></div></li>)}</ol>
+        </section>
+      </div>
     </div>
   );
 }

@@ -6,8 +6,8 @@ Built for **Long Tail (CoinGecko API × Superteam)**, AI agents track.
 
 | Layer | What it does |
 | --- | --- |
-| **Health Gate** | Scores Solana pools 0–100 from CoinGecko on-chain data (liquidity, volume/liquidity, pool age, volatility, buy/sell flow). Tokens below 60 are rejected. Claude writes the reason. |
-| **Regime Brain** | Every 5 minutes: EMA 9/21, MACD, RSI, Bollinger and global sentiment → Trend / Grid / Halt. Claude routes; a deterministic classifier takes over on timeout. 30-minute hysteresis. |
+| **Health Gate** | Scores Solana pools 0–100 from CoinGecko on-chain data (liquidity, volume/liquidity, pool age, volatility, buy/sell flow). Tokens below 60 are rejected. The configured LLM writes the reason. |
+| **Regime Brain** | Every 5 minutes: EMA 9/21, MACD, RSI, Bollinger and global sentiment → Trend / Grid / Halt. The configured LLM routes; a deterministic classifier takes over on timeout. 30-minute hysteresis. |
 | **Proof Layer** | `hash(decision)` is committed to the `ekaria_ledger` program before any trade, then the outcome is attested. The public Verifier recomputes the hash in the browser. |
 | **Rug Shield** | Watches held pools. Liquidity −30% in 5 min, health < 40, or > 80% sells → sell to USDC (≤ 5% slippage) and record a rescue on-chain. Rescued tokens are blacklisted. |
 
@@ -26,11 +26,14 @@ tests/                     Anchor tests
 
 ## Run
 
-Requirements: Node ≥ 22.5 (uses the built-in `node:sqlite`), pnpm, Rust, Solana CLI, Anchor 0.31.
+Requirements: Node ≥ 22.5 (uses the built-in `node:sqlite`), pnpm, Rust, Solana CLI, Anchor 0.31, Ollama with `llama3.2:3b` for local LLM decisions.
 
 ```bash
 pnpm install
-cp .env.example .env              # fill in COINGECKO_API_KEY, ANTHROPIC_API_KEY, OPERATOR_TOKEN
+# First setup only: cp .env.example .env; never overwrite an existing .env with keys
+# Set COINGECKO_API_KEY in .env; keep RUN_MODE=paper and LLM_PROVIDER=ollama
+ollama pull llama3.2:3b           # one-time local model download
+# Start the Ollama service if it is not already running: brew services start ollama
 pnpm day1                         # check CoinGecko + Jupiter endpoints
 
 # dry mode: no network writes, local hashes only
@@ -52,7 +55,7 @@ Run modes: `dry` (no network writes), `paper` (live prices, simulated fills, com
 
 ## Safety
 
-- Guardrails live in `apps/agent/src/risk/guard.ts` and are checked before every order. Claude cannot bypass them.
+- Guardrails live in `apps/agent/src/risk/guard.ts` and are checked before every order. The LLM cannot bypass them.
 - No trade happens without a successful on-chain commit.
 - Keys stay in `.env` on the operator machine and never reach the web app. Run `gitleaks detect` before making the repo public.
 

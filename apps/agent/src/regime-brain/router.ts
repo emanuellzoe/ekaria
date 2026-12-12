@@ -1,5 +1,5 @@
 import { GLOBAL_RULES, type GridParams, type Mode, type Regime, type RegimeSignals, type TrendParams } from "@ekaria/shared";
-import { askJson, claudeEnabled } from "../claude.js";
+import { askJson, llmEnabled, llmModel } from "../llm.js";
 import { logger } from "../log.js";
 import { classifyRegime, defaultGridParams, defaultTrendParams, regimeToMode } from "./classify.js";
 
@@ -10,7 +10,9 @@ export interface RouteResult {
   mode: Mode;
   params: TrendParams | GridParams | null;
   reason: string;
-  router: "claude" | "deterministic";
+  router: "llm" | "deterministic";
+  /** Model LLM yang memutuskan (null kalau deterministik). */
+  model?: string | null;
 }
 
 interface RouteInput {
@@ -22,7 +24,7 @@ interface RouteInput {
   entryThreshold: number;
 }
 
-/** Batas yang boleh disetel Claude; di luar ini di-clamp. */
+/** Batas yang boleh disetel LLM; di luar ini di-clamp. */
 const BOUNDS = {
   takeProfitPct: [3, 20],
   stopLossPct: [2, 8],
@@ -43,7 +45,7 @@ function deterministic(input: RouteInput): RouteResult {
   return { regime, mode, params, reason: `Classifier deterministik: regime ${regime}.`, router: "deterministic" };
 }
 
-async function viaClaude(input: RouteInput, fallback: RouteResult): Promise<RouteResult> {
+async function viaLlm(input: RouteInput, fallback: RouteResult): Promise<RouteResult> {
   const out = await askJson<{
     regime: Regime;
     reason: string;
@@ -67,7 +69,13 @@ async function viaClaude(input: RouteInput, fallback: RouteResult): Promise<Rout
     }),
   );
 
-  // Claude tidak boleh "melunakkan" danger dari classifier deterministik.
+  if (!["trend", "range", "danger"].includes(out.regime) || typeof out.reason !== "string")
+    throw new Error("Respons LLM tidak valid");
+  for (const value of [out.takeProfitPct, out.stopLossPct, out.trailingStopPct, out.levels]) {
+    if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value)))
+      throw new Error("Parameter LLM tidak valid");
+  }
+  // LLM tidak boleh "melunakkan" danger dari classifier deterministik.
   const regime: Regime = fallback.regime === "danger" ? "danger" : out.regime;
   let mode = regimeToMode(regime);
   let params: RouteResult["params"] = null;
@@ -88,7 +96,7 @@ async function viaClaude(input: RouteInput, fallback: RouteResult): Promise<Rout
       params = { ...g, levels, spacingPct: (g.spacingPct * g.levels) / levels };
     }
   }
-  return { regime, mode, params, reason: String(out.reason).slice(0, 280), router: "claude" };
+  return { regime, mode, params, reason: String(out.reason).slice(0, 280), router: "llm", model: llmModel };
 }
 
 // ---- hysteresis per token ----
@@ -97,11 +105,11 @@ const lastSwitch = new Map<string, { mode: Mode; at: number }>();
 export async function route(input: RouteInput): Promise<RouteResult> {
   const fallback = deterministic(input);
   let result = fallback;
-  if (claudeEnabled()) {
+  if (llmEnabled()) {
     try {
-      result = await viaClaude(input, fallback);
+      result = await viaLlm(input, fallback);
     } catch (e) {
-      log.warn("Claude gagal/timeout, pakai deterministik", String(e));
+      log.warn("LLM gagal/timeout, pakai deterministik", String(e));
     }
   }
 

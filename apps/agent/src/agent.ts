@@ -321,6 +321,7 @@ export class Agent {
       params: routed.params,
       reason: [health.reason, routed.reason, riskNote].filter(Boolean).join(" | "),
       router: routed.router,
+      model: routed.model ?? null,
       inputs,
       order: orderPlan,
       timestamp: Date.now(),

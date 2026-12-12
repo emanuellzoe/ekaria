@@ -68,6 +68,6 @@ export async function startApi(agent: Agent) {
     return { ok: true };
   });
 
-  await app.listen({ port: config.API_PORT, host: "0.0.0.0" });
+  await app.listen({ port: config.API_PORT, host: config.API_HOST });
   return app;
 }

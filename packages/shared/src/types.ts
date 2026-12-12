@@ -109,7 +109,9 @@ export interface Decision {
   pool: string;
   params: TrendParams | GridParams | null;
   reason: string;
-  router: "claude" | "deterministic";
+  router: "llm" | "deterministic";
+  /** Model LLM yang memutuskan, mis. "gemini-2.5-flash" (null kalau deterministik). */
+  model?: string | null;
   inputs: DecisionInputs;
   /** Order yang akan dieksekusi setelah commit (null = tidak ada trade). */
   order: OrderPlan | null;
