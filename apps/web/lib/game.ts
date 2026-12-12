@@ -1,6 +1,6 @@
 import { Connection, PublicKey } from "@solana/web3.js";
 import { CANDLE_SEC, type ForecastCandle } from "@ekaria/shared";
-import { agentPda, chainConfigured } from "./chain";
+import { agentPda, chainConfigured, getTx } from "./chain";
 
 const RPC = process.env.NEXT_PUBLIC_SOLANA_RPC ?? "https://api.devnet.solana.com";
 const AUTHORITY = process.env.NEXT_PUBLIC_AGENT_AUTHORITY ?? "";
@@ -35,7 +35,7 @@ export async function latestForecast(): Promise<LiveForecast | null> {
   const sigs = await conn.getSignaturesForAddress(agentPda(), { limit: 12 });
   for (const s of sigs) {
     if (s.err) continue;
-    const tx = await conn.getTransaction(s.signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+    const tx = await getTx(s.signature);
     if (!tx || tx.meta?.err) continue;
     const payer = tx.transaction.message.getAccountKeys().get(0);
     if (!payer || !payer.equals(new PublicKey(AUTHORITY))) continue;

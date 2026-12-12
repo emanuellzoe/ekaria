@@ -7,10 +7,10 @@ import { TamperLab } from "@/components/TamperLab";
 import { PageIntro } from "@/components/Story";
 import Link from "next/link";
 import { usePoll } from "@/lib/usePoll";
-import { chainConfigured, readAgentOnchain, readCommitEvent } from "@/lib/chain";
+import { chainConfigured, isRateLimit, readAgentOnchain, readCommitEvent } from "@/lib/chain";
 import type { DecisionRow } from "@/lib/types";
 
-type Check = { state: "idle" | "checking" | "match" | "mismatch" | "missing" | "error"; detail?: string };
+type Check = { state: "idle" | "checking" | "match" | "chained" | "mismatch" | "missing" | "busy" | "error"; detail?: string };
 type ChainCheck = { state: "idle" | "checking" | "match" | "mismatch" | "error"; detail: string };
 
 export default function Verifier() {
@@ -36,35 +36,52 @@ export default function Verifier() {
       const late = ev.committedAt * 1000 > row.decision.timestamp + 120_000;
       set(row.seq, { state: "match", detail: `committed ${new Date(ev.committedAt * 1000).toLocaleString()}${late ? " · commit time looks late" : ""}` });
     } catch (e) {
-      set(row.seq, { state: "error", detail: String(e) });
+      set(
+        row.seq,
+        isRateLimit(e)
+          ? { state: "busy", detail: "The free Solana devnet RPC is rate-limiting this browser. Nothing is wrong with the receipt: click to try again." }
+          : { state: "error", detail: String(e) },
+      );
     }
   };
 
   /** Full history: recompute the hash chain from all decisions and match it with Agent.head on-chain. */
-  const verifyChain = async () => {
-    if (!chainConfigured()) return setChain({ state: "error", detail: "program id / authority not configured" });
+  const verifyChain = async (): Promise<number | null> => {
+    if (!chainConfigured()) {
+      setChain({ state: "error", detail: "program id / authority not configured" });
+      return null;
+    }
     setChain({ state: "checking", detail: "reading agent account…" });
     try {
       const agent = await readAgentOnchain();
-      if (!agent) return setChain({ state: "error", detail: "agent account not found" });
+      if (!agent) {
+        setChain({ state: "error", detail: "agent account not found" });
+        return null;
+      }
       const rows = await fetchAll(agent.commitCount);
       const gap = rows.findIndex((r, i) => r.seq !== i);
-      if (rows.length === 0 || gap !== -1)
-        return setChain({ state: "mismatch", detail: `missing decisions${gap !== -1 ? ` (gap at #${gap})` : ""}` });
+      if (rows.length === 0 || gap !== -1) {
+        setChain({ state: "mismatch", detail: `missing decisions${gap !== -1 ? ` (gap at #${gap})` : ""}` });
+        return null;
+      }
       const head = bytesToHex(chainHead(rows.map((r) => hashBytes(r.decision))));
 
       if (rows.length === agent.commitCount) {
-        return setChain(
+        setChain(
           head === agent.head
             ? { state: "match", detail: `all ${agent.commitCount} decisions match the on-chain head ${short(head, 6)}. None deleted, edited or reordered.` }
             : { state: "mismatch", detail: `recomputed head ${short(head, 6)} ≠ on-chain ${short(agent.head, 6)}` },
         );
+        return head === agent.head ? rows.length - 1 : null;
       }
       // This data (e.g. a snapshot) stops before the current chain tip: match against the head
       // recorded on-chain in the commit event of its last decision.
       const last = rows[rows.length - 1]!;
       const ev = last.commitSig ? await readCommitEvent(last.commitSig) : null;
-      if (!ev || ev.failed) return setChain({ state: "error", detail: `could not read the commit event of #${last.seq}` });
+      if (!ev || ev.failed) {
+        setChain({ state: "error", detail: `could not read the commit event of #${last.seq}` });
+        return null;
+      }
       setChain(
         ev.head === head
           ? {
@@ -73,20 +90,41 @@ export default function Verifier() {
             }
           : { state: "mismatch", detail: `recomputed head ${short(head, 6)} ≠ on-chain head at #${last.seq} ${short(ev.head, 6)}` },
       );
+      return ev.head === head ? last.seq : null;
     } catch (e) {
-      setChain({ state: "error", detail: String(e) });
+      setChain(
+        isRateLimit(e)
+          ? { state: "error", detail: "The free Solana devnet RPC is rate-limiting this browser. Wait a few seconds and press Verify all again." }
+          : { state: "error", detail: String(e) },
+      );
+      return null;
     }
   };
 
   const verifyAll = async () => {
-    await verifyChain();
-    for (const r of data ?? []) await verify(r);
+    const proven = await verifyChain();
+    if (proven === null) return;
+    // The head on Solana is built from every committed hash in order, so matching it proves each decision up to
+    // `proven` at once: no need to fetch ~100 transactions from a rate-limited public RPC.
+    setChecks((x) => {
+      const next = { ...x };
+      for (const r of data ?? [])
+        if (r.seq <= proven && next[r.seq]?.state !== "match")
+          next[r.seq] = { state: "chained", detail: "Proven by the hash-chain head on Solana. Click to also check this decision's own commit transaction." };
+      return next;
+    });
   };
 
-  const badge = (c?: Check) => {
+  const badge = (c: Check | undefined, row: DecisionRow) => {
     if (!c || c.state === "idle") return null;
-    const cls = { checking: "text-mute", match: "text-wind", mismatch: "text-bad", missing: "text-warn", error: "text-warn", idle: "" }[c.state];
-    const label = { checking: "checking…", match: "✓ match", mismatch: "✗ mismatch", missing: "not on-chain", error: "error", idle: "" }[c.state];
+    const cls = { chained: "text-wind", checking: "text-mute", match: "text-wind", mismatch: "text-bad", missing: "text-warn", busy: "text-mute", error: "text-warn", idle: "" }[c.state];
+    const label = { chained: "✓ in chain", checking: "checking…", match: "✓ match", mismatch: "✗ mismatch", missing: "not on-chain", busy: "rpc busy ↻", error: "couldn't read ↻", idle: "" }[c.state];
+    if (c.state === "busy" || c.state === "error" || c.state === "chained")
+      return (
+        <button onClick={() => verify(row)} className={`text-xs ${cls} hover:text-wind`} title={c.detail}>
+          {label}
+        </button>
+      );
     return (
       <span className={`text-xs ${cls}`} title={c.detail}>
         {label}
@@ -161,7 +199,7 @@ export default function Verifier() {
                   {r.outcome?.swapSig && <a className="text-wind" href={explorer("tx", r.outcome.swapSig)} target="_blank" rel="noreferrer">swap</a>}
                 </td>
                 <td className="px-3 py-2 text-right">
-                  {badge(checks[r.seq]) ?? (
+                  {badge(checks[r.seq], r) ?? (
                     <button onClick={() => verify(r)} className="text-xs text-mute hover:text-wind">
                       verify
                     </button>

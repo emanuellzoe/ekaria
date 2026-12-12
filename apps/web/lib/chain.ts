@@ -8,6 +8,29 @@ const AUTHORITY = process.env.NEXT_PUBLIC_AGENT_AUTHORITY ?? "";
 
 export const chainConfigured = () => Boolean(PROGRAM && AUTHORITY);
 const conn = () => new Connection(RPC, "confirmed");
+/** Without web3.js' own 429 retries (they log noisy errors); getTx retries with its own backoff. */
+const quietConn = () => new Connection(RPC, { commitment: "confirmed", disableRetryOnRateLimit: true });
+
+export const isRateLimit = (e: unknown) => /429|too many requests/i.test(String(e));
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * getTransaction with patient retries. The free public devnet RPC rate-limits bursts (HTTP 429), which says
+ * nothing about the data, so back off and try again instead of reporting an error.
+ */
+export async function getTx(sig: string) {
+  let last: unknown;
+  for (const delay of [0, 1500, 3500, 7000, 12000]) {
+    if (delay) await wait(delay + Math.random() * 500);
+    try {
+      return await quietConn().getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+    } catch (e) {
+      last = e;
+      if (!isRateLimit(e)) throw e;
+    }
+  }
+  throw last;
+}
 
 export function agentPda() {
   return PublicKey.findProgramAddressSync([Buffer.from("agent"), new PublicKey(AUTHORITY).toBuffer()], new PublicKey(PROGRAM))[0];
@@ -40,7 +63,7 @@ const COMMIT_DISC = bytesToHex(sha256(utf8ToBytes("event:DecisionCommitted")).su
  * disc 8 | agent 32 | seq 8 | hash 32 | mode 1 | mint 32 | head 32 | committed_at 8
  */
 export async function readCommitEvent(sig: string) {
-  const tx = await conn().getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+  const tx = await getTx(sig);
   if (!tx) return null;
   if (tx.meta?.err) return { failed: true as const };
   const agent = agentPda();
