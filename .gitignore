@@ -17,3 +17,5 @@ next-env.d.ts
 data/
 .vercel
 .env*
+!.env.example
+!**/.env.example
