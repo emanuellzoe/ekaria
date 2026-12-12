@@ -115,6 +115,10 @@ export default function Verifier() {
             agent&apos;s on-chain head, so a deleted, edited or reordered decision is caught. No login, no trust in the operator.
             Paper fills are labelled.
           </p>
+          <p className="mt-2 max-w-2xl text-xs text-mute">
+            Decisions #0–#35 carry reasons in Indonesian, the agent&apos;s language at the time. They are shown unchanged:
+            the text is part of each committed hash, so translating it would break the proof.
+          </p>
         </div>
         <button onClick={verifyAll} className="rounded-md bg-wind px-4 py-2 text-sm font-medium text-ink">
           Verify all

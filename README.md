@@ -71,6 +71,11 @@ anchor deploy --provider.cluster devnet
 
 # paper mode: live prices, simulated fills, commits on devnet
 RUN_MODE=paper pnpm agent
+# or run it in the background (screen) and keep the Mac awake while it runs:
+scripts/paper.sh start   # stop | status | log
+
+# export a static snapshot for the dashboard (used when the agent API is offline, e.g. on Vercel)
+pnpm --filter @ekaria/agent snapshot
 
 # web
 cp apps/web/.env.example apps/web/.env.local

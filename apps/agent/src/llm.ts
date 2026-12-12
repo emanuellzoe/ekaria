@@ -27,7 +27,7 @@ export const llmEnabled = () => provider !== null && apiKey !== "" && config.RUN
  * supaya pemanggil jatuh ke logika deterministik.
  */
 export async function askJson<T>(system: string, user: string, maxTokens = 400): Promise<T> {
-  if (!provider || !apiKey) throw new Error("LLM belum dikonfigurasi");
+  if (!provider || !apiKey) throw new Error("LLM is not configured");
   const res = await fetch(`${config.LLM_BASE_URL || provider.base}/chat/completions`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
@@ -37,7 +37,7 @@ export async function askJson<T>(system: string, user: string, maxTokens = 400):
       temperature: 0.2,
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: `${system}\nJawab HANYA dengan satu objek JSON valid, tanpa teks lain.` },
+        { role: "system", content: `${system}\nReply with ONE valid JSON object only, no other text.` },
         { role: "user", content: user },
       ],
     }),
@@ -47,7 +47,7 @@ export async function askJson<T>(system: string, user: string, maxTokens = 400):
   const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   const text = body.choices?.[0]?.message?.content ?? "";
   const match = text.match(/\{[\s\S]*\}/);
-  if (!match) throw new Error("LLM tidak mengembalikan JSON");
+  if (!match) throw new Error("LLM did not return JSON");
   const parsed = JSON.parse(match[0]) as Record<string, unknown>;
   // Model kecil kadang menyalin input dan menaruh jawabannya di dalam "format": ambil isinya.
   const nested = parsed.format;

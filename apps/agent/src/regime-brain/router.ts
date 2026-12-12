@@ -42,7 +42,7 @@ function deterministic(input: RouteInput): RouteResult {
     params = defaultGridParams(input.price, input.signals.bbWidthPct, input.swapCostBps, input.slippageBps);
     if (!params) mode = "halt";
   }
-  return { regime, mode, params, reason: `Classifier deterministik: regime ${regime}.`, router: "deterministic" };
+  return { regime, mode, params, reason: `Deterministic classifier: ${regime} regime.`, router: "deterministic" };
 }
 
 async function viaLlm(input: RouteInput, fallback: RouteResult): Promise<RouteResult> {
@@ -55,12 +55,12 @@ async function viaLlm(input: RouteInput, fallback: RouteResult): Promise<RouteRe
     levels?: number;
   }>(
     [
-      "Kamu router strategi untuk agent trading token long-tail Solana.",
-      "Pilih regime: trend (momentum kuat & searah), range (bolak-balik dalam band), danger (volatilitas ekstrem / sentimen jatuh).",
-      "Kamu boleh menyetel parameter dalam batas: takeProfitPct 3–20, stopLossPct 2–8, trailingStopPct 1.5–6, levels 6–10.",
-      "Kalau ragu, pilih danger.",
-      'Format jawaban: objek JSON datar dengan key "regime" (trend, range, atau danger), "reason" (1 kalimat yang menyebut minimal satu angka dari signals),',
-      '"takeProfitPct", "stopLossPct", "trailingStopPct", "levels" (angka). Jangan menyalin data input.',
+      "You are the strategy router for an agent that trades long-tail Solana tokens.",
+      "Choose a regime: trend (strong, one-directional momentum), range (price oscillating inside a band), danger (extreme volatility or falling sentiment).",
+      "You may tune parameters within these bounds: takeProfitPct 3–20, stopLossPct 2–8, trailingStopPct 1.5–6, levels 6–10.",
+      "If unsure, choose danger.",
+      'Answer format: a flat JSON object with keys "regime" (trend, range or danger), "reason" (one English sentence that cites at least one number from signals),',
+      '"takeProfitPct", "stopLossPct", "trailingStopPct", "levels" (numbers). Do not copy the input data.',
     ].join(" "),
     JSON.stringify({
       token: input.token,
@@ -71,12 +71,12 @@ async function viaLlm(input: RouteInput, fallback: RouteResult): Promise<RouteRe
   );
 
   if (!["trend", "range", "danger"].includes(out.regime) || typeof out.reason !== "string")
-    throw new Error("Respons LLM tidak valid");
+    throw new Error("invalid LLM response");
   // Alasan harus berpijak pada data: minimal menyebut satu angka. Kalimat generik ditolak.
-  if (!/\d/.test(out.reason)) throw new Error("Alasan LLM tidak menyebut data");
+  if (!/\d/.test(out.reason)) throw new Error("LLM reason cites no data");
   for (const value of [out.takeProfitPct, out.stopLossPct, out.trailingStopPct, out.levels]) {
     if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value)))
-      throw new Error("Parameter LLM tidak valid");
+      throw new Error("invalid LLM parameters");
   }
   // LLM tidak boleh "melunakkan" danger dari classifier deterministik.
   const regime: Regime = fallback.regime === "danger" ? "danger" : out.regime;
@@ -121,7 +121,7 @@ export async function route(input: RouteInput): Promise<RouteResult> {
   if (prev && prev.mode !== result.mode && result.mode !== "halt" && now - prev.at < GLOBAL_RULES.modeHysteresisMs) {
     // Tahan mode lama; ganti hanya kalau ke Halt.
     log.info("hysteresis: tahan mode", { token: input.token, keep: prev.mode, wanted: result.mode });
-    return { ...deterministicFor(prev.mode, input), reason: `Hysteresis: tetap ${prev.mode} (< 30 menit sejak ganti).` };
+    return { ...deterministicFor(prev.mode, input), reason: `Hysteresis: staying in ${prev.mode} (< 30 minutes since the last switch).` };
   }
   if (!prev || prev.mode !== result.mode) lastSwitch.set(input.token, { mode: result.mode, at: now });
   return result;

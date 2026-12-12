@@ -43,7 +43,7 @@ export function trendOrders(
     if (!signals) return [];
     const s = trendScore(signals);
     return s >= p.entryThreshold
-      ? [{ side: "buy", mint, pool, sizeUsd: budgetUsd, reason: `trend entry, skor sinyal ${s.toFixed(2)}`, strategy: "trend", params: p }]
+      ? [{ side: "buy", mint, pool, sizeUsd: budgetUsd, reason: `trend entry, signal score ${s.toFixed(2)}`, strategy: "trend", params: p }]
       : [];
   }
   const sell = (reason: string): OrderIntent[] => [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason, strategy: "trend" }];
@@ -51,7 +51,7 @@ export function trendOrders(
   const fromPeak = ((pos.peakPrice - price) / pos.peakPrice) * 100;
   if (ch >= p.takeProfitPct) return sell(`take-profit ${ch.toFixed(1)}%`);
   if (ch <= -p.stopLossPct) return sell(`stop-loss ${ch.toFixed(1)}%`);
-  if (ch > 0 && fromPeak >= p.trailingStopPct) return sell(`trailing stop ${fromPeak.toFixed(1)}% dari puncak`);
+  if (ch > 0 && fromPeak >= p.trailingStopPct) return sell(`trailing stop ${fromPeak.toFixed(1)}% below peak`);
   return [];
 }
 
@@ -90,7 +90,7 @@ export function gridOrders(
     }
   }
   if (price < g.lower * 0.97 && pos) {
-    return [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason: "harga keluar dari band bawah, tutup grid", strategy: "grid" }];
+    return [{ side: "sell", mint, pool, sizeUsd: 0, qty: pos.qty, reason: "price broke below the grid band, closing grid", strategy: "grid" }];
   }
   return [];
 }

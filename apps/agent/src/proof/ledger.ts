@@ -115,7 +115,7 @@ class OnchainLedger implements Ledger {
 
 export function createLedger(): Ledger {
   if (config.RUN_MODE === "dry") return new LocalLedger();
-  if (!existsSync(IDL_PATH)) throw new Error(`IDL tidak ada di ${IDL_PATH}. Jalankan 'anchor build' dulu.`);
+  if (!existsSync(IDL_PATH)) throw new Error(`IDL not found at ${IDL_PATH}. Run 'anchor build' first.`);
   if (!config.LEDGER_PROGRAM_ID) throw new Error("LEDGER_PROGRAM_ID kosong");
 
   const idl = JSON.parse(readFileSync(IDL_PATH, "utf8")) as Idl;

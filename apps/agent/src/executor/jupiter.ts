@@ -52,7 +52,7 @@ export async function swap(q: Quote, signer: Keypair, conn: Connection): Promise
   const sig = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false, maxRetries: 3 });
   const bh = await conn.getLatestBlockhash("confirmed");
   const conf = await conn.confirmTransaction({ signature: sig, ...bh }, "confirmed");
-  if (conf.value.err) throw new Error(`swap gagal on-chain: ${JSON.stringify(conf.value.err)}`);
+  if (conf.value.err) throw new Error(`swap failed on-chain: ${JSON.stringify(conf.value.err)}`);
   log.info("swap terkonfirmasi", { sig });
   return sig;
 }

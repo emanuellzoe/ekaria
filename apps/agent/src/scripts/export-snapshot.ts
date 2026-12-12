@@ -25,6 +25,44 @@ async function liveStatus() {
   }
 }
 
+/**
+ * Skor token dari versi lama agent menyimpan alasan berbahasa Indonesia. Skor token tidak ikut hash keputusan,
+ * jadi untuk website diterjemahkan: kalimat template diterjemahkan persis, kalimat LLM lama diganti ringkasan
+ * dari faktor skornya. Database tidak diubah.
+ */
+const FACTOR_EN: Record<string, string> = {
+  liquidity: "liquidity",
+  volumeRatio: "volume/liquidity ratio",
+  age: "pool age",
+  volatility: "24h volatility",
+  flow: "buy/sell balance",
+};
+const LABEL_EN: [RegExp, string][] = [
+  [/^likuiditas /, "liquidity "],
+  [/^rasio volume\/likuiditas$/, "volume/liquidity ratio"],
+  [/^umur pool$/, "pool age"],
+  [/^volatilitas 24j /, "24h volatility "],
+  [/^keseimbangan buy\/sell$/, "buy/sell balance"],
+];
+const looksIndonesian = (t: string) => /\b(Skor|lolos|ditolak|likuiditas|yang|dengan|dan|karena|terlemah|volatilitas)\b/.test(t);
+const labelEn = (l: string) => LABEL_EN.reduce((acc, [re, en]) => acc.replace(re, en), l);
+
+function englishReason(row: { reason: string; score: number; factors_json: string }): string {
+  if (!looksIndonesian(row.reason)) return row.reason;
+  const passed = row.reason.match(/^Skor (\d+): lolos\. Titik terlemah (.+)\.$/);
+  if (passed) return `Score ${passed[1]}: passed. Weakest factor: ${labelEn(passed[2]!)}.`;
+  const rejected = row.reason.match(/^Skor (\d+): ditolak, terutama karena (.+)\.$/);
+  if (rejected) return `Score ${rejected[1]}: rejected, mainly because of ${labelEn(rejected[2]!)}.`;
+  try {
+    const f = JSON.parse(row.factors_json) as Record<string, number>;
+    const weakest = Object.entries(f).sort((x, y) => x[1] - y[1])[0]?.[0];
+    const verdict = row.score >= 60 ? "passed" : "rejected";
+    return `Score ${row.score}: ${verdict}.${weakest ? ` Weakest factor: ${FACTOR_EN[weakest] ?? weakest}.` : ""}`;
+  } catch {
+    return `Score ${row.score}.`;
+  }
+}
+
 const decisions = store.decisions(ALL);
 const rescues = store.rescues(ALL);
 const snapshot = {
@@ -34,7 +72,7 @@ const snapshot = {
   status: await liveStatus(),
   stats: { ...store.countDecisions(), tokensScored: store.countHealth(), rescues: rescues.length },
   decisions,
-  health: store.searchHealth("", ALL),
+  health: (store.searchHealth("", ALL) as { reason: string; score: number; factors_json: string }[]).map((h) => ({ ...h, reason: englishReason(h) })),
   rescues,
   equity: store.equitySeries(ALL),
 };
@@ -42,5 +80,5 @@ const snapshot = {
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(snapshot));
 console.log(
-  `snapshot → ${OUT}\n  ${decisions.length} keputusan, ${snapshot.health.length} skor token, ${rescues.length} rescue, status ${snapshot.status ? "live" : "tidak tersedia"}`,
+  `snapshot → ${OUT}\n  ${decisions.length} decisions, ${snapshot.health.length} token scores, ${rescues.length} rescues, status ${snapshot.status ? "live" : "unavailable"}`,
 );

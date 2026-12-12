@@ -68,17 +68,17 @@ export class RugShield {
     const maxLiq = Math.max(...inWindow.map((h) => h.liq), snap.liquidityUsd);
     const dropPct = maxLiq > 0 ? ((maxLiq - snap.liquidityUsd) / maxLiq) * 100 : 0;
     if (dropPct > RUG_SHIELD.liquidityDropPct) {
-      return { trigger: "liquidity_drop", liqBefore: maxLiq, detail: `likuiditas turun ${dropPct.toFixed(1)}% dalam 5 menit` };
+      return { trigger: "liquidity_drop", liqBefore: maxLiq, detail: `liquidity fell ${dropPct.toFixed(1)}% in 5 minutes` };
     }
 
     const total5m = snap.buys5m + snap.sells5m;
     if (total5m >= 10 && snap.sells5m / total5m > RUG_SHIELD.sellShare) {
-      return { trigger: "sell_pressure", liqBefore: maxLiq, detail: `${snap.sells5m}/${total5m} transaksi 5 menit adalah jual` };
+      return { trigger: "sell_pressure", liqBefore: maxLiq, detail: `${snap.sells5m}/${total5m} trades in the last 5 minutes were sells` };
     }
 
     const health = scorePool(snap);
     if (health.score < RUG_SHIELD.healthFloor) {
-      return { trigger: "health_drop", liqBefore: maxLiq, detail: `skor Health Gate turun ke ${health.score}` };
+      return { trigger: "health_drop", liqBefore: maxLiq, detail: `Health Gate score fell to ${health.score}` };
     }
     return null;
   }
@@ -109,7 +109,7 @@ export class RugShield {
           liqBefore: w.history.at(-1)?.liq ?? 0,
           liqAfter: 0,
           priceUsd: w.lastPrice,
-          detail: `data pool gagal diambil ${w.failures}× berturut-turut`,
+          detail: `pool data failed to load ${w.failures}× in a row`,
         });
       }
       return;

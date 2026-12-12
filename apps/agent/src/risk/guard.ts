@@ -35,28 +35,28 @@ export function check(
 ): RiskVerdict {
   const p = PRESETS[s.preset];
 
-  if (!ctx.committed) return { ok: false, reason: "tidak ada commit on-chain yang sukses" };
+  if (!ctx.committed) return { ok: false, reason: "no successful on-chain commit" };
   if (o.side === "sell") return { ok: true, order: o };
 
-  if (now - s.startedAt < GLOBAL_RULES.restartCooldownMs) return { ok: false, reason: "cooldown 2 menit setelah restart" };
-  if (s.blacklist.has(o.mint)) return { ok: false, reason: "token pernah di-rescue Rug Shield (daftar hitam)" };
-  if (s.halted) return { ok: false, reason: "agent halt" };
+  if (now - s.startedAt < GLOBAL_RULES.restartCooldownMs) return { ok: false, reason: "2-minute cooldown after restart" };
+  if (s.blacklist.has(o.mint)) return { ok: false, reason: "token was rescued by Rug Shield before (blacklisted)" };
+  if (s.halted) return { ok: false, reason: "agent halted" };
   if (drawdownPct(s) >= p.maxDrawdownPct) return { ok: false, reason: `drawdown ≥ ${p.maxDrawdownPct}%` };
-  if (s.tradesToday >= p.maxTradesPerDay) return { ok: false, reason: "batas trade harian" };
-  if (ctx.healthScore < p.minHealthScore) return { ok: false, reason: `skor ${ctx.healthScore} < ${p.minHealthScore}` };
-  if (ctx.liquidityUsd < p.minLiquidityUsd) return { ok: false, reason: "likuiditas di bawah minimum preset" };
+  if (s.tradesToday >= p.maxTradesPerDay) return { ok: false, reason: "daily trade limit reached" };
+  if (ctx.healthScore < p.minHealthScore) return { ok: false, reason: `health score ${ctx.healthScore} < ${p.minHealthScore}` };
+  if (ctx.liquidityUsd < p.minLiquidityUsd) return { ok: false, reason: "liquidity below the preset minimum" };
   if ((ctx.priceImpactPct ?? 0) > GLOBAL_RULES.maxPriceImpactPct) return { ok: false, reason: "price impact > 2%" };
 
   const failedAt = s.failedSwaps.get(o.mint);
-  if (failedAt && now - failedAt < GLOBAL_RULES.failedSwapCooldownMs) return { ok: false, reason: "cooldown 30 menit setelah swap gagal" };
+  if (failedAt && now - failedAt < GLOBAL_RULES.failedSwapCooldownMs) return { ok: false, reason: "30-minute cooldown after a failed swap" };
 
   if (!s.positions.has(o.mint) && s.positions.size >= p.maxConcurrentTokens)
-    return { ok: false, reason: "jumlah token dipegang sudah maksimum" };
+    return { ok: false, reason: "maximum number of held tokens reached" };
 
   const maxPos = (s.equityUsd * p.maxPositionPct) / 100;
   const existing = s.positions.get(o.mint)?.costUsd ?? 0;
   const room = maxPos - existing;
-  if (room <= 1) return { ok: false, reason: "ukuran posisi maksimum tercapai" };
-  if (o.sizeUsd > room) return { ok: true, order: { ...o, sizeUsd: room }, note: "diperkecil ke batas posisi" };
+  if (room <= 1) return { ok: false, reason: "maximum position size reached" };
+  if (o.sizeUsd > room) return { ok: true, order: { ...o, sizeUsd: room }, note: "reduced to the position size limit" };
   return { ok: true, order: o };
 }

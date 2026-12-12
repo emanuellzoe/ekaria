@@ -228,7 +228,7 @@ export class Agent {
     if (targets.length === 0) {
       // Tetap catat keputusan Halt supaya track record tidak bolong.
       const top = [...scored].sort((a, b) => b.health.score - a.health.score)[0];
-      if (top) await this.decide(top.pool, top.health, global.mcapChange24hPct, "Tidak ada token long-tail yang lolos Health Gate.");
+      if (top) await this.decide(top.pool, top.health, global.mcapChange24hPct, "No long-tail token passed the Health Gate.");
     } else {
       for (const t of targets) await this.decide(t.pool, t.health, global.mcapChange24hPct, null);
     }
@@ -256,7 +256,7 @@ export class Agent {
     const signals = computeSignals(candles, pool.priceChange24hPct, globalChg);
     const routed: RouteResult =
       forceHaltReason || !signals
-        ? { regime: "danger", mode: "halt", params: null, reason: forceHaltReason ?? "Data candle belum cukup.", router: "deterministic" }
+        ? { regime: "danger", mode: "halt", params: null, reason: forceHaltReason ?? "Not enough candle data yet.", router: "deterministic" }
         : await route({
             token: mint,
             price: pool.priceUsd,
@@ -283,7 +283,7 @@ export class Agent {
         order = v.order;
         if (v.note) riskNote = v.note;
       } else {
-        riskNote = `risk menolak: ${v.reason}`;
+        riskNote = `risk rejected: ${v.reason}`;
         log.info("order ditolak risk", { mint, reason: v.reason });
       }
     }
@@ -372,26 +372,26 @@ export class Agent {
 
     if (pos) {
       if (health.score < this.preset.minHealthScore)
-        return { order: exit(`skor ${health.score} di bawah ambang preset ${this.preset.minHealthScore}, tutup posisi`), note: null };
-      if (routed.mode === "halt") return { order: exit("regime danger → halt, tutup posisi"), note: null };
+        return { order: exit(`health score ${health.score} below the preset minimum ${this.preset.minHealthScore}, closing position`), note: null };
+      if (routed.mode === "halt") return { order: exit("danger regime → halt, closing position"), note: null };
       if (pos.mode === "trend" && isTrend(pos.params)) {
         const o = trendOrders(mint, pool.address, pool.priceUsd, signals, pos.params, budget, pos)[0] ?? null;
-        return { order: o, note: routed.mode !== "trend" ? `posisi trend tetap dikelola Trend (regime sekarang ${routed.mode})` : null };
+        return { order: o, note: routed.mode !== "trend" ? `trend position stays managed by Trend (current regime: ${routed.mode})` : null };
       }
       if (pos.mode === "grid" && isGrid(pos.params)) {
         const o = gridOrders(mint, pool.address, pool.priceUsd, pos.params, budget, pos)[0] ?? null;
-        return { order: o, note: routed.mode !== "grid" ? `posisi grid tetap dikelola Grid (regime sekarang ${routed.mode})` : null };
+        return { order: o, note: routed.mode !== "grid" ? `grid position stays managed by Grid (current regime: ${routed.mode})` : null };
       }
-      return { order: exit("parameter posisi tidak dikenal, tutup"), note: null };
+      return { order: exit("unknown position parameters, closing"), note: null };
     }
 
-    if (this.risk.blacklist.has(mint)) return { order: null, note: "token di daftar hitam Rug Shield" };
+    if (this.risk.blacklist.has(mint)) return { order: null, note: "token is on the Rug Shield blacklist" };
     if (routed.mode === "trend" && isTrend(routed.params)) {
       return { order: trendOrders(mint, pool.address, pool.priceUsd, signals, routed.params, budget, undefined)[0] ?? null, note: null };
     }
     if (routed.mode === "grid" && isGrid(routed.params)) {
       if (config.RUN_MODE === "live" && !GLOBAL_RULES.gridEnabledLive)
-        return { order: null, note: "Grid nonaktif di live (modal kecil, biaya tetap per swap)" };
+        return { order: null, note: "Grid is disabled in live mode (small capital, fixed cost per swap)" };
       return { order: gridOrders(mint, pool.address, pool.priceUsd, routed.params, budget, undefined)[0] ?? null, note: null };
     }
     return { order: null, note: null };
@@ -465,7 +465,7 @@ export class Agent {
     if (!p) return;
     // Rug Shield mengalahkan Regime Brain: langsung jual, slippage 5%, tanpa menunggu commit.
     const fill = await this.emergencyExit(p, e.priceUsd, `rug-shield: ${e.detail}`);
-    if (!fill) throw new Error("exit darurat gagal");
+    if (!fill) throw new Error("emergency exit failed");
 
     if (RUG_SHIELD.blacklistAfterRescue) {
       this.risk.blacklist.add(e.mint);

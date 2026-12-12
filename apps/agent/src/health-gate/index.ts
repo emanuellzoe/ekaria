@@ -21,14 +21,19 @@ export function scorePool(p: PoolSnapshot): HealthResult {
 export const isRejected = (h: HealthResult) => h.score < GLOBAL_RULES.rejectBelowScore;
 
 /**
- * LLM menulis alasan 1–2 kalimat. Skor TIDAK diubah LLM.
+ * LLM menulis alasan (bahasa Inggris, tampil di website) 1–2 kalimat. Skor TIDAK diubah LLM.
  * Dipanggil hanya untuk token kandidat (hemat biaya), sisanya pakai alasan deterministik.
  */
 export async function explain(p: PoolSnapshot, h: HealthResult): Promise<HealthResult> {
   if (!llmEnabled()) return h;
   try {
     const out = await askJson<{ reason: string }>(
-      "Kamu analis risiko token Solana. Tulis alasan skor kesehatan dalam 1–2 kalimat Bahasa Indonesia yang lugas. Format jawaban: objek JSON datar dengan satu key \"reason\" berisi 1–2 kalimat yang menyebut minimal satu angka dari data. Jangan menyalin data input.",
+      [
+        "You are a risk analyst for Solana tokens.",
+        "Write a short English sentence (10 to 30 words) that explains why the token got its health score.",
+        "Mention at least one concrete number from the data, such as liquidity, volume or the 24h price change.",
+        'Return a flat JSON object whose only key is "reason" and whose value is that sentence as a string (not a number).',
+      ].join(" "),
       JSON.stringify({
         token: p.name,
         score: h.score,
@@ -42,8 +47,8 @@ export async function explain(p: PoolSnapshot, h: HealthResult): Promise<HealthR
       }),
       200,
     );
-    if (typeof out.reason !== "string" || !out.reason.trim()) throw new Error("Alasan LLM tidak valid");
-    if (!/\d/.test(out.reason)) throw new Error("Alasan LLM tidak menyebut data");
+    if (typeof out.reason !== "string" || !out.reason.trim()) throw new Error("invalid LLM reason");
+    if (!/\d/.test(out.reason)) throw new Error("LLM reason cites no data");
     return { ...h, reason: out.reason.slice(0, 280) };
   } catch (e) {
     log.warn("LLM gagal, pakai alasan deterministik", String(e));

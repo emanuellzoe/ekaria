@@ -47,13 +47,13 @@ export function scoreFromFactors(f: HealthFactors): number {
 export function deterministicReason(p: PoolSnapshot, f: HealthFactors, score: number): string {
   const weakest = (Object.entries(f) as [keyof HealthFactors, number][]).sort((a, b) => a[1] - b[1])[0]!;
   const label: Record<keyof HealthFactors, string> = {
-    liquidity: `likuiditas $${Math.round(p.liquidityUsd).toLocaleString("en-US")}`,
-    volumeRatio: "rasio volume/likuiditas",
-    age: "umur pool",
-    volatility: `volatilitas 24j ${p.priceChange24hPct.toFixed(1)}%`,
-    flow: "keseimbangan buy/sell",
+    liquidity: `liquidity $${Math.round(p.liquidityUsd).toLocaleString("en-US")}`,
+    volumeRatio: "volume/liquidity ratio",
+    age: "pool age",
+    volatility: `24h volatility ${p.priceChange24hPct.toFixed(1)}%`,
+    flow: "buy/sell balance",
   };
   return score >= 60
-    ? `Skor ${score}: lolos. Titik terlemah ${label[weakest[0]]}.`
-    : `Skor ${score}: ditolak, terutama karena ${label[weakest[0]]}.`;
+    ? `Score ${score}: passed. Weakest factor: ${label[weakest[0]]}.`
+    : `Score ${score}: rejected, mainly because of ${label[weakest[0]]}.`;
 }

@@ -107,3 +107,9 @@ Sebelum submit, pindahkan upgrade authority dari wallet operator ke wallet Dev:
   ("pool baru berumur 3 hari", "bolak-balik di dalam band Bollinger"), bukan dari data token itu. Keputusan itu sudah
   ter-commit di rantai hash dan sengaja tidak dihapus. Perbaikan: contoh kalimat dihapus dari prompt, dan alasan LLM yang
   tidak menyebut satu angka pun dari data ditolak (keputusan jatuh ke classifier deterministik).
+
+## 2026-12-12: website dan teks agent dalam bahasa Inggris
+
+Semua teks yang tampil di website (alasan Health Gate, alasan regime, catatan risk, detail Rug Shield, pesan error) dan
+prompt LLM sekarang bahasa Inggris, mulai keputusan **#36**. Keputusan #0–#35 tetap berbahasa Indonesia karena teksnya
+ikut di-hash dan sudah di-commit; Verifier menjelaskan hal ini.

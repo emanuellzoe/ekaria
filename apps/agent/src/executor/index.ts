@@ -33,7 +33,7 @@ export async function execute(
     return { side: o.side, mint: o.mint, qty, priceUsd: px, sizeUsd: qty * px, swapSig: null, simulated: true, priceImpactPct: impact };
   };
   if (mode !== "live") return sim();
-  if (!ctx.conn || !ctx.signer) throw new Error("live butuh conn + signer");
+  if (!ctx.conn || !ctx.signer) throw new Error("live mode needs a connection and a signer");
 
   const tokenDecimals = await getMint(ctx.conn, new PublicKey(o.mint));
   if (o.side === "buy") {
