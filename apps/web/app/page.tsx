@@ -1,63 +1,198 @@
 "use client";
 
 import Link from "next/link";
+import { Receipt } from "@/components/Receipt";
+import { short } from "@/lib/api";
 import { usePoll } from "@/lib/usePoll";
-import { explorer, fmtUsd, short } from "@/lib/api";
 import type { DecisionRow, Status } from "@/lib/types";
 
 const steps = [
-  ["Health Gate", "Score pools using CoinGecko market data."],
-  ["Regime Brain", "Choose Trend, Grid, or Halt."],
-  ["Proof Layer", "Commit a hash before a normal order."],
-  ["Rug Shield", "Monitor held pools for emergency exits."],
+  {
+    n: "01",
+    title: "vibe check",
+    tag: "Health Gate",
+    body: "Every cycle it scores Solana pools with CoinGecko data: liquidity, volume, pool age, volatility and buy/sell flow. Weak score? It won't touch it.",
+  },
+  {
+    n: "02",
+    title: "read the room",
+    tag: "Regime Brain",
+    body: "A local LLM picks trend, grid or halt from real indicators (EMA, MACD, RSI, Bollinger). It has to cite a number, or the math overrules it.",
+  },
+  {
+    n: "03",
+    title: "receipts first",
+    tag: "Proof Layer",
+    body: "The full decision is hashed and committed to Solana before any order goes out. Each receipt chains to the last, so a bad call can't quietly disappear.",
+  },
+  {
+    n: "04",
+    title: "rug radar",
+    tag: "Rug Shield",
+    body: "It watches every pool it holds. Liquidity pulled or sellers taking over? It bails to USDC first and logs the exit on-chain right after.",
+  },
 ];
 
-export default function Home() {
-  const { data: status, error } = usePoll<Status>("/status");
-  const { data: stats, error: statsError } = usePoll<{ tokensScored: number; rescues: number }>(error ? null : "/stats", 30_000);
-  const { data: decisions, error: decisionError } = usePoll<DecisionRow[]>(error ? null : "/decisions?limit=5");
-  const s = error ? null : status;
-  const state = error ? "Offline" : !s ? "Connecting" : s.halted ? "Halted" : s.running ? "Running" : "Stopped";
-  const rows = error || decisionError ? null : decisions;
-  const metrics = [
-    ["Decisions recorded", s?.commits, s ? `${s.attests} attested` : "Agent ledger"],
-    ["Tokens scored", error || statsError ? null : stats?.tokensScored, "Health Gate"],
-    ["Rescues recorded", error || statsError ? null : stats?.rescues, "Rug Shield"],
-    ["Drawdown", s ? `${s.drawdownPct.toFixed(1)}%` : null, s ? `${fmtUsd(s.equityUsd)} equity` : "Portfolio risk"],
+const finePrint = [
+  ["paper money, real data.", "It trades on Solana devnet with live CoinGecko prices and simulated fills. No real funds are at risk."],
+  ["not rug-proof.", "A rug that pulls all liquidity in one transaction can't be front-run. Rug Shield is built for slow rugs and dumps."],
+  ["small brain, hard rules.", "The LLM is a small local model. When it says something off, hard-coded risk limits win every time."],
+  ["nothing hidden.", "Open source. Every decision is public, including the bad ones."],
+];
+
+export default function Landing() {
+  const { data: status } = usePoll<Status>("/status", 30_000);
+  const { data: stats } = usePoll<{ tokensScored: number; rescues: number }>("/stats", 30_000);
+  const { data: rows } = usePoll<DecisionRow[]>("/decisions?limit=5", 30_000);
+
+  const latest = rows?.[0] ?? null;
+  const chain = rows ? [...rows].slice(0, 4).reverse() : [];
+  const live = status && !status.snapshotAt && status.running;
+
+  const ticker = [
+    `${stats?.tokensScored?.toLocaleString("en-US") ?? "…"} tokens vibe-checked`,
+    `${status?.commits ?? "…"} receipts on solana`,
+    `${status?.attests ?? "…"} outcomes attested`,
+    `${stats?.rescues ?? "…"} rug exits`,
+    `~0.000005 SOL per receipt`,
+    `0 trust required`,
   ];
 
   return (
-    <div className="overview">
-      <div className="monitor-heading">
-        <div><p className="eyebrow">WORKSPACE / OVERVIEW</p><h1>Agent overview</h1><p className="text-mute text-sm mt-2">Monitor Ekaria’s Solana decisions and verify their on-chain proof.</p></div>
-        <Link href="/verifier" className="proof-button">Open verifier <span aria-hidden="true">→</span></Link>
+    <main className="landing">
+      {/* ------------------------------------------------ hero */}
+      <section className="hero">
+        <div className="hero-copy">
+          <p className="sticker">
+            <span className={live ? "pulse" : "pulse pulse-off"} aria-hidden="true" />
+            {live ? "live" : "recorded"} on solana devnet · paper trading
+          </p>
+          <h1 className="hero-title">
+            the ai trader
+            <br />
+            that keeps its <mark>receipts</mark>.
+          </h1>
+          <p className="hero-sub">
+            Ekaria trades long-tail Solana tokens on its own. Before every move it posts a hash of what it saw and what it
+            plans to do to Solana, so anyone can check it later. <em>No vibes. Just receipts.</em>
+          </p>
+          <div className="hero-ctas">
+            <Link href="/verifier" className="btn btn-lime">
+              check the receipts <span aria-hidden="true">→</span>
+            </Link>
+            <Link href="/dashboard" className="btn btn-ghost">
+              watch it work
+            </Link>
+          </div>
+        </div>
+        <div className="hero-receipt">
+          <span className="receipt-label" aria-hidden="true">
+            latest decision, for real ↓
+          </span>
+          <Receipt row={latest} />
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ ticker */}
+      <div className="ticker" aria-label="Agent stats">
+        <div className="ticker-track">
+          {[0, 1].map((k) => (
+            <span key={k} aria-hidden={k === 1}>
+              {ticker.map((t) => (
+                <span key={t} className="ticker-item">
+                  {t} <b aria-hidden="true">✦</b>
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
       </div>
-      <div className="status-strip" aria-live="polite">
-        <strong data-live={state === "Running"}><i aria-hidden="true" />{state}</strong>
-        <span>{s ? `${s.runMode} mode · ${s.ledger} ledger` : error ? "Agent API unavailable. No live metrics shown." : "Waiting for agent API…"}</span>
-        {s?.lastCycleAt ? <span className="cycle-time">Last cycle {new Date(s.lastCycleAt).toLocaleTimeString()}</span> : null}
-      </div>
-      <dl className="monitor-metrics">
-        {metrics.map(([name, value, hint]) => <div key={name}><dt>{name}</dt><dd>{value ?? "—"}</dd><dd className="metric-hint">{hint}</dd></div>)}
-      </dl>
-      <div className="monitor-grid">
-        <section className="monitor-panel min-w-0" aria-labelledby="activity-title">
-          <div className="panel-heading"><div><p className="eyebrow">LEDGER / ACTIVITY</p><h2 id="activity-title">Recent decisions</h2></div><Link href="/verifier" className="small-link">View ledger <span aria-hidden="true">→</span></Link></div>
-          {rows?.length ? <div className="overflow-x-auto"><table className="decision-table"><thead><tr><th scope="col">Seq.</th><th scope="col">Token</th><th scope="col">Mode</th><th scope="col">Proof</th></tr></thead><tbody>
-            {rows.map(({ seq, decision, commitSig }) => <tr key={seq}><td>#{seq}</td><td>{short(decision.token, 5)}</td><td className="capitalize">{decision.mode}</td><td>{commitSig ? <a href={explorer("tx", commitSig)} target="_blank" rel="noreferrer" className="small-link" aria-label={`Solana transaction for decision ${seq}`}>Transaction ↗</a> : "Local only"}</td></tr>)}
-          </tbody></table></div> : <div className="activity-empty">
-            <div className="ledger-glyph" aria-hidden="true">≡</div>
-            <p>{error || decisionError ? "Decision stream unavailable" : rows ? "No decisions recorded" : "Loading decisions…"}</p>
-            <p className="text-mute text-sm">{error || decisionError ? "Decisions will appear when the agent API is available." : rows ? "Each recorded decision will appear here with its proof." : "Fetching recent ledger activity."}</p>
-          </div>}
-          {s?.lastMode && <div className="latest-route"><p className="eyebrow">LAST ROUTE / {s.lastMode.router}</p><p><strong className="capitalize">{s.lastMode.mode}</strong> · {s.lastMode.token}</p><p className="text-mute text-sm">{s.lastMode.reason}</p></div>}
-          {s?.lastError && <p className="latest-route text-sm text-warn">Last cycle reported an error. Check the agent logs.</p>}
-        </section>
-        <section className="monitor-panel" aria-labelledby="pipeline-title">
-          <div className="panel-heading"><div><p className="eyebrow">AGENT LOGIC</p><h2 id="pipeline-title">Decision pipeline</h2></div></div>
-          <ol className="pipeline">{steps.map(([name, description], i) => <li key={name}><span className="step-number">0{i + 1}</span><div><h3>{name}</h3><p>{description}</p></div></li>)}</ol>
-        </section>
-      </div>
-    </div>
+
+      {/* ------------------------------------------------ how it thinks */}
+      <section className="section">
+        <div className="section-head">
+          <p className="kicker">how it works</p>
+          <h2 className="section-title">
+            four steps, <i>zero</i> blind trust.
+          </h2>
+        </div>
+        <ol className="steps">
+          {steps.map((s) => (
+            <li key={s.n} className="step">
+              <span className="step-n">{s.n}</span>
+              <h3>{s.title}</h3>
+              <span className="step-tag">{s.tag}</span>
+              <p>{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* ------------------------------------------------ hash chain */}
+      <section className="section chain-section">
+        <div className="section-head">
+          <p className="kicker">the proof</p>
+          <h2 className="section-title">
+            don&apos;t trust. <i>verify.</i>
+          </h2>
+          <p className="section-sub">
+            Every receipt is folded into one running hash stored on Solana. Edit, delete or reorder a single old decision and
+            every hash after it breaks. The Verifier redoes the math in your browser. No login, no &ldquo;trust me bro&rdquo;.
+          </p>
+        </div>
+        <div className="chain" aria-label="Latest decisions in the hash chain">
+          {chain.length === 0 && <p className="receipt-muted">loading the chain…</p>}
+          {chain.map((r, i) => (
+            <div key={r.seq} className="chain-link">
+              <div className={i === chain.length - 1 ? "block block-head" : "block"}>
+                <span className="block-seq">#{r.seq}</span>
+                <span className="block-hash">{short(r.hash, 6)}</span>
+                <span className="block-mode">{r.decision.mode}</span>
+                {i === chain.length - 1 && <span className="block-tag">head</span>}
+              </div>
+              {i < chain.length - 1 && <span className="chain-arrow" aria-hidden="true">→</span>}
+            </div>
+          ))}
+        </div>
+        <Link href="/verifier" className="btn btn-lime">
+          run the verifier <span aria-hidden="true">→</span>
+        </Link>
+      </section>
+
+      {/* ------------------------------------------------ fine print */}
+      <section className="section">
+        <div className="section-head">
+          <p className="kicker">fine print</p>
+          <h2 className="section-title">
+            the honest part, <i>no cap.</i>
+          </h2>
+        </div>
+        <div className="fine-print">
+          {finePrint.map(([h, p]) => (
+            <div key={h} className="fine-item">
+              <h3>{h}</h3>
+              <p>{p}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ closer */}
+      <section className="closer">
+        <h2>
+          stop trusting.
+          <br />
+          <mark>start checking.</mark>
+        </h2>
+        <div className="hero-ctas">
+          <Link href="/verifier" className="btn btn-ink">
+            open the verifier <span aria-hidden="true">→</span>
+          </Link>
+          <Link href="/tokens" className="btn btn-ink-ghost">
+            vibe-check a token
+          </Link>
+        </div>
+      </section>
+    </main>
   );
 }

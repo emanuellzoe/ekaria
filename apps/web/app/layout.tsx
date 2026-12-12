@@ -1,21 +1,28 @@
 import type { Metadata } from "next";
+import { Bricolage_Grotesque, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { CoinGeckoAttribution } from "@/components/CoinGeckoAttribution";
 import { SnapshotBanner } from "@/components/SnapshotBanner";
 
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
+
 export const metadata: Metadata = {
-  title: "Ekaria: verifiable AI agent for long-tail Solana tokens",
-  description: "Health Gate, Regime Brain, Proof Layer and Rug Shield.",
+  title: "Ekaria: the AI trader that keeps its receipts",
+  description:
+    "An autonomous AI agent for long-tail Solana tokens. Every decision is hashed and committed to Solana before it trades, so anyone can verify it.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${serif.variable} ${mono.variable}`}>
       <body className="min-h-screen antialiased">
+        <a href="#content" className="skip-link">Skip to content</a>
         <Nav />
         <SnapshotBanner />
-        <main className="mx-auto max-w-6xl px-6 py-10">{children}</main>
+        <div id="content">{children}</div>
         <CoinGeckoAttribution />
       </body>
     </html>

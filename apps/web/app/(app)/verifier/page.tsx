@@ -105,7 +105,7 @@ export default function Verifier() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-end justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Verifier</h1>
           <p className="mt-1 max-w-2xl text-sm text-mute">
@@ -116,7 +116,7 @@ export default function Verifier() {
             Paper fills are labelled.
           </p>
         </div>
-        <button onClick={verifyAll} className="rounded-md bg-wind px-4 py-2 text-sm font-medium text-ink">
+        <button onClick={verifyAll} className="proof-button">
           Verify all
         </button>
       </div>
