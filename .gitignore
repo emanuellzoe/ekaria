@@ -15,3 +15,5 @@ id.json
 *.tsbuildinfo
 next-env.d.ts
 data/
+.vercel
+.env*
