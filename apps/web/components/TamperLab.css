@@ -1,0 +1,50 @@
+.tamper { margin-top: 1rem; padding: 2rem; border: 1.5px solid var(--color-line); border-radius: 1.2rem; background: var(--color-panel); }
+.tamper-head { max-width: 44rem; }
+.tamper-kicker { font: 500 .72rem/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--color-bad); }
+.tamper-head h2 { scroll-margin-top: 140px; margin-top: .6rem; font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 800; line-height: 1; letter-spacing: -.055em; }
+.tamper-head h2 i { font-family: var(--font-serif); font-weight: 400; color: var(--color-bad); letter-spacing: -.02em; }
+.tamper-head p { margin-top: .9rem; color: #cfcab9; line-height: 1.6; }
+.tamper-note { margin-top: 1.2rem; color: var(--color-mute); font-size: .85rem; }
+
+.tamper-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.5rem; margin-top: 1.8rem; }
+.tamper-form { display: grid; gap: 1rem; align-content: start; }
+.tamper-form label { display: grid; gap: .35rem; }
+.tamper-form label > span { font: .72rem/1.4 var(--font-mono); color: var(--color-mute); }
+.tamper-form select, .tamper-form input, .tamper-form textarea {
+  width: 100%; padding: .65rem .8rem; border: 1px solid var(--color-line); border-radius: .6rem;
+  background: var(--color-ink); color: var(--color-paper); font: .88rem/1.45 var(--font-display);
+}
+.tamper-form textarea { resize: vertical; }
+.tamper-form select:focus, .tamper-form input:focus, .tamper-form textarea:focus { outline: none; border-color: var(--color-bad); }
+.tamper-presets { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tamper-presets button { padding: .4rem .8rem; border: 1px dashed var(--color-bad); border-radius: 999px; color: var(--color-bad); font-size: .8rem; font-weight: 600; transition: transform .15s, background .15s; }
+.tamper-presets button:hover { background: rgb(255 92 57 / .12); transform: rotate(-2deg); }
+.tamper-run { justify-self: start; min-height: 48px; padding: 0 1.3rem; border-radius: 999px; background: var(--color-bad); color: var(--color-ink); font-weight: 800; box-shadow: 4px 4px 0 var(--color-paper); transition: transform .15s; }
+.tamper-run:hover { transform: translateY(-2px); }
+.tamper-run:disabled { opacity: .6; transform: none; }
+
+.tamper-result { padding: 1.4rem; border: 1px solid var(--color-line); border-radius: 1rem; background: var(--color-ink); min-height: 18rem; }
+.tamper-idle { display: grid; place-content: center; text-align: center; height: 100%; color: var(--color-mute); }
+.tamper-big { font: 800 4rem/1 var(--font-display); color: var(--color-line); }
+.verdict { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; text-transform: uppercase; }
+.verdict-bad { color: var(--color-bad); animation: tamper-shake .45s ease-in-out; }
+.verdict-ok { color: var(--color-wind); }
+@keyframes tamper-shake { 20% { transform: translateX(-6px) rotate(-1deg); } 40% { transform: translateX(6px) rotate(1deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.tamper-hashes { margin-top: 1.1rem; display: grid; gap: .45rem; font-family: var(--font-mono); font-size: .8rem; }
+.tamper-hashes > div { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .45rem; border-bottom: 1px dashed var(--color-line); }
+.tamper-hashes dt { color: var(--color-mute); }
+.tamper-hashes dd { text-align: right; overflow-wrap: anywhere; }
+.tamper-hashes .bad dd { color: var(--color-bad); text-decoration: line-through; }
+.tamper-hashes a { color: var(--color-wind); }
+.tamper-explain { margin-top: 1rem; color: #cfcab9; font-size: .9rem; line-height: 1.6; }
+.tamper-chain { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .4rem; font-family: var(--font-mono); font-size: .72rem; }
+.tamper-chain li { display: grid; gap: .1rem; padding: .45rem .6rem; border: 1px solid var(--color-wind); border-radius: .5rem; color: var(--color-wind); }
+.tamper-chain li.broken { border-color: var(--color-bad); color: var(--color-bad); background: rgb(255 92 57 / .08); }
+.tamper-chain li span { color: var(--color-mute); }
+.tamper-chain li em { font-style: normal; font-weight: 700; }
+.tamper-chain li.more { border-style: dashed; color: var(--color-mute); align-content: center; }
+
+@media (max-width: 860px) {
+  .tamper { padding: 1.3rem; }
+  .tamper-grid { grid-template-columns: 1fr; }
+}

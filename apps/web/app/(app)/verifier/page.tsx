@@ -1,26 +1,15 @@
 "use client";
 import { Fragment, useState } from "react";
 import { bytesToHex, chainHead, hashBytes, hashHex } from "@ekaria/shared";
-import { api, explorer, short } from "@/lib/api";
+import { explorer, short } from "@/lib/api";
+import { fetchAll } from "@/lib/decisions";
+import { TamperLab } from "@/components/TamperLab";
 import { usePoll } from "@/lib/usePoll";
 import { chainConfigured, readAgentOnchain, readCommitEvent } from "@/lib/chain";
 import type { DecisionRow } from "@/lib/types";
 
 type Check = { state: "idle" | "checking" | "match" | "mismatch" | "missing" | "error"; detail?: string };
 type ChainCheck = { state: "idle" | "checking" | "match" | "mismatch" | "error"; detail: string };
-
-/** Fetch all decisions 0..n-1 from the API (paged), ascending. */
-async function fetchAll(n: number): Promise<DecisionRow[]> {
-  const rows: DecisionRow[] = [];
-  let before: number | undefined = n;
-  while (before !== undefined && before > 0) {
-    const page: DecisionRow[] = await api<DecisionRow[]>(`/decisions?limit=200&before=${before}`);
-    if (page.length === 0) break;
-    rows.push(...page);
-    before = page[page.length - 1]!.seq;
-  }
-  return rows.sort((a, b) => a.seq - b.seq);
-}
 
 export default function Verifier() {
   const { data, error } = usePoll<DecisionRow[]>("/decisions?limit=100", 15_000);
@@ -131,6 +120,7 @@ export default function Verifier() {
         </p>
       )}
       {error && <p className="text-sm text-bad">{error}</p>}
+      <TamperLab />
       <div className="overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-sm">
           <thead className="bg-panel text-left text-xs text-mute">

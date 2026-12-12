@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { COINGECKO_API_URL, Logo, SOLANA_URL } from "@/components/Brand";
 import { Receipt } from "@/components/Receipt";
+import "./landing-idea.css";
 import { short } from "@/lib/api";
 import { usePoll } from "@/lib/usePoll";
 import type { DecisionRow, Status } from "@/lib/types";
@@ -79,15 +80,16 @@ export default function Landing() {
             that keeps its <mark>receipts</mark>.
           </h1>
           <p className="hero-sub">
-            Ekaria trades long-tail Solana tokens on its own. Before every move it posts a hash of what it saw and what it
-            plans to do to Solana, so anyone can check it later. <em>No vibes. Just receipts.</em>
+            Every AI agent says &ldquo;trust me&rdquo;. Ekaria posts a receipt to Solana before every move: what it saw,
+            what it thought and what it&apos;s about to do. Trading long-tail Solana tokens is the stress test.{" "}
+            <em>No vibes. Just receipts.</em>
           </p>
           <div className="hero-ctas">
             <Link href="/verifier" className="btn btn-lime">
               check the receipts <span aria-hidden="true">→</span>
             </Link>
-            <Link href="/dashboard" className="btn btn-ghost">
-              watch it work
+            <Link href="/verifier#tamper-title" className="btn btn-ghost">
+              try to cheat it
             </Link>
           </div>
         </div>
@@ -175,9 +177,50 @@ export default function Landing() {
             </div>
           ))}
         </div>
-        <Link href="/verifier" className="btn btn-lime">
-          run the verifier <span aria-hidden="true">→</span>
-        </Link>
+        <div className="hero-ctas">
+          <Link href="/verifier" className="btn btn-lime">
+            run the verifier <span aria-hidden="true">→</span>
+          </Link>
+          <Link href="/verifier#tamper-title" className="btn btn-ghost">
+            or try to cheat it
+          </Link>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ bigger idea */}
+      <section className="section">
+        <div className="section-head">
+          <p className="kicker">the bigger idea</p>
+          <h2 className="section-title">
+            receipts for <i>any</i> ai agent.
+          </h2>
+          <p className="section-sub">
+            AI agents are starting to move real money, and right now you just have to believe them. Ekaria isn&apos;t really
+            about one trading bot. It&apos;s proof that an agent can be audited by anyone, cheaply, without trusting the
+            people who run it. Trading is the hardest place to prove that, so that&apos;s where we started.
+          </p>
+        </div>
+        <ol className="idea-steps">
+          <li>
+            <span>open a ledger</span>
+            <code>init_agent()</code>
+            <p>Any wallet opens its own ledger account on Solana. No permission, no allowlist.</p>
+          </li>
+          <li>
+            <span>commit before acting</span>
+            <code>commit_decision(seq, sha256(decision))</code>
+            <p>Hash the full decision and post it before doing anything. About 0.000005 SOL per receipt.</p>
+          </li>
+          <li>
+            <span>prove what happened</span>
+            <code>attest_outcome(seq, result)</code>
+            <p>Record the result after. Anyone can recompute the whole chain in a browser.</p>
+          </li>
+        </ol>
+        <p className="idea-note">
+          Honest status: the program is open for any wallet, but its extra fields (mode, token) are still trading-shaped. The
+          decision hash itself can cover any JSON.
+        </p>
       </section>
 
       {/* ------------------------------------------------ fine print */}

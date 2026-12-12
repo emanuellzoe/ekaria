@@ -1,8 +1,14 @@
 # Ekaria
 
-An AI agent that trades long-tail Solana tokens. It trades only healthy tokens, switches strategy with market conditions, locks every decision on-chain before it trades, and exits a position as soon as pool liquidity is pulled.
+**The AI trader that keeps its receipts.** Live: [ekaria.vercel.app](https://ekaria.vercel.app)
+
+Every AI agent says "trust me". Ekaria posts a receipt to Solana *before* every move: a hash of the CoinGecko data it saw, its reasoning and the order it is about to place. Each receipt is chained to the previous one, so no decision can later be deleted, edited or reordered without anyone noticing, and anyone can check the whole history in a browser.
+
+Trading long-tail Solana tokens is the stress test: a fast, rug-prone market where a bot's claims are hardest to trust. The agent trades only healthy tokens, switches strategy with market conditions, and exits as soon as pool liquidity is pulled. The ledger itself is open to any wallet, so the same receipts can back any AI agent (see [Receipts for any agent](#receipts-for-any-agent)).
 
 Built for **Long Tail (CoinGecko API × Superteam)**, AI agents track.
+
+**Try to cheat it:** the [Verifier](https://ekaria.vercel.app/verifier) has a *Tamper Lab*. Pick any recorded decision, fake a winning trade or rewrite the AI's reasoning, and watch the hash stop matching what Solana recorded (and every later link in the chain break). Edits never leave your browser.
 
 | Layer | What it does |
 | --- | --- |
@@ -12,6 +18,16 @@ Built for **Long Tail (CoinGecko API × Superteam)**, AI agents track.
 | **Rug Shield** | Watches held pools. Liquidity −30% in 5 min, health < 40, or > 80% sells → sell to USDC (≤ 5% slippage) and record a rescue on-chain. Rescued tokens are blacklisted. |
 
 Decisions that resolve conflicts between these layers (emergency exits, mode switches, long-tail definition, commit policy) are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+
+## Receipts for any agent
+
+The `ekaria_ledger` program is permissionless: any wallet can open its own agent account (a PDA derived from that wallet) and use it.
+
+1. `init_agent()`: open a ledger account. No allowlist.
+2. `commit_decision(seq, sha256(decision), …)`: post the decision hash **before** acting. Costs only the transaction fee (~0.000005 SOL); on-chain state stays constant-size.
+3. `attest_outcome(seq, …)`: record what actually happened.
+
+Anyone can then recompute the chain from the published decision JSON and compare it with the on-chain `head`. Honest status: the extra fields (`mode`, `mint`) are still trading-shaped, but the decision hash can cover any JSON.
 
 ## How CoinGecko API is used
 
@@ -36,6 +52,7 @@ The exact CoinGecko snapshot behind each decision (price, liquidity, volume, buy
   - `attest_outcome` records the fill (prices, size, PnL, swap signature) once per committed decision.
   - `update_health` publishes token health scores per agent; `record_rescue` / `finalize_rescue` log Rug Shield and kill-switch exits.
 - **Verifier** (web): recomputes each decision hash in the browser, reads the `DecisionCommitted` event from the commit transaction, and folds the full history to compare with the on-chain `head`.
+- **Tamper Lab** (web): edit a recorded decision locally and see the recomputed hash and chain diverge from the on-chain record.
 - **Jupiter** quotes and swaps (live mode) on Solana mainnet; paper mode simulates fills at live quotes and labels them.
 - Security review, threat model and attack tests: [`SECURITY.md`](SECURITY.md), [`tests/ekaria_ledger.ts`](tests/ekaria_ledger.ts).
 
