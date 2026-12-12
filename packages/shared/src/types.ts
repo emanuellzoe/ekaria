@@ -52,7 +52,7 @@ export interface RegimeSignals {
   emaSlow: number;
   macdHist: number;
   rsi: number;
-  bbPosition: number; // 0 = band bawah, 1 = band atas
+  bbPosition: number; // 0 = lower band, 1 = upper band
   bbWidthPct: number;
   volatility24hPct: number;
   globalMcapChange24hPct: number;

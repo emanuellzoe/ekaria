@@ -78,3 +78,5 @@
   .board { padding: .9rem; }
   .tally > div { min-width: 4rem; padding: .6rem .8rem; }
 }
+.agent-read { margin-bottom: .5rem; color: var(--color-mute); font-size: .88rem; }
+.agent-read b { color: var(--color-paper); font-weight: 600; }

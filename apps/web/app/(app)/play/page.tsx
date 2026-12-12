@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CANDLE_SEC, FORECAST_LEN, forecastNext, similarity, type ForecastCandle } from "@ekaria/shared";
+import { CANDLE_SEC, classifyRegime, computeSignals, FORECAST_LEN, FORECAST_MODEL, forecastNext, similarity, type ForecastCandle } from "@ekaria/shared";
 import { CandleDraw, normalizeGuess } from "@/components/CandleDraw";
 import { api, explorer, short } from "@/lib/api";
 import { addToTally, fetchCandles, flatGuess, latestForecast, readTally, type LiveForecast, type Tally } from "@/lib/game";
@@ -17,6 +17,8 @@ type Round = {
   t0: number;
   /** Practice: everything is known up front. Live: filled from Solana. */
   agent: ForecastCandle[];
+  /** How the agent read the market for this call. */
+  regime: string | null;
   actual?: ForecastCandle[];
   live?: LiveForecast;
 };
@@ -25,6 +27,11 @@ const SHOW = 30;
 const now = () => Math.floor(Date.now() / 1000);
 const mmss = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
 const LIVE_KEY = "ekaria:live-round";
+const READ: Record<string, string> = {
+  trend: "trend: it rode the EMA 9/21 + MACD direction",
+  range: "range: it expected a drift back to the middle of the Bollinger band (where it runs its grid)",
+  danger: "danger: it had halted trading and leaned on a snap-back from the extreme",
+};
 
 export default function Play() {
   const [mode, setMode] = useState<Mode>("live");
@@ -60,16 +67,18 @@ export default function Play() {
       const pool = (await api<HealthRow[]>("/health?q=")).filter((h) => h.score >= 60 && h.pool);
       for (let tries = 0; tries < 4 && pool.length; tries++) {
         const pick = pool[Math.floor(Math.random() * pool.length)]!;
-        const all = await fetchCandles(pick.pool, 80);
+        const all = await fetchCandles(pick.pool, 120);
         const closed = all.filter((k) => k.t + CANDLE_SEC <= now());
         if (closed.length < 30) continue;
         const cut = closed.length - FORECAST_LEN;
         const history = closed.slice(0, cut);
         const actual = closed.slice(cut);
         const lastT = history.at(-1)!.t;
-        const agent = forecastNext(history.map((k) => ({ ...k, v: 0 })), lastT + CANDLE_SEC - 1);
-        if (!agent) continue;
-        setRound({ name: pick.name, pool: pick.pool, history: history.slice(-SHOW), t0: lastT + CANDLE_SEC, agent, actual });
+        const hv = history.map((k) => ({ ...k, v: 0 }));
+        const agent = forecastNext(hv, lastT + CANDLE_SEC - 1);
+        const sigs = computeSignals(hv, 0, 0);
+        if (!agent || !sigs) continue;
+        setRound({ name: pick.name, pool: pick.pool, history: history.slice(-SHOW), t0: lastT + CANDLE_SEC, agent, actual, regime: classifyRegime(sigs) });
         setGuess(flatGuess(history.at(-1)!.c, lastT + CANDLE_SEC));
         setStatus("");
         return;
@@ -106,7 +115,7 @@ export default function Play() {
       const all = await fetchCandles(f.pool, 60);
       const history = all.filter((k) => k.t < f.t0).slice(-SHOW);
       if (!history.length) throw new Error("no candles for this pool");
-      setRound({ name: f.name, pool: f.pool, history, t0: f.t0, agent: f.candles, live: f });
+      setRound({ name: f.name, pool: f.pool, history, t0: f.t0, agent: f.candles, regime: f.regime, live: f });
       setGuess(flatGuess(history.at(-1)!.c, f.t0));
       setStatus("");
     } catch (e) {
@@ -280,6 +289,11 @@ export default function Play() {
                   <span>agent similarity</span>
                 </div>
               </div>
+              {round.regime && (
+                <p className="agent-read">
+                  How the agent read it · <b>{READ[round.regime] ?? round.regime}</b>
+                </p>
+              )}
               <p className="hint">
                 Similarity 0–100: 40 points per candle for the right direction, 60 for how close open/high/low/close land.
               </p>
@@ -310,8 +324,8 @@ export default function Play() {
       )}
 
       <p className="play-fine">
-        The agent&apos;s forecast comes from its deterministic momentum model ({round?.live?.model ?? "ekaria-momentum-v1"}), not
-        the LLM, so anyone can recompute it. Live forecasts are part of the committed decision and also published in the same
+        The agent&apos;s candles come from the same Regime Brain it trades with ({round?.live?.model ?? FORECAST_MODEL}): the regime
+        it acted on plus its EMA, MACD, RSI and Bollinger signals. No LLM in this step, so anyone can recompute it. Live forecasts are part of the committed decision and also published in the same
         transaction. Your guesses and score stay in this browser. Practice rounds replay past candles. Candles: CoinGecko
         on-chain API.
       </p>

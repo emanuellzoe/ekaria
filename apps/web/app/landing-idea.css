@@ -6,3 +6,13 @@
 .idea-steps p { color: #bdb8a6; font-size: .92rem; line-height: 1.6; }
 .idea-note { margin-top: 1.2rem; max-width: 46rem; color: var(--color-mute); font-size: .82rem; line-height: 1.6; }
 @media (max-width: 860px) { .idea-steps { grid-template-columns: 1fr; } }
+
+.game-teaser { display: grid; gap: 1.4rem; }
+.teaser-candles { width: min(100%, 560px); height: auto; }
+.teaser-candles line { stroke-width: 2; }
+.teaser-candles .t-up line, .teaser-candles .t-up rect { stroke: #7f9a3a; fill: #7f9a3a; }
+.teaser-candles .t-down line, .teaser-candles .t-down rect { stroke: #9c4c37; fill: #9c4c37; }
+.teaser-candles .t-div { stroke: var(--color-wind); stroke-dasharray: 4 4; }
+.teaser-candles .t-you line, .teaser-candles .t-you rect { stroke: var(--color-paper); fill: rgb(243 239 227 / .12); }
+.teaser-candles .t-you circle { fill: var(--color-wind); stroke: var(--color-ink); stroke-width: 2; }
+.teaser-candles text { fill: var(--color-wind); font: 600 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }

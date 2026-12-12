@@ -91,6 +91,9 @@ export default function Landing() {
             <Link href="/verifier#tamper-title" className="btn btn-ghost">
               try to cheat it
             </Link>
+            <Link href="/play" className="btn btn-ghost">
+              beat the ai
+            </Link>
           </div>
         </div>
         <div className="hero-receipt">
@@ -183,6 +186,43 @@ export default function Landing() {
           </Link>
           <Link href="/verifier#tamper-title" className="btn btn-ghost">
             or try to cheat it
+          </Link>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ game */}
+      <section className="section game-teaser">
+        <div className="section-head">
+          <p className="kicker">the game</p>
+          <h2 className="section-title">
+            think you read charts better? <i>beat the ai.</i>
+          </h2>
+          <p className="section-sub">
+            Every cycle the agent calls the next three 5-minute candles from the same brain it trades with, and seals the call
+            on Solana before they form. Draw yours. When the candles close, the one closer to reality wins. It can&apos;t
+            change its call after the fact, and you can check that on Solana.
+          </p>
+        </div>
+        <svg className="teaser-candles" viewBox="0 0 360 120" aria-hidden="true">
+          {[[20, 70, 52, 80, 60], [60, 60, 40, 72, 46], [100, 48, 30, 58, 36], [140, 40, 34, 66, 58], [180, 56, 44, 70, 50]].map(([x, o, h, l, c]) => (
+            <g key={x} className={c! < o! ? "t-up" : "t-down"}>
+              <line x1={x! + 8} x2={x! + 8} y1={h} y2={l} />
+              <rect x={x} width={16} y={Math.min(o!, c!)} height={Math.max(2, Math.abs(o! - c!))} rx={2} />
+            </g>
+          ))}
+          <line className="t-div" x1={214} x2={214} y1={6} y2={114} />
+          {[[230, 50, 34], [270, 34, 22], [310, 22, 30]].map(([x, o, c]) => (
+            <g key={x} className="t-you">
+              <line x1={x! + 10} x2={x! + 10} y1={Math.min(o!, c!) - 10} y2={Math.max(o!, c!) + 10} />
+              <rect x={x} width={20} y={Math.min(o!, c!)} height={Math.max(2, Math.abs(o! - c!))} rx={2} />
+              <circle cx={x! + 10} cy={c} r={4} />
+            </g>
+          ))}
+          <text x={226} y={112}>your call ?</text>
+        </svg>
+        <div className="hero-ctas">
+          <Link href="/play" className="btn btn-lime">
+            play beat the agent <span aria-hidden="true">→</span>
           </Link>
         </div>
       </section>

@@ -24,6 +24,7 @@ export function forecastMemo(d: Decision, poolName: string): string | null {
     n: poolName.slice(0, 40),
     t: d.forecast.candles[0]!.t,
     m: d.forecast.model,
+    r: d.forecast.regime ?? null,
     c: d.forecast.candles.map((k) => [k.o, k.h, k.l, k.c]),
   });
 }

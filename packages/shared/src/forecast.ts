@@ -1,4 +1,5 @@
-import type { Candle } from "./types.js";
+import { classifyRegime, computeSignals } from "./regime.js";
+import type { Candle, Regime, RegimeSignals } from "./types.js";
 
 /** One predicted (or actual) 5-minute candle. `t` = candle open time, unix seconds. */
 export interface ForecastCandle {
@@ -13,48 +14,71 @@ export interface ForecastCandle {
 export interface Forecast {
   model: string;
   timeframeSec: number;
+  /** Regime the agent acted on when it made the call. */
+  regime?: Regime;
   candles: ForecastCandle[];
 }
 
-export const FORECAST_MODEL = "ekaria-momentum-v1";
+export const FORECAST_MODEL = "ekaria-regime-v2";
 export const CANDLE_SEC = 300;
 export const FORECAST_LEN = 3;
 
 const sig = (n: number) => Number(n.toPrecision(6));
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
+
+/** What the agent saw and decided this cycle. Without it, the signals are recomputed from the candles. */
+export interface ForecastContext {
+  regime: Regime;
+  signals: RegimeSignals;
+}
 
 /**
- * Deterministic forecast of the next `n` 5-minute candles, starting with the first candle that opens
- * after `nowSec`. Momentum from recent returns, pulled back toward the 20-candle mean, with the
- * recent average candle range as the wick size. Kept simple on purpose: it is a baseline a human
- * can beat, and anyone can recompute it.
+ * The agent's read of the next `n` 5-minute candles, derived from the same Regime Brain it trades with,
+ * starting with the first candle that opens after `nowSec`:
+ * - trend: continue in the direction of EMA 9/21 and MACD, sized by the EMA gap;
+ * - range: drift back toward the Bollinger middle (the agent is running a grid there);
+ * - danger: RSI extremes snap back, otherwise lean down with wider wicks (the agent has halted).
+ * Deterministic, no LLM, so anyone can recompute it.
  */
-export function forecastNext(history: Candle[], nowSec: number, n = FORECAST_LEN): ForecastCandle[] | null {
-  const closed = history.filter((c) => c.t + CANDLE_SEC <= nowSec).slice(-40);
-  if (closed.length < 21) return null;
-  const closes = closed.map((c) => c.c);
+export function forecastNext(
+  history: Candle[],
+  nowSec: number,
+  ctx?: ForecastContext | null,
+  n = FORECAST_LEN,
+): ForecastCandle[] | null {
+  const closed = history.filter((c) => c.t + CANDLE_SEC <= nowSec);
+  if (closed.length < 21 || !history.length) return null;
+  const signals = ctx?.signals ?? computeSignals(history, 0, 0);
+  if (!signals) return null;
+  const regime = ctx?.regime ?? classifyRegime(signals);
   const last = history.at(-1)!.c; // latest price, including the forming candle
+  const r = clamp(mean(closed.slice(-12).map((c) => (c.h - c.l) / c.c)), 0.0005, 0.08); // typical candle range
 
-  const rets = closes.slice(-7).map((c, i, a) => (i === 0 ? 0 : (c - a[i - 1]!) / a[i - 1]!)).slice(1);
-  const sma20 = mean(closes.slice(-20));
-  const momentum = mean(rets);
-  const reversion = (sma20 - last) / last;
-  const step = Math.max(-0.03, Math.min(0.03, 0.6 * momentum + 0.15 * reversion));
-  const range = Math.min(0.08, mean(closed.slice(-12).map((c) => (c.h - c.l) / c.c)));
+  let step: number;
+  let decay: number;
+  let wickMul = 0.6;
+  if (regime === "trend") {
+    const dir = signals.emaFast >= signals.emaSlow ? 1 : -1;
+    const gap = Math.abs(signals.emaFast - signals.emaSlow) / signals.emaSlow;
+    step = dir * clamp(gap * 0.5, 0.35 * r, 1.2 * r);
+    decay = 0.85;
+  } else if (regime === "range") {
+    step = clamp(-(signals.bbPosition - 0.5) * (signals.bbWidthPct / 100) * 0.35, -r, r);
+    decay = 0.6;
+  } else {
+    step = signals.rsi > 85 ? -0.8 * r : signals.rsi < 15 ? 0.6 * r : -0.4 * r;
+    decay = 0.8;
+    wickMul = 0.9;
+  }
 
   const firstT = (Math.floor(nowSec / CANDLE_SEC) + 1) * CANDLE_SEC;
   const out: ForecastCandle[] = [];
   let open = last;
   for (let i = 0; i < n; i++) {
-    const close = open * (1 + step * Math.pow(0.7, i));
-    const wick = (range / 2) * Math.max(open, close);
-    out.push({
-      t: firstT + i * CANDLE_SEC,
-      o: sig(open),
-      h: sig(Math.max(open, close) + wick * 0.6),
-      l: sig(Math.min(open, close) - wick * 0.6),
-      c: sig(close),
-    });
+    const close = open * (1 + step * Math.pow(decay, i));
+    const wick = (r / 2) * Math.max(open, close) * wickMul;
+    out.push({ t: firstT + i * CANDLE_SEC, o: sig(open), h: sig(Math.max(open, close) + wick), l: sig(Math.min(open, close) - wick), c: sig(close) });
     open = close;
   }
   return out;

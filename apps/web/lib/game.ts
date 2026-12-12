@@ -15,6 +15,8 @@ export interface LiveForecast {
   pool: string;
   name: string;
   model: string;
+  /** Regime the agent acted on when it made the call. */
+  regime: string | null;
   /** Open time of the first predicted candle (unix seconds). */
   t0: number;
   candles: ForecastCandle[];
@@ -42,12 +44,13 @@ export async function latestForecast(): Promise<LiveForecast | null> {
       if (!m) continue;
       const text = JSON.parse(m[1]!) as string;
       if (!text.startsWith(PREFIX)) continue;
-      const f = JSON.parse(text.slice(PREFIX.length)) as { s: number; p: string; n: string; t: number; m: string; c: number[][] };
+      const f = JSON.parse(text.slice(PREFIX.length)) as { s: number; p: string; n: string; t: number; m: string; r?: string | null; c: number[][] };
       return {
         seq: f.s,
         pool: f.p,
         name: f.n,
         model: f.m,
+        regime: f.r ?? null,
         t0: f.t,
         candles: f.c.map(([o, h, l, c], i) => ({ t: f.t + i * CANDLE_SEC, o: o!, h: h!, l: l!, c: c! })),
         sig: s.signature,
