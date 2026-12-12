@@ -11,7 +11,7 @@ export interface RouteResult {
   params: TrendParams | GridParams | null;
   reason: string;
   router: "llm" | "deterministic";
-  /** Model LLM yang memutuskan (null kalau deterministik). */
+  /** LLM model that decided (null when deterministic). */
   model?: string | null;
 }
 
@@ -24,7 +24,7 @@ interface RouteInput {
   entryThreshold: number;
 }
 
-/** Batas yang boleh disetel LLM; di luar ini di-clamp. */
+/** Bounds the LLM may tune within; values outside are clamped. */
 const BOUNDS = {
   takeProfitPct: [3, 20],
   stopLossPct: [2, 8],
@@ -72,13 +72,13 @@ async function viaLlm(input: RouteInput, fallback: RouteResult): Promise<RouteRe
 
   if (!["trend", "range", "danger"].includes(out.regime) || typeof out.reason !== "string")
     throw new Error("invalid LLM response");
-  // Alasan harus berpijak pada data: minimal menyebut satu angka. Kalimat generik ditolak.
+  // The reason must be grounded in data: it must cite at least one number. Generic sentences are rejected.
   if (!/\d/.test(out.reason)) throw new Error("LLM reason cites no data");
   for (const value of [out.takeProfitPct, out.stopLossPct, out.trailingStopPct, out.levels]) {
     if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value)))
       throw new Error("invalid LLM parameters");
   }
-  // LLM tidak boleh "melunakkan" danger dari classifier deterministik.
+  // The LLM may not "soften" a danger verdict from the deterministic classifier.
   const regime: Regime = fallback.regime === "danger" ? "danger" : out.regime;
   let mode = regimeToMode(regime);
   let params: RouteResult["params"] = null;
@@ -112,15 +112,15 @@ export async function route(input: RouteInput): Promise<RouteResult> {
     try {
       result = await viaLlm(input, fallback);
     } catch (e) {
-      log.warn("LLM gagal/timeout, pakai deterministik", String(e));
+      log.warn("LLM failed or timed out, using deterministic", String(e));
     }
   }
 
   const prev = lastSwitch.get(input.token);
   const now = Date.now();
   if (prev && prev.mode !== result.mode && result.mode !== "halt" && now - prev.at < GLOBAL_RULES.modeHysteresisMs) {
-    // Tahan mode lama; ganti hanya kalau ke Halt.
-    log.info("hysteresis: tahan mode", { token: input.token, keep: prev.mode, wanted: result.mode });
+    // Keep the previous mode; switch early only to Halt.
+    log.info("hysteresis: keeping mode", { token: input.token, keep: prev.mode, wanted: result.mode });
     return { ...deterministicFor(prev.mode, input), reason: `Hysteresis: staying in ${prev.mode} (< 30 minutes since the last switch).` };
   }
   if (!prev || prev.mode !== result.mode) lastSwitch.set(input.token, { mode: result.mode, at: now });

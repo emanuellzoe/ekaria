@@ -14,7 +14,7 @@ export function agentPda() {
 }
 
 /**
- * Akun Agent (tanpa IDL). Layout:
+ * Agent account (decoded without the IDL). Layout:
  * 8 discriminator | authority 32 | preset 1 | status 1 | commit_count 8 | attest_count 8 |
  * next_attest_seq 8 | rescue_count 8 | head 32 | bump 1
  */
@@ -36,7 +36,7 @@ export async function readAgentOnchain() {
 const COMMIT_DISC = bytesToHex(sha256(utf8ToBytes("event:DecisionCommitted")).subarray(0, 8));
 
 /**
- * Baca event DecisionCommitted dari transaksi commit. Layout event:
+ * Read the DecisionCommitted event from a commit transaction. Event layout:
  * disc 8 | agent 32 | seq 8 | hash 32 | mode 1 | mint 32 | head 32 | committed_at 8
  */
 export async function readCommitEvent(sig: string) {
@@ -54,7 +54,7 @@ export async function readCommitEvent(sig: string) {
       failed: false as const,
       seq: Number(v.getBigUint64(40, true)),
       hash: bytesToHex(b.subarray(48, 80)),
-      /** Ujung rantai tepat setelah keputusan ini di-commit. */
+      /** Chain tip right after this decision was committed. */
       head: bytesToHex(b.subarray(113, 145)),
       committedAt: Number(v.getBigInt64(145, true)),
       blockTime: tx.blockTime ?? null,

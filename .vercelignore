@@ -1,4 +1,4 @@
-# Vercel CLI tidak membaca .gitignore: semua rahasia dan artefak lokal harus dikecualikan di sini.
+# Vercel CLI does not read .gitignore: every secret and local artifact must be excluded here.
 .env
 .env.*
 !.env.example

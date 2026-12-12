@@ -4,32 +4,32 @@ import { trendScore } from "../regime-brain/classify.js";
 export interface Position {
   mint: string;
   pool: string;
-  qty: number; // jumlah token
+  qty: number; // token amount
   entryPrice: number;
   peakPrice: number;
   costUsd: number;
   openedAt: number;
-  /** Strategi yang membuka posisi; posisi dikelola strategi ini sampai ditutup. */
+  /** Strategy that opened the position; it manages the position until it is closed. */
   mode: "trend" | "grid";
-  /** Parameter saat posisi dibuka (tidak ikut berubah kalau regime berganti). */
+  /** Parameters at open time (they do not change when the regime changes). */
   params: TrendParams | GridParams;
-  gridFilled?: number[]; // indeks level grid yang terisi
+  gridFilled?: number[]; // indexes of filled grid levels
 }
 
 export interface OrderIntent {
   side: "buy" | "sell";
   mint: string;
   pool: string;
-  sizeUsd: number; // untuk buy
-  qty?: number; // untuk sell (jumlah token)
+  sizeUsd: number; // for buys
+  qty?: number; // for sells (token amount)
   reason: string;
   strategy: "trend" | "grid" | "exit";
   gridLevel?: number;
-  /** Parameter strategi untuk disimpan di posisi baru. */
+  /** Strategy parameters to store on a new position. */
   params?: TrendParams | GridParams;
 }
 
-/** Trend mode: masuk saat skor sinyal ≥ ambang; keluar via TP / SL / trailing. */
+/** Trend mode: enter when the signal score ≥ threshold; exit via TP / SL / trailing stop. */
 export function trendOrders(
   mint: string,
   pool: string,
@@ -61,9 +61,9 @@ export function gridLevels(g: GridParams): number[] {
 }
 
 /**
- * Grid mode (sederhana, cocok untuk siklus 5 menit):
- * beli 1 slot saat harga turun ke level di bawah tengah yang belum terisi,
- * jual slot itu saat harga naik ≥ satu level di atasnya.
+ * Grid mode (simple, suited to a 5-minute cycle):
+ * buy 1 slot when price falls to an unfilled level below the middle,
+ * sell that slot when price rises at least one level above it.
  */
 export function gridOrders(
   mint: string,

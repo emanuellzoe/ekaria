@@ -26,9 +26,9 @@ interface Watch {
 }
 
 /**
- * Worker yang selalu menyala. Polling REST tiap 30 detik (WebSocket CoinGecko
- * bisa dipasang di sini nanti; PRD: WS utama, REST fallback).
- * Pool yang dipantau = pool yang sedang dipegang agent.
+ * Always-on worker. Polls REST every 30 seconds (a CoinGecko WebSocket
+ * could plug in here later; the PRD has WS as primary, REST as fallback).
+ * Watched pools = pools the agent currently holds.
  */
 export class RugShield {
   private watches = new Map<string, Watch>();
@@ -40,7 +40,7 @@ export class RugShield {
   watch(pool: string, mint: string, liq: number, price: number) {
     if (this.watches.has(pool)) return;
     this.watches.set(pool, { pool, mint, history: [{ t: Date.now(), liq }], failures: 0, lastPrice: price });
-    log.info("mulai pantau", { pool, mint });
+    log.info("watching pool", { pool, mint });
   }
 
   unwatch(pool: string) {
@@ -61,7 +61,7 @@ export class RugShield {
     this.timer = null;
   }
 
-  /** Evaluasi satu snapshot. Diekspor supaya bisa dipakai mode replay. */
+  /** Evaluate one snapshot. Exported so replay mode can use it. */
   static evaluate(w: Pick<Watch, "history">, snap: PoolSnapshot, now = Date.now()): { trigger: Trigger; liqBefore: number; detail: string } | null {
     const windowStart = now - RUG_SHIELD.liquidityWindowMs;
     const inWindow = w.history.filter((h) => h.t >= windowStart);
@@ -100,7 +100,7 @@ export class RugShield {
       w.failures = 0;
     } catch (e) {
       w.failures++;
-      log.warn("gagal ambil pool", { pool: w.pool, failures: w.failures, err: String(e) });
+      log.warn("failed to fetch pool", { pool: w.pool, failures: w.failures, err: String(e) });
       if (w.failures >= RUG_SHIELD.maxConsecutiveFetchFailures) {
         await this.fire(w, {
           pool: w.pool,
@@ -132,7 +132,7 @@ export class RugShield {
     try {
       await this.onTrigger(e);
     } catch (err) {
-      log.error("exit darurat gagal, pantau ulang", String(err));
+      log.error("emergency exit failed, watching again", String(err));
       this.watches.set(w.pool, w);
     }
   }

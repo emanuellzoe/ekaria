@@ -11,7 +11,7 @@ const BASE =
 const KEY_HEADER = config.COINGECKO_PLAN === "pro" ? "x-cg-pro-api-key" : "x-cg-demo-api-key";
 const NETWORK = "solana";
 
-// ---- cache TTL sederhana supaya hemat rate limit ----
+// ---- simple TTL cache to stay within the rate limit ----
 const cache = new Map<string, { at: number; data: unknown }>();
 
 async function cg<T>(path: string, ttlMs = 30_000): Promise<T> {
@@ -93,7 +93,7 @@ export async function searchPools(query: string): Promise<PoolSnapshot[]> {
   return r.data.map(normalizePool);
 }
 
-/** Satu pool, tanpa cache (dipakai Rug Shield). */
+/** One pool, uncached (used by Rug Shield). */
 export async function pool(address: string): Promise<PoolSnapshot> {
   const r = await cg<{ data: RawPool }>(`/onchain/networks/${NETWORK}/pools/${address}`, 0);
   return normalizePool(r.data);
@@ -111,7 +111,7 @@ export async function ohlcv(
     `/onchain/networks/${NETWORK}/pools/${address}/ohlcv/${timeframe}?aggregate=${aggregate}&limit=${limit}&currency=usd`,
     60_000,
   );
-  // CoinGecko mengembalikan terbaru dulu; balik jadi kronologis.
+  // CoinGecko returns newest first; reverse to chronological order.
   return r.data.attributes.ohlcv_list
     .map(([t, o, h, l, c, v]) => ({ t: t!, o: o!, h: h!, l: l!, c: c!, v: v! }))
     .sort((a, b) => a.t - b.t);
@@ -149,7 +149,7 @@ export async function globalMarket(): Promise<GlobalMarket> {
   };
 }
 
-/** Kumpulkan kandidat pool unik dari trending + new + top. */
+/** Collect unique candidate pools from trending + new + top. */
 export async function candidatePools(pages = 3): Promise<PoolSnapshot[]> {
   const seen = new Map<string, PoolSnapshot>();
   const jobs: Promise<PoolSnapshot[]>[] = [];
@@ -157,7 +157,7 @@ export async function candidatePools(pages = 3): Promise<PoolSnapshot[]> {
   const results = await Promise.allSettled(jobs);
   for (const r of results) {
     if (r.status === "rejected") {
-      log.warn("fetch gagal", String(r.reason));
+      log.warn("fetch failed", String(r.reason));
       continue;
     }
     for (const p of r.value) seen.set(p.address, p);

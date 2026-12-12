@@ -31,7 +31,7 @@ export async function quote(inputMint: string, outputMint: string, amount: bigin
   return (await res.json()) as Quote;
 }
 
-/** Bangun tx swap dari quote, tanda tangan LOKAL, kirim, dan konfirmasi. */
+/** Build the swap tx from a quote, sign it LOCALLY, send and confirm. */
 export async function swap(q: Quote, signer: Keypair, conn: Connection): Promise<string> {
   const res = await fetch(`${config.JUPITER_API_BASE}/swap`, {
     method: "POST",
@@ -53,6 +53,6 @@ export async function swap(q: Quote, signer: Keypair, conn: Connection): Promise
   const bh = await conn.getLatestBlockhash("confirmed");
   const conf = await conn.confirmTransaction({ signature: sig, ...bh }, "confirmed");
   if (conf.value.err) throw new Error(`swap failed on-chain: ${JSON.stringify(conf.value.err)}`);
-  log.info("swap terkonfirmasi", { sig });
+  log.info("swap confirmed", { sig });
   return sig;
 }

@@ -9,7 +9,7 @@ async function main() {
   const agent = new Agent();
   await agent.init();
   await startApi(agent);
-  log.info(`API jalan di :${config.API_PORT}`);
+  log.info(`API listening on :${config.API_PORT}`);
   if (process.env.AUTOSTART !== "0") agent.start();
 
   const shutdown = () => {

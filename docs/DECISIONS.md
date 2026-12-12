@@ -1,115 +1,125 @@
-# Ekaria: keputusan dan perubahan terhadap PRD
+# Ekaria: decisions and changes to the PRD
 
-PRD asli: [`PRD-Tailwind.pdf`](./PRD-Tailwind.pdf) (6 Des 2026, nama lama "Tailwind").
-Dokumen ini mencatat keputusan yang mengubah atau melengkapi PRD. Kalau bertentangan, dokumen ini yang berlaku.
+Original PRD: [`PRD-Tailwind.pdf`](./PRD-Tailwind.pdf) (6 Dec 2026, under the old name "Tailwind").
+This document records decisions that change or complete the PRD. Where they conflict, this document wins.
 
-## 2026-12-08: nama, track, dan aturan antar-fitur
+## 2026-12-08: name, track and cross-feature rules
 
-### Nama
-Proyek bernama **Ekaria** (*eka* = satu, *aria* = udara/angin). "Tailwind" bentrok dengan Tailwind CSS.
+### Name
+The project is called **Ekaria** (*eka* = one, *aria* = air/wind). "Tailwind" clashed with Tailwind CSS.
 
-### Aturan hackathon yang menjawab pertanyaan terbuka PRD
-| Pertanyaan PRD | Jawaban (listing Superteam Earn) |
+### Hackathon rules that answer open PRD questions
+| PRD question | Answer (Superteam Earn listing) |
 | --- | --- |
-| Boleh ikut lebih dari satu track? | Satu proyek = satu track. Tim boleh ikut beberapa track dengan proyek berbeda. |
-| Proyek yang dibangun sebelum 1 Des? | Boleh jika ada fitur baru yang terpisah sejak 1 Des. Ekaria dibangun dari nol mulai 7 Des. |
-| Starter recipe | Recipe Builder Kit "with a new skin and little else" tidak dinilai. Ekaria tidak memakai recipe. |
-| Klaim API key | Form akses paling lambat **12 Des 23:59 UTC**. Analyst gratis sampai 31 Des. |
+| Can we enter more than one track? | One project = one track. A team may enter several tracks with different projects. |
+| Projects started before 1 Dec? | Allowed if there is a separate new feature since 1 Dec. Ekaria was built from scratch starting 7 Dec. |
+| Starter recipe | A Recipe Builder Kit "with a new skin and little else" is not judged. Ekaria uses no recipe. |
+| API key claim | Access form due **12 Dec 23:59 UTC**. Analyst plan is free until 31 Dec. |
 
-Track target: **AI Agents** (framing: agent otonom yang keputusannya bisa diverifikasi, bukan sekadar bot trading).
+Target track: **AI Agents** (framing: an autonomous agent whose decisions can be verified, not just a trading bot).
 
-### Aturan antar-fitur (menyelesaikan konflik)
+### Cross-feature rules (conflict resolution)
 
-1. **Exit darurat tidak menunggu commit.**
-   Aturan "tanpa commit on-chain, tidak ada trade" berlaku untuk order normal (entry, take-profit, stop-loss, grid).
-   Rug Shield dan kill-switch langsung menjual (slippage ≤ 5%), lalu **wajib** dicatat on-chain lewat `record_rescue`
-   dengan `kind` = 0 (rug shield) atau 1 (kill switch). `record_rescue` tetap bisa dipanggil saat agent halt.
+1. **Emergency exits do not wait for a commit.**
+   The rule "no on-chain commit, no trade" applies to normal orders (entry, take-profit, stop-loss, grid).
+   Rug Shield and the kill switch sell immediately (slippage ≤ 5%), then **must** record the exit on-chain with
+   `record_rescue`, `kind` = 0 (rug shield) or 1 (kill switch). `record_rescue` still works while the agent is halted.
 
-2. **Token yang di-rescue masuk daftar hitam permanen.**
-   Health Gate memakai data 24 jam, sehingga skor token yang sedang di-rug bisa masih tinggi. Daftar hitam
-   disimpan di database dan dicek oleh risk sebelum setiap buy.
+2. **A rescued token is blacklisted permanently.**
+   The Health Gate uses 24-hour data, so a token that is being rugged can still score high. The blacklist is
+   stored in the database and checked by risk before every buy.
 
-3. **Posisi dikelola strategi yang membukanya.**
-   Parameter strategi disimpan di posisi. Kalau regime berganti, posisi lama tetap dikelola strategi lamanya
-   sampai ditutup. Mode baru hanya berlaku untuk posisi baru. Pengecualian: regime Danger (Halt) menutup posisi.
+3. **A position is managed by the strategy that opened it.**
+   Strategy parameters are stored on the position. When the regime changes, an open position stays with its
+   original strategy until it closes. A new mode applies only to new positions. Exception: the Danger regime (Halt) closes positions.
 
-4. **Definisi long-tail.**
-   Kandidat entry = token di luar major/stablecoin/LST (daftar `EXCLUDED_MINTS`), likuiditas antara ambang
-   preset dan **$2 juta**. Semua pool tetap dinilai Health Gate untuk Token checker publik.
+4. **Definition of long-tail.**
+   Entry candidates = tokens outside majors/stablecoins/LSTs (the `EXCLUDED_MINTS` list) with liquidity between the
+   preset minimum and **$2 million**. Every pool is still scored by the Health Gate for the public Token checker.
 
-5. **Grid nonaktif di mode live.**
-   Dengan modal $50–100, satu slot grid hanya ~$1 dan biaya tetap per swap (priority fee, rent akun token)
-   memakan profit. Grid tetap berjalan di paper/dry. Diatur oleh `GLOBAL_RULES.gridEnabledLive`.
+5. **Grid is disabled in live mode.**
+   With $50–100 of capital, one grid slot is only ~$1 and the fixed cost per swap (priority fee, token account rent)
+   eats the profit. Grid still runs in paper/dry. Controlled by `GLOBAL_RULES.gridEnabledLive`.
 
-6. **Kebijakan commit.**
-   Satu akun `Decision` ≈ 0,0009 SOL rent. Commit tiap 5 menit di mainnet ≈ 0,26 SOL/hari (desain v1; v2 di bawah menghapus biaya ini).
-   `COMMIT_POLICY`: `every_cycle` (default paper/devnet, gratis) atau `trades_only` (default live/mainnet).
-   Track record penuh dibangun di devnet; mainnet mencatat siklus yang benar-benar trade.
+6. **Commit policy.**
+   In the v1 design one `Decision` account cost ≈ 0.0009 SOL of rent; committing every 5 minutes on mainnet ≈ 0.26 SOL/day
+   (ledger v2 below removes this cost).
+   `COMMIT_POLICY`: `every_cycle` (default for paper/devnet, free) or `trades_only` (default for live/mainnet).
+   The full track record is built on devnet; mainnet records the cycles that actually trade.
 
-7. **Hash keputusan memuat input dan order.**
-   JSON keputusan berisi snapshot data CoinGecko (harga, likuiditas, volume, buy/sell, waktu ambil),
-   faktor Health Gate, nilai indikator, dan order yang akan dieksekusi. Verifier menampilkan semuanya,
-   sehingga setiap angka bisa dilacak ke datanya (lensa juri track AI Agents).
+7. **The decision hash covers inputs and the order.**
+   The decision JSON contains the CoinGecko data snapshot (price, liquidity, volume, buys/sells, fetch time),
+   the Health Gate factors, the indicator values and the order about to execute. The Verifier shows all of it,
+   so every number can be traced to its data (the AI Agents track judging lens).
 
-8. **Skor turun di bawah ambang preset.**
-   Posisi yang skornya jatuh di bawah `minHealthScore` preset (tapi masih ≥ 40) ditutup dengan slippage normal,
-   melalui commit seperti order biasa. Di bawah 40, Rug Shield yang menutup.
+8. **Score drops below the preset minimum.**
+   A position whose score falls below the preset `minHealthScore` (but is still ≥ 40) is closed with normal slippage,
+   through a commit like any other order. Below 40, Rug Shield closes it.
 
-9. **Cooldown restart hanya untuk buy.** Sell (stop-loss, take-profit) tetap jalan setelah restart.
+9. **The restart cooldown applies to buys only.** Sells (stop-loss, take-profit) keep working after a restart.
 
-10. **Rug Shield: klaim yang jujur.**
-    Rug Shield mengurangi kerugian pada rug bertahap dan dump. Penarikan likuiditas dalam satu transaksi tidak
-    bisa didahului. Rescue dari data historis diberi label `replay` dan ditampilkan sebagai REPLAY di UI.
-    Trade paper diberi label `paper`. (Aturan hackathon: hasil rekaan = diskualifikasi.)
+10. **Rug Shield: honest claims.**
+    Rug Shield reduces losses on gradual rugs and dumps. A liquidity pull inside a single transaction cannot be
+    front-run. Rescues from historical data are labelled `replay` and shown as REPLAY in the UI.
+    Paper trades are labelled `paper`. (Hackathon rule: fabricated results = disqualification.)
 
-11. **Beat the Agent dikeluarkan dari scope.** Di luar fokus track AI Agents dan belum ada izin pemilik ide.
+11. **Beat the Agent is out of scope.** It is outside the AI Agents track focus and the idea owner has not given permission.
 
-### Program on-chain
+### On-chain program
 - Program ID (devnet/localnet): `7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc`
-- Ukuran `.so`: ~239 KB → rent deploy mainnet ≈ 0,62 SOL (dicek `solana rent`, 11 Des 2026; saat deploy butuh ±1,25 SOL karena akun buffer sementara, lalu ±0,62 SOL kembali).
-- Tes: 11/11 lolos di localnet (`anchor test`), termasuk skenario serangan.
+- `.so` size: ~239 KB → mainnet deploy rent ≈ 0.62 SOL (checked with `solana rent`, 11 Dec 2026; a deploy needs about
+  1.25 SOL up front for the temporary buffer account, and about 0.62 SOL comes back).
+- Tests: 11/11 pass on localnet (`anchor test`), including attack scenarios.
 
-## 2026-12-11: ledger v2 (audit keamanan + biaya)
+## 2026-12-11: ledger v2 (security and cost audit)
 
-Audit sebelum deploy pertama menemukan:
+The audit before the first deploy found:
 
-| # | Temuan | Tingkat | Perbaikan |
+| # | Finding | Severity | Fix |
 | --- | --- | --- | --- |
-| 1 | Akun skor kesehatan memakai seed `["health", mint]` yang global. Siapa pun bisa membuat agent sendiri, menulis skor palsu untuk sebuah mint lebih dulu, dan menjadi pemilik permanen akun itu. Agent Ekaria tidak bisa lagi menulis skor mint tersebut. | Tinggi (griefing + data palsu) | Seed jadi `["health", agent, mint]`, field `updater` dihapus |
-| 2 | Setiap keputusan membuat akun baru (rent ~0,0009 SOL, tidak kembali). Di mainnet dengan siklus 5 menit ±0,26 SOL/hari. | Biaya | Rantai hash di `Agent.head` + event. Commit hanya biaya transaksi (~0,000005 SOL), ±180× lebih murah |
-| 3 | Bukti keputusan per akun tidak mendeteksi keputusan yang *tidak pernah* ditampilkan operator | Integritas | Rantai hash: menghapus, mengubah, atau mengubah urutan satu keputusan merusak `head` |
-| 4 | `recorded_at + 3600` tanpa `checked_add` | Rendah | `checked_add` |
-| 5 | Tidak ada kontak keamanan | Info | `security.txt` di program (standar Solana untuk peneliti bug bounty) + `SECURITY.md` |
+| 1 | Health score accounts used the global seed `["health", mint]`. Anyone could create their own agent, write a fake score for a mint first, and own that account forever. The Ekaria agent could then no longer write a score for that mint. | High (griefing + fake data) | Seeds became `["health", agent, mint]`; the `updater` field was removed |
+| 2 | Every decision created a new account (~0.0009 SOL of rent, not refunded). On mainnet with a 5-minute cycle that is about 0.26 SOL/day. | Cost | Hash chain in `Agent.head` + events. A commit costs only the transaction fee (~0.000005 SOL), about 180× cheaper |
+| 3 | Per-account decision proofs could not detect decisions the operator *never* showed | Integrity | Hash chain: deleting, editing or reordering one decision breaks `head` |
+| 4 | `recorded_at + 3600` without `checked_add` | Low | `checked_add` |
+| 5 | No security contact | Info | `security.txt` in the program (the Solana standard for bug bounty researchers) + `SECURITY.md` |
 
-Perubahan perilaku:
-- Attest wajib urut naik (`seq ≥ next_attest_seq`); agent memang meng-attest berurutan.
-- Verifier memeriksa event di transaksi commit (per baris) dan mencocokkan rantai penuh dengan `Agent.head` ("Verify all").
-- Agent menulis skor kesehatan on-chain hanya saat nilainya berubah.
-- Karena commit sekarang murah, `COMMIT_POLICY=every_cycle` juga layak di mainnet (aturan #6 tetap ada sebagai opsi).
+Behaviour changes:
+- Attestations must go in increasing order (`seq ≥ next_attest_seq`); the agent already attests in order.
+- The Verifier checks the event in each commit transaction (per row) and matches the full chain against `Agent.head` ("Verify all").
+- The agent writes health scores on-chain only when the value changes.
+- Because commits are now cheap, `COMMIT_POLICY=every_cycle` is also viable on mainnet (rule #6 stays as an option).
 
-Wallet: semua instruksi ditandatangani satu wallet (operator). Hak upgrade program dipegang wallet Dev, terpisah.
+Wallets: every instruction is signed by one wallet (the operator). The program upgrade authority moves to the separate Dev wallet before submission.
 
-### Wallet (2026-12-11)
-| Peran | Alamat | Kunci disimpan di |
+## 2026-12-12: free local LLM and data-grounded reasons
+
+- AI brain: Ollama `llama3.2:3b`, running locally (free). `apps/agent/src/llm.ts` also supports Gemini, Groq and
+  OpenRouter via `LLM_PROVIDER`. The model name is recorded in every decision (`model`).
+- The 3B model sometimes nested its answer under a `format` field copied from the input; the nested answer is now unwrapped.
+- The 3B model sometimes copied the example sentence from the prompt instead of describing the token. The example was
+  removed from the prompt, and an LLM reason that cites no number from the data is rejected (the decision falls back to
+  the deterministic classifier).
+
+## 2026-12-13: English-only ledger (reset of the decision history)
+
+The first devnet run (12 Dec, decisions #0–#53 under operator `EoLLnMNUrfMP23qxbC893GC6mzAdhyaLyfvwwrR1ek1Y`, agent PDA
+`5tdhKsCULwJUsCz3PJttJ4gnPiSPhs8wt4xbVeXZpH2J`) generated its reasons in Indonesian, and some of them (#2–#5) contained the
+copied prompt example described above. Decision text is part of the committed hash, so it cannot be translated afterwards.
+
+We therefore started a new, English-only history under a new operator wallet and agent PDA
+`8KxTPM5iSY5L6CfqhsBFQuoVh2CKmCgMWGDEEEN3feV2` (wallets in the table below). The program
+itself was only upgraded in place: comments and error messages were translated; the logic is byte-for-byte the same
+apart from the message strings (11/11 tests pass, and the deployed bytes match the local build). The old history is not
+deleted: it stays on devnet under the old agent PDA and can still be verified there, but the dashboard shows only the
+new agent.
+
+### Wallets (2026-12-13)
+| Role | Address | Key stored in |
 | --- | --- | --- |
-| Operator (agent: commit, attest, swap; deployer selama hackathon) | `EoLLnMNUrfMP23qxbC893GC6mzAdhyaLyfvwwrR1ek1Y` | file lokal `~/.config/solana/ekaria-operator.json` |
-| Dev (upgrade authority final) | `228bys3eoG4W3FRLsUXjbL2wiWBJTME3xBeP2c4rDwSL` | wallet pemilik (tidak pernah di disk proyek) |
-| Superteam Earn (hadiah) | akun terpisah milik pemilik | wallet pemilik |
+| Operator (agent: commit, attest, swap) | `13kigkt3CejKE4v8k3mLafiggMhirbW3WXoPgc12cSsL` | local file `~/.config/solana/ekaria-operator-v2.json` |
+| Deployer / current upgrade authority | `EoLLnMNUrfMP23qxbC893GC6mzAdhyaLyfvwwrR1ek1Y` | local file `~/.config/solana/ekaria-operator.json` |
+| Dev (final upgrade authority) | `228bys3eoG4W3FRLsUXjbL2wiWBJTME3xBeP2c4rDwSL` | owner's wallet (never on the project disk) |
+| Superteam Earn (prize) | separate owner account | owner's wallet |
 
-Sebelum submit, pindahkan upgrade authority dari wallet operator ke wallet Dev:
-`solana program set-upgrade-authority 7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc --new-upgrade-authority 228bys3eoG4W3FRLsUXjbL2wiWBJTME3xBeP2c4rDwSL --skip-new-upgrade-authority-signer-check -u devnet`
-
-## 2026-12-12: LLM lokal gratis dan alasan yang berpijak pada data
-
-- Otak AI: Ollama `llama3.2:3b` lokal (gratis). Modul `apps/agent/src/llm.ts` juga mendukung Gemini, Groq, dan OpenRouter lewat `LLM_PROVIDER`. Nama model dicatat di setiap keputusan (`model`).
-- Model 3B sempat menaruh jawaban di dalam field `format` yang ia salin dari input; sekarang jawaban bersarang itu dibuka.
-- **Catatan jujur:** keputusan devnet **#2–#5** (12 Des, ±14:50 UTC) memuat alasan yang disalin model dari contoh di prompt
-  ("pool baru berumur 3 hari", "bolak-balik di dalam band Bollinger"), bukan dari data token itu. Keputusan itu sudah
-  ter-commit di rantai hash dan sengaja tidak dihapus. Perbaikan: contoh kalimat dihapus dari prompt, dan alasan LLM yang
-  tidak menyebut satu angka pun dari data ditolak (keputusan jatuh ke classifier deterministik).
-
-## 2026-12-12: website dan teks agent dalam bahasa Inggris
-
-Semua teks yang tampil di website (alasan Health Gate, alasan regime, catatan risk, detail Rug Shield, pesan error) dan
-prompt LLM sekarang bahasa Inggris, mulai keputusan **#36**. Keputusan #0–#35 tetap berbahasa Indonesia karena teksnya
-ikut di-hash dan sudah di-commit; Verifier menjelaskan hal ini.
+Before submission, move the upgrade authority from the deployer wallet to the Dev wallet:
+`solana program set-upgrade-authority 7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc --new-upgrade-authority 228bys3eoG4W3FRLsUXjbL2wiWBJTME3xBeP2c4rDwSL --skip-new-upgrade-authority-signer-check -k ~/.config/solana/ekaria-operator.json -u devnet`

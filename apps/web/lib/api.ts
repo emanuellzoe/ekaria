@@ -1,8 +1,8 @@
 /**
- * Sumber data:
- * - NEXT_PUBLIC_API_URL diisi → API agent live; kalau agent tidak bisa dihubungi, jatuh ke snapshot.
- * - NEXT_PUBLIC_API_URL kosong (mis. di Vercel) → hanya snapshot statis /snapshot.json.
- * Snapshot tidak perlu dipercaya: Verifier mencocokkan setiap hash dengan rantai di Solana.
+ * Data source:
+ * - NEXT_PUBLIC_API_URL set → live agent API; if the agent is unreachable, fall back to the snapshot.
+ * - NEXT_PUBLIC_API_URL empty (e.g. on Vercel) → static snapshot /snapshot.json only.
+ * The snapshot does not need to be trusted: the Verifier checks every hash against the chain on Solana.
  */
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
@@ -23,7 +23,7 @@ const loadSnapshot = () =>
     return r.json() as Promise<Snapshot>;
   }));
 
-/** Jawab request GET dari snapshot, meniru endpoint API agent. */
+/** Answer a GET request from the snapshot, emulating the agent API endpoints. */
 async function fromSnapshot<T>(path: string): Promise<T> {
   const snap = await loadSnapshot();
   const url = new URL(path, "http://snapshot");
@@ -49,7 +49,7 @@ async function fromSnapshot<T>(path: string): Promise<T> {
       const limit = Math.min(Number(q.get("limit") ?? 50), 200);
       const before = q.get("before");
       const rows = before === null ? snap.decisions : snap.decisions.filter((d) => d.seq < Number(before));
-      return out(rows.slice(0, limit)); // snapshot sudah urut seq turun
+      return out(rows.slice(0, limit)); // snapshot is already sorted by seq, descending
     }
     case "health": {
       if (parts[1] !== undefined) {
@@ -72,7 +72,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       if (!res.ok) throw new Error(`${res.status} ${path}`);
       return (await res.json()) as T;
     } catch (e) {
-      if (!isRead) throw e; // kontrol operator tidak pernah jatuh ke snapshot
+      if (!isRead) throw e; // operator controls never fall back to the snapshot
     }
   } else if (!isRead) {
     throw new Error("Operator controls need a live agent API (NEXT_PUBLIC_API_URL).");

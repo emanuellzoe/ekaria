@@ -2,7 +2,7 @@ import type { HealthFactors, PoolSnapshot } from "@ekaria/shared";
 
 const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
 
-/** Bobot faktor; jumlah = 100. Disetel ulang setelah replay. */
+/** Factor weights; they sum to 100. Tuned after replay. */
 export const WEIGHTS: Record<keyof HealthFactors, number> = {
   liquidity: 30,
   volumeRatio: 20,
@@ -12,10 +12,10 @@ export const WEIGHTS: Record<keyof HealthFactors, number> = {
 };
 
 /**
- * Tiap faktor dinormalisasi ke 0..1.
+ * Each factor is normalized to 0..1.
  * - liquidity: log-scale, $10k → 0, $1M → 1
- * - volumeRatio: vol24h/likuiditas sehat di 0.3–3; terlalu rendah = mati, terlalu tinggi = wash/pump
- * - age: 0 jam → 0, ≥ 7 hari → 1
+ * - volumeRatio: vol24h/liquidity is healthy at 0.3–3; too low = dead, too high = wash trading/pump
+ * - age: 0 hours → 0, ≥ 7 days → 1
  * - volatility: |Δ24h| 0% → 1, ≥ 80% → 0
  * - flow: keseimbangan buy vs sell; sell-dominan dihukum keras
  */

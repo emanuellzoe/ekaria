@@ -1,11 +1,11 @@
-# Pakai semua aturan bawaan gitleaks, plus satu pengecualian sempit.
+# Use all built-in gitleaks rules, plus one narrow exception.
 [extend]
 useDefault = true
 
 [[allowlists]]
-# Alamat mint token Solana (publik, base58 32–44 karakter) di field JSON "token", mis. di snapshot keputusan.
-# Hanya pola ini; private key Solana (88 karakter base58) dan secret lain tetap terdeteksi.
-# Catatan: jangan tambah `paths` di sini. Di gitleaks 8.30 kombinasi paths + regexes meloloskan seluruh file
-# yang cocok path-nya walaupun condition = "AND" (sudah diuji).
+# Public Solana token mint addresses (base58, 32–44 chars) in a JSON "token" field, e.g. in decision snapshots.
+# Only this pattern; Solana private keys (88 base58 chars) and other secrets are still detected.
+# Note: do not add `paths` here. In gitleaks 8.30, paths + regexes allowlists the whole matching file
+# even with condition = "AND" (tested).
 regexTarget = "match"
 regexes = ['''token":"[1-9A-HJ-NP-Za-km-z]{32,44}"''']

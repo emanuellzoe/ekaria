@@ -16,7 +16,7 @@ export interface Fill {
 
 /**
  * Eksekusi order.
- * - dry/paper: fill disimulasikan di harga live (paper tetap minta quote Jupiter untuk price impact kalau bisa)
+ * - dry/paper: fills are simulated at the live price (paper still asks Jupiter for a quote to get price impact when it can)
  * - live: quote + swap mainnet
  */
 export async function execute(
@@ -50,7 +50,7 @@ export async function execute(
   return { side: "sell", mint: o.mint, qty: o.qty ?? 0, priceUsd: usd / (o.qty || 1), sizeUsd: usd, swapSig: sig, simulated: false, priceImpactPct: Number(q.priceImpactPct) * 100 };
 }
 
-/** Cek price impact sebelum masuk (dipakai risk). Gagal → anggap impact tinggi. */
+/** Check price impact before entering (used by risk). On failure, assume high impact. */
 export async function probeImpactPct(mint: string, sizeUsd: number, slippageBps: number): Promise<number> {
   try {
     const q = await quote(USDC_MINT, mint, BigInt(Math.floor(sizeUsd * 1e6)), slippageBps);

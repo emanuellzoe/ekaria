@@ -9,7 +9,7 @@ import type { DecisionRow } from "@/lib/types";
 type Check = { state: "idle" | "checking" | "match" | "mismatch" | "missing" | "error"; detail?: string };
 type ChainCheck = { state: "idle" | "checking" | "match" | "mismatch" | "error"; detail: string };
 
-/** Ambil semua keputusan 0..n-1 dari API (berhalaman), urut naik. */
+/** Fetch all decisions 0..n-1 from the API (paged), ascending. */
 async function fetchAll(n: number): Promise<DecisionRow[]> {
   const rows: DecisionRow[] = [];
   let before: number | undefined = n;
@@ -29,7 +29,7 @@ export default function Verifier() {
 
   const set = (seq: number, c: Check) => setChecks((x) => ({ ...x, [seq]: c }));
 
-  /** Satu keputusan: hitung ulang hash di browser, lalu cocokkan dengan event di transaksi commit-nya. */
+  /** One decision: recompute its hash in the browser, then match it with the event in its commit transaction. */
   const verify = async (row: DecisionRow) => {
     set(row.seq, { state: "checking" });
     const local = hashHex(row.decision);
@@ -49,7 +49,7 @@ export default function Verifier() {
     }
   };
 
-  /** Seluruh riwayat: hitung ulang rantai hash dari semua keputusan dan cocokkan dengan Agent.head on-chain. */
+  /** Full history: recompute the hash chain from all decisions and match it with Agent.head on-chain. */
   const verifyChain = async () => {
     if (!chainConfigured()) return setChain({ state: "error", detail: "program id / authority not configured" });
     setChain({ state: "checking", detail: "reading agent account…" });
@@ -69,8 +69,8 @@ export default function Verifier() {
             : { state: "mismatch", detail: `recomputed head ${short(head, 6)} ≠ on-chain ${short(agent.head, 6)}` },
         );
       }
-      // Data ini (mis. snapshot) berhenti sebelum ujung rantai saat ini: cocokkan dengan head yang
-      // tercatat on-chain di event commit keputusan terakhirnya.
+      // This data (e.g. a snapshot) stops before the current chain tip: match against the head
+      // recorded on-chain in the commit event of its last decision.
       const last = rows[rows.length - 1]!;
       const ev = last.commitSig ? await readCommitEvent(last.commitSig) : null;
       if (!ev || ev.failed) return setChain({ state: "error", detail: `could not read the commit event of #${last.seq}` });
@@ -114,10 +114,6 @@ export default function Verifier() {
             commit transaction on Solana. &quot;Verify all&quot; also folds every decision into a hash chain and compares it with the
             agent&apos;s on-chain head, so a deleted, edited or reordered decision is caught. No login, no trust in the operator.
             Paper fills are labelled.
-          </p>
-          <p className="mt-2 max-w-2xl text-xs text-mute">
-            Decisions #0–#35 carry reasons in Indonesian, the agent&apos;s language at the time. They are shown unchanged:
-            the text is part of each committed hash, so translating it would break the proof.
           </p>
         </div>
         <button onClick={verifyAll} className="rounded-md bg-wind px-4 py-2 text-sm font-medium text-ink">

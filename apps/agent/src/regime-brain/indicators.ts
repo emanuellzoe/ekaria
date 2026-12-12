@@ -9,7 +9,7 @@ export function computeSignals(
   globalMcapChange24hPct: number,
 ): RegimeSignals | null {
   const closes = candles.map((c) => c.c);
-  if (closes.length < 35) return null; // butuh cukup data untuk MACD 26 + signal 9
+  if (closes.length < 35) return null; // needs enough data for MACD 26 + signal 9
 
   const emaFast = last(EMA.calculate({ period: 9, values: closes }))!;
   const emaSlow = last(EMA.calculate({ period: 21, values: closes }))!;

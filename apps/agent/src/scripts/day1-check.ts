@@ -1,6 +1,6 @@
 /**
- * Hari 1: "Selesai kalau bisa tarik OHLCV dan pool Solana, dapat quote Jupiter."
- * Jalankan dari root: pnpm day1
+ * Connectivity check: pull Solana pools and OHLCV from CoinGecko and get a Jupiter quote.
+ * Run from the repo root: pnpm day1
  */
 import { USDC_MINT } from "@ekaria/shared";
 import * as cg from "../market-data/coingecko.js";
@@ -13,9 +13,9 @@ const ok = (m: string) => console.log(`  ✅ ${m}`);
 const fail = (m: string, e: unknown) => console.log(`  ❌ ${m}: ${String(e)}`);
 
 async function main() {
-  console.log(`CoinGecko plan=${config.COINGECKO_PLAN} key=${config.COINGECKO_API_KEY ? "ada" : "KOSONG"}\n`);
+  console.log(`CoinGecko plan=${config.COINGECKO_PLAN} key=${config.COINGECKO_API_KEY ? "set" : "MISSING"}\n`);
 
-  console.log("1. Pool Solana");
+  console.log("1. Solana pools");
   let poolAddr = "";
   try {
     const pools = await cg.trendingPools();
@@ -23,7 +23,7 @@ async function main() {
     const p = pools[0]!;
     poolAddr = p.address;
     const h = scorePool(p);
-    console.log(`     contoh: ${p.name} liq=$${Math.round(p.liquidityUsd)} vol24=$${Math.round(p.volume24hUsd)} skor=${h.score}`);
+    console.log(`     example: ${p.name} liq=$${Math.round(p.liquidityUsd)} vol24=$${Math.round(p.volume24hUsd)} score=${h.score}`);
     console.log(`     ${h.reason}`);
   } catch (e) {
     fail("trending_pools", e);
@@ -43,7 +43,7 @@ async function main() {
   if (poolAddr) {
     try {
       const c = await cg.ohlcv(poolAddr, "minute", 5, 100);
-      ok(`ohlcv 5m: ${c.length} candle, close terakhir=${c.at(-1)?.c}`);
+      ok(`ohlcv 5m: ${c.length} candles, last close=${c.at(-1)?.c}`);
     } catch (e) {
       fail("ohlcv", e);
     }

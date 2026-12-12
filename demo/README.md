@@ -1,3 +1,3 @@
 # Demo
 
-Video demo 3 menit, screenshot, dan data replay Rug Shield untuk submission.
+3-minute demo video, screenshots and Rug Shield replay data for the submission.

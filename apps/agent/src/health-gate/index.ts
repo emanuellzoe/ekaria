@@ -21,8 +21,8 @@ export function scorePool(p: PoolSnapshot): HealthResult {
 export const isRejected = (h: HealthResult) => h.score < GLOBAL_RULES.rejectBelowScore;
 
 /**
- * LLM menulis alasan (bahasa Inggris, tampil di website) 1–2 kalimat. Skor TIDAK diubah LLM.
- * Dipanggil hanya untuk token kandidat (hemat biaya), sisanya pakai alasan deterministik.
+ * The LLM writes a one-sentence English reason (shown on the website). The LLM does NOT change the score.
+ * Called only for candidate tokens (cheaper); the rest use the deterministic reason.
  */
 export async function explain(p: PoolSnapshot, h: HealthResult): Promise<HealthResult> {
   if (!llmEnabled()) return h;
@@ -51,7 +51,7 @@ export async function explain(p: PoolSnapshot, h: HealthResult): Promise<HealthR
     if (!/\d/.test(out.reason)) throw new Error("LLM reason cites no data");
     return { ...h, reason: out.reason.slice(0, 280) };
   } catch (e) {
-    log.warn("LLM gagal, pakai alasan deterministik", String(e));
+    log.warn("LLM failed, using deterministic reason", String(e));
     return h;
   }
 }

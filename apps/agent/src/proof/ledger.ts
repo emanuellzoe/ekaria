@@ -38,7 +38,7 @@ export function loadKeypair(path = config.OPERATOR_KEYPAIR_PATH): Keypair {
   return Keypair.fromSecretKey(Uint8Array.from(raw));
 }
 
-/** Ledger lokal untuk mode dry: hanya hitung hash, tidak menyentuh jaringan. */
+/** Local ledger for dry mode: computes hashes only, never touches the network. */
 class LocalLedger implements Ledger {
   readonly kind = "local" as const;
   private seq = 0;
@@ -68,7 +68,7 @@ class OnchainLedger implements Ledger {
   async ensureAgent(preset: PresetName) {
     if (await this.agent()) return;
     const sig = await this.m.initAgent(PRESET_CODE[preset]).accounts({ authority: this.authority.publicKey }).rpc();
-    log.info("akun Agent dibuat", { pda: this.agentPda.toBase58(), sig });
+    log.info("Agent account created", { pda: this.agentPda.toBase58(), sig });
   }
   async nextSeq() { return Number((await this.agent()).commitCount); }
   async nextRescueSeq() { return Number((await this.agent()).rescueCount); }
@@ -116,7 +116,7 @@ class OnchainLedger implements Ledger {
 export function createLedger(): Ledger {
   if (config.RUN_MODE === "dry") return new LocalLedger();
   if (!existsSync(IDL_PATH)) throw new Error(`IDL not found at ${IDL_PATH}. Run 'anchor build' first.`);
-  if (!config.LEDGER_PROGRAM_ID) throw new Error("LEDGER_PROGRAM_ID kosong");
+  if (!config.LEDGER_PROGRAM_ID) throw new Error("LEDGER_PROGRAM_ID is empty");
 
   const idl = JSON.parse(readFileSync(IDL_PATH, "utf8")) as Idl;
   idl.address = config.LEDGER_PROGRAM_ID;

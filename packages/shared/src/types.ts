@@ -3,7 +3,7 @@ export type PresetName = "safe" | "balanced" | "aggressive";
 export type Regime = "trend" | "range" | "danger";
 export type Mode = "trend" | "grid" | "halt";
 
-/** Pool Solana yang sudah dinormalisasi dari CoinGecko on-chain. */
+/** A Solana pool normalized from CoinGecko on-chain data. */
 export interface PoolSnapshot {
   address: string;
   name: string;
@@ -22,7 +22,7 @@ export interface PoolSnapshot {
 }
 
 export interface Candle {
-  t: number; // unix detik
+  t: number; // unix seconds
   o: number;
   h: number;
   l: number;
@@ -72,7 +72,7 @@ export interface GridParams {
   spacingPct: number;
 }
 
-/** Snapshot data yang dipakai untuk memutuskan, supaya setiap angka bisa dilacak ke sumbernya. */
+/** Snapshot of the data used to decide, so every number can be traced to its source. */
 export interface DecisionInputs {
   source: "coingecko";
   pool: {
@@ -99,7 +99,7 @@ export interface OrderPlan {
   strategy: "trend" | "grid" | "exit";
 }
 
-/** Isi lengkap keputusan; hash-nya yang di-commit on-chain. */
+/** Full decision content; its hash is what gets committed on-chain. */
 export interface Decision {
   agent: string;
   seq: number;
@@ -110,10 +110,10 @@ export interface Decision {
   params: TrendParams | GridParams | null;
   reason: string;
   router: "llm" | "deterministic";
-  /** Model LLM yang memutuskan, mis. "gemini-2.5-flash" (null kalau deterministik). */
+  /** LLM model that decided, e.g. "llama3.2:3b" (null when deterministic). */
   model?: string | null;
   inputs: DecisionInputs;
-  /** Order yang akan dieksekusi setelah commit (null = tidak ada trade). */
+  /** Order to execute after the commit (null = no trade). */
   order: OrderPlan | null;
   timestamp: number; // unix ms
 }
@@ -134,7 +134,7 @@ export interface RescueEvent {
   mint: string;
   pool: string;
   trigger: "liquidity_drop" | "health_drop" | "sell_pressure" | "data_unavailable" | "kill_switch";
-  /** true = dari replay data historis, bukan kejadian live. Wajib ditampilkan di UI. */
+  /** true = from a replay of historical data, not a live event. Must be shown in the UI. */
   replay?: boolean;
   liqBefore: number;
   liqAfter: number;

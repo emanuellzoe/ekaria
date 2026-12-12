@@ -1,4 +1,4 @@
-// PM2 di VPS: pm2 start ecosystem.config.cjs
+// PM2 on a VPS: pm2 start ecosystem.config.cjs
 module.exports = {
   apps: [
     {

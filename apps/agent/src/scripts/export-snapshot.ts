@@ -1,9 +1,9 @@
 /**
- * Ekspor semua data publik agent ke apps/web/public/snapshot.json, supaya dashboard bisa
- * di-deploy statis (mis. Vercel) dan tetap bisa diverifikasi saat agent mati.
+ * Export all public agent data to apps/web/public/snapshot.json, so the dashboard can be
+ * deployed statically (e.g. Vercel) and still be verified while the agent is offline.
  *
- * Snapshot tidak perlu dipercaya: Verifier menghitung ulang setiap hash di browser dan
- * mencocokkan seluruh rantai dengan Agent.head di Solana.
+ * The snapshot does not need to be trusted: the Verifier recomputes every hash in the browser and
+ * checks the whole chain against Agent.head on Solana.
  *
  *   pnpm --filter @ekaria/agent snapshot
  */
@@ -25,44 +25,6 @@ async function liveStatus() {
   }
 }
 
-/**
- * Skor token dari versi lama agent menyimpan alasan berbahasa Indonesia. Skor token tidak ikut hash keputusan,
- * jadi untuk website diterjemahkan: kalimat template diterjemahkan persis, kalimat LLM lama diganti ringkasan
- * dari faktor skornya. Database tidak diubah.
- */
-const FACTOR_EN: Record<string, string> = {
-  liquidity: "liquidity",
-  volumeRatio: "volume/liquidity ratio",
-  age: "pool age",
-  volatility: "24h volatility",
-  flow: "buy/sell balance",
-};
-const LABEL_EN: [RegExp, string][] = [
-  [/^likuiditas /, "liquidity "],
-  [/^rasio volume\/likuiditas$/, "volume/liquidity ratio"],
-  [/^umur pool$/, "pool age"],
-  [/^volatilitas 24j /, "24h volatility "],
-  [/^keseimbangan buy\/sell$/, "buy/sell balance"],
-];
-const looksIndonesian = (t: string) => /\b(Skor|lolos|ditolak|likuiditas|yang|dengan|dan|karena|terlemah|volatilitas)\b/.test(t);
-const labelEn = (l: string) => LABEL_EN.reduce((acc, [re, en]) => acc.replace(re, en), l);
-
-function englishReason(row: { reason: string; score: number; factors_json: string }): string {
-  if (!looksIndonesian(row.reason)) return row.reason;
-  const passed = row.reason.match(/^Skor (\d+): lolos\. Titik terlemah (.+)\.$/);
-  if (passed) return `Score ${passed[1]}: passed. Weakest factor: ${labelEn(passed[2]!)}.`;
-  const rejected = row.reason.match(/^Skor (\d+): ditolak, terutama karena (.+)\.$/);
-  if (rejected) return `Score ${rejected[1]}: rejected, mainly because of ${labelEn(rejected[2]!)}.`;
-  try {
-    const f = JSON.parse(row.factors_json) as Record<string, number>;
-    const weakest = Object.entries(f).sort((x, y) => x[1] - y[1])[0]?.[0];
-    const verdict = row.score >= 60 ? "passed" : "rejected";
-    return `Score ${row.score}: ${verdict}.${weakest ? ` Weakest factor: ${FACTOR_EN[weakest] ?? weakest}.` : ""}`;
-  } catch {
-    return `Score ${row.score}.`;
-  }
-}
-
 const decisions = store.decisions(ALL);
 const rescues = store.rescues(ALL);
 const snapshot = {
@@ -72,7 +34,7 @@ const snapshot = {
   status: await liveStatus(),
   stats: { ...store.countDecisions(), tokensScored: store.countHealth(), rescues: rescues.length },
   decisions,
-  health: (store.searchHealth("", ALL) as { reason: string; score: number; factors_json: string }[]).map((h) => ({ ...h, reason: englishReason(h) })),
+  health: store.searchHealth("", ALL),
   rescues,
   equity: store.equitySeries(ALL),
 };

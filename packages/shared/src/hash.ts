@@ -1,7 +1,7 @@
 import { sha256 } from "@noble/hashes/sha256";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils";
 
-/** JSON kanonik: key diurutkan rekursif supaya hash stabil di agent dan Verifier. */
+/** Canonical JSON: keys sorted recursively so the hash is identical in the agent and the Verifier. */
 export function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
@@ -20,7 +20,7 @@ export function hashHex(value: unknown): string {
 }
 
 /**
- * Satu langkah rantai hash, sama persis dengan program on-chain:
+ * One hash-chain step, identical to the on-chain program:
  * head_baru = sha256(head_lama || seq (u64 little-endian) || hash_keputusan)
  */
 export function chainStep(head: Uint8Array, seq: number, decisionHash: Uint8Array): Uint8Array {
@@ -31,7 +31,7 @@ export function chainStep(head: Uint8Array, seq: number, decisionHash: Uint8Arra
   return sha256(buf);
 }
 
-/** Hitung ujung rantai dari daftar hash keputusan berurutan mulai seq 0. */
+/** Compute the chain tip from an ordered list of decision hashes starting at seq 0. */
 export function chainHead(hashesInOrder: Uint8Array[]): Uint8Array {
   return hashesInOrder.reduce((h, d, seq) => chainStep(h, seq, d), new Uint8Array(32) as Uint8Array);
 }

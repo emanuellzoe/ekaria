@@ -1,6 +1,6 @@
 /**
- * Tes program ekaria_ledger v2. Dijalankan lewat `anchor test`
- * (localnet otomatis, IDL dari target/idl).
+ * Tests for the ekaria_ledger v2 program. Run with `anchor test`
+ * (local validator started automatically, IDL from target/idl).
  */
 import { before, test } from "node:test";
 import assert from "node:assert/strict";
@@ -33,7 +33,7 @@ const attest = (seq: number, who = authority, signers: anchor.web3.Keypair[] = [
     .signers(signers)
     .rpc();
 
-// Wallet penyerang dengan agent miliknya sendiri.
+// Attacker wallet with its own agent.
 const attacker = Keypair.generate();
 before(async () => {
   const sig = await provider.connection.requestAirdrop(attacker.publicKey, 2 * LAMPORTS_PER_SOL);
@@ -47,11 +47,11 @@ test("init_agent", async () => {
   assert.deepEqual(Buffer.from(a.head), Buffer.alloc(32));
 });
 
-test("init_agent dua kali ditolak", async () => {
+test("init_agent twice is rejected", async () => {
   await assert.rejects(program.methods.initAgent(0).accounts({ authority }).rpc());
 });
 
-test("commit menghasilkan rantai hash yang bisa dihitung ulang", async () => {
+test("commit builds a hash chain that can be recomputed", async () => {
   let head = Buffer.alloc(32);
   for (let seq = 0; seq < 3; seq++) {
     await program.methods.commitDecision(new BN(seq), h(seq), 0, mint).accounts({ authority }).rpc();
@@ -62,23 +62,23 @@ test("commit menghasilkan rantai hash yang bisa dihitung ulang", async () => {
   assert.deepEqual(Buffer.from(a.head), head);
 });
 
-test("commit tidak membuat akun baru (tanpa rent)", async () => {
+test("commit creates no new account (no rent)", async () => {
   const before = await provider.connection.getBalance(authority);
   await program.methods.commitDecision(new BN(3), h(3), 1, mint).accounts({ authority }).rpc();
   const spent = before - (await provider.connection.getBalance(authority));
-  assert.ok(spent <= 10_000, `biaya commit ${spent} lamports`);
+  assert.ok(spent <= 10_000, `commit cost ${spent} lamports`);
 });
 
-test("seq melompat atau mundur ditolak", async () => {
+test("a skipped or repeated seq is rejected", async () => {
   await assert.rejects(program.methods.commitDecision(new BN(9), h(0), 0, mint).accounts({ authority }).rpc());
   await assert.rejects(program.methods.commitDecision(new BN(0), h(0), 0, mint).accounts({ authority }).rpc());
 });
 
-test("mode tidak valid ditolak", async () => {
+test("an invalid mode is rejected", async () => {
   await assert.rejects(program.methods.commitDecision(new BN(4), h(4), 3, mint).accounts({ authority }).rpc());
 });
 
-test("attest: sekali per keputusan, harus sudah di-commit, tidak boleh mundur", async () => {
+test("attest: once per decision, only after commit, never backwards", async () => {
   await attest(1);
   await assert.rejects(attest(1), /AlreadyAttested/);
   await assert.rejects(attest(0), /AlreadyAttested/);
@@ -89,7 +89,7 @@ test("attest: sekali per keputusan, harus sudah di-commit, tidak boleh mundur", 
   assert.equal(a.nextAttestSeq.toNumber(), 4);
 });
 
-test("wallet lain tidak bisa menulis ke agent ini", async () => {
+test("another wallet cannot write to this agent", async () => {
   const forged = program.methods
     .commitDecision(new BN(4), h(4), 0, mint)
     .accountsPartial({ agent: agentPda, authority: attacker.publicKey })
@@ -107,11 +107,11 @@ test("wallet lain tidak bisa menulis ke agent ini", async () => {
   assert.equal(a.commitCount.toNumber(), 4);
 });
 
-test("update_health: per agent, tidak bisa diserobot agent lain", async () => {
-  // Penyerang menulis skor untuk mint yang sama lebih dulu, di akunnya sendiri.
+test("update_health: scoped per agent, cannot be squatted by another agent", async () => {
+  // The attacker writes a score for the same mint first, under its own agent.
   await program.methods.initAgent(2).accounts({ authority: attacker.publicKey }).signers([attacker]).rpc();
   await program.methods.updateHealth(mint, 1, h(9)).accounts({ authority: attacker.publicKey }).signers([attacker]).rpc();
-  // Agent asli tetap bisa menulis skornya sendiri.
+  // The real agent can still write its own score.
   await program.methods.updateHealth(mint, 82, h(1)).accounts({ authority }).rpc();
   await program.methods.updateHealth(mint, 75, h(2)).accounts({ authority }).rpc();
   const ours = await program.account.healthScore.fetch(pda(Buffer.from("health"), agentPda.toBuffer(), mint.toBuffer()));
@@ -119,7 +119,7 @@ test("update_health: per agent, tidak bisa diserobot agent lain", async () => {
   await assert.rejects(program.methods.updateHealth(mint, 101, h(1)).accounts({ authority }).rpc());
 });
 
-test("rescue: urutan, jenis exit, dan finalisasi terlalu cepat ditolak", async () => {
+test("rescue: wrong order, invalid exit kind and early finalize are rejected", async () => {
   await program.methods.recordRescue(new BN(0), mint, new BN(100), new BN(50), new BN(7), 0).accounts({ authority }).rpc();
   await program.methods.recordRescue(new BN(1), mint, new BN(50), new BN(50), new BN(6), 1).accounts({ authority }).rpc();
   await assert.rejects(program.methods.recordRescue(new BN(2), mint, new BN(1), new BN(1), new BN(1), 9).accounts({ authority }).rpc());
@@ -129,7 +129,7 @@ test("rescue: urutan, jenis exit, dan finalisasi terlalu cepat ditolak", async (
   assert.equal(a.rescueCount.toNumber(), 2);
 });
 
-test("halt memblokir commit, tapi exit tetap bisa dicatat", async () => {
+test("halt blocks commits, but exits can still be recorded", async () => {
   await program.methods.setStatus(1).accounts({ authority }).rpc();
   await assert.rejects(program.methods.commitDecision(new BN(4), h(4), 0, mint).accounts({ authority }).rpc(), /AgentHalted/);
   await program.methods.recordRescue(new BN(2), mint, new BN(1), new BN(1), new BN(1), 1).accounts({ authority }).rpc();

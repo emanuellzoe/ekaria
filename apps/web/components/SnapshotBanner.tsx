@@ -2,7 +2,7 @@
 import { usePoll } from "@/lib/usePoll";
 import type { Status } from "@/lib/types";
 
-/** Tampil hanya kalau data berasal dari snapshot statis (agent tidak live). */
+/** Shown only when the data comes from the static snapshot (agent not live). */
 export function SnapshotBanner() {
   const { data } = usePoll<Status>("/status", 60_000);
   if (!data?.snapshotAt) return null;

@@ -1,8 +1,8 @@
 import { config } from "./config.js";
 
 /**
- * Penyedia LLM yang bisa dipilih lewat LLM_PROVIDER. Semua memakai format chat-completions
- * yang kompatibel dengan OpenAI, jadi tidak perlu SDK. Gemini, Groq, OpenRouter (model ":free")
+ * LLM providers selectable with LLM_PROVIDER. All use the OpenAI-compatible chat-completions
+ * format, so no SDK is needed. Gemini, Groq, OpenRouter (":free" models)
  * dan Ollama punya opsi gratis.
  */
 const PROVIDERS = {
@@ -17,14 +17,14 @@ export type ProviderName = keyof typeof PROVIDERS;
 const provider = config.LLM_PROVIDER === "none" ? null : PROVIDERS[config.LLM_PROVIDER];
 const apiKey = provider?.key() ?? "";
 
-/** Nama model yang dipakai (dicatat di setiap keputusan). */
+/** Model name in use (recorded in every decision). */
 export const llmModel = provider ? config.LLM_MODEL || provider.model : null;
 
 export const llmEnabled = () => provider !== null && apiKey !== "" && config.RUN_MODE !== "dry";
 
 /**
- * Minta LLM menjawab satu objek JSON. Melempar error kalau gagal, timeout, atau JSON tidak valid,
- * supaya pemanggil jatuh ke logika deterministik.
+ * Ask the LLM for one JSON object. Throws on failure, timeout or invalid JSON,
+ * so the caller falls back to deterministic logic.
  */
 export async function askJson<T>(system: string, user: string, maxTokens = 400): Promise<T> {
   if (!provider || !apiKey) throw new Error("LLM is not configured");
@@ -43,13 +43,13 @@ export async function askJson<T>(system: string, user: string, maxTokens = 400):
     }),
     signal: AbortSignal.timeout(config.LLM_TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`LLM ${res.status}: request failed`); // Jangan log body: bisa memuat data sensitif.
+  if (!res.ok) throw new Error(`LLM ${res.status}: request failed`); // Never log the body: it may contain sensitive data.
   const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   const text = body.choices?.[0]?.message?.content ?? "";
   const match = text.match(/\{[\s\S]*\}/);
   if (!match) throw new Error("LLM did not return JSON");
   const parsed = JSON.parse(match[0]) as Record<string, unknown>;
-  // Model kecil kadang menyalin input dan menaruh jawabannya di dalam "format": ambil isinya.
+  // Small models sometimes echo the input and nest the answer under "format": unwrap it.
   const nested = parsed.format;
   if (nested && typeof nested === "object" && !Array.isArray(nested)) return nested as T;
   return parsed as T;

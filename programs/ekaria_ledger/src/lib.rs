@@ -1,21 +1,21 @@
-//! ekaria_ledger v2: ledger keputusan agent yang murah dan tahan manipulasi.
+//! ekaria_ledger v2: a cheap, tamper-evident ledger of agent decisions.
 //!
-//! Desain biaya: keputusan TIDAK disimpan sebagai akun per keputusan (rent ~0,0024 SOL tiap akun).
-//! Setiap commit melipat hash keputusan ke dalam satu rantai hash (`Agent.head`) dan memancarkan event.
-//! Biaya per commit = biaya transaksi saja (~0,000005 SOL), state on-chain tetap O(1).
+//! Cost design: decisions are NOT stored as one account each (that would cost ~0.0009 SOL rent per decision).
+//! Each commit folds the decision hash into a single hash chain (`Agent.head`) and emits an event.
+//! A commit costs only the transaction fee (~0.000005 SOL) and on-chain state stays O(1).
 //!
-//!   head_baru = sha256(head_lama || seq (u64 LE) || hash_keputusan)
+//!   new_head = sha256(old_head || seq (u64 LE) || decision_hash)
 //!
-//! Siapa pun bisa menghitung ulang rantai dari seluruh JSON keputusan dan mencocokkannya dengan
-//! `Agent.head`: keputusan yang dihapus, diubah, atau diubah urutannya langsung ketahuan.
+//! Anyone can recompute the chain from the published decision JSON and compare it with `Agent.head`:
+//! a deleted, edited or reordered decision is detected immediately.
 //!
-//! Model kepercayaan:
-//! - Program tidak menyimpan dana apa pun (tidak ada transfer/CPI token) → tidak ada dana yang bisa dicuri.
-//! - Semua instruksi tulis hanya bisa dipanggil `authority` (wallet operator) untuk PDA miliknya sendiri.
-//! - Angka hasil (harga, pnl) dilaporkan operator; buktinya tanda tangan swap di `swap_sig`
-//!   yang bisa dicek siapa pun di explorer.
+//! Trust model:
+//! - The program holds no funds (no token transfers, no CPI), so there is nothing to steal.
+//! - Every write instruction can only be called by the agent's `authority` (operator wallet) on its own PDA.
+//! - Outcome numbers (prices, PnL) are reported by the operator; the swap signature in `swap_sig`
+//!   lets anyone check the fill on an explorer.
 //!
-//! Satuan: harga pico-USD (1e-12) u64, ukuran/likuiditas micro-USD (1e-6) u64, pnl basis poin i32.
+//! Units: prices in pico-USD (1e-12) u64, sizes/liquidity in micro-USD (1e-6) u64, PnL in basis points i32.
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::hash::hashv;
 
@@ -39,7 +39,7 @@ pub const STATUS_HALTED: u8 = 1;
 pub const MODE_HALT: u8 = 2; // 0 = trend, 1 = grid, 2 = halt
 pub const MAX_PRESET: u8 = 2; // 0 = safe, 1 = balanced, 2 = aggressive
 
-/// Exit darurat boleh jual TANPA commit lebih dulu, tapi wajib dicatat lewat record_rescue.
+/// Emergency exits may sell WITHOUT a prior commit, but must be recorded with record_rescue.
 pub const EXIT_KILL_SWITCH: u8 = 1; // 0 = rug shield, 1 = kill switch
 
 pub const RESCUE_FINALIZE_DELAY_SECS: i64 = 3600;
@@ -72,7 +72,7 @@ pub mod ekaria_ledger {
         Ok(())
     }
 
-    /// Catat keputusan SEBELUM eksekusi. Hanya saat agent aktif, seq wajib berurutan.
+    /// Record a decision BEFORE it is executed. Only while the agent is active; seq must be sequential.
     pub fn commit_decision(ctx: Context<AgentOnly>, seq: u64, hash: [u8; 32], mode: u8, mint: Pubkey) -> Result<()> {
         let agent = &mut ctx.accounts.agent;
         require!(agent.status == STATUS_ACTIVE, LedgerError::AgentHalted);
@@ -88,8 +88,8 @@ pub mod ekaria_ledger {
         Ok(())
     }
 
-    /// Catat hasil eksekusi. Hanya untuk keputusan yang sudah di-commit, sekali per keputusan,
-    /// dan urutan seq harus naik (tanpa penyimpanan per keputusan: O(1)).
+    /// Record the execution result. Only for committed decisions, once per decision, with seq increasing
+    /// (no per-decision storage: O(1)).
     pub fn attest_outcome(
         ctx: Context<AgentOnly>,
         seq: u64,
@@ -111,8 +111,8 @@ pub mod ekaria_ledger {
         Ok(())
     }
 
-    /// Skor kesehatan token, satu akun per (agent, mint). Akun dibuat sekali, update berikutnya
-    /// hanya biaya transaksi. Agent lain tidak bisa menyentuh akun ini (seed memuat agent).
+    /// Token health score, one account per (agent, mint). The account is created once; later updates
+    /// cost only the transaction fee. Other agents cannot touch it (the seeds include the agent).
     pub fn update_health(ctx: Context<UpdateHealth>, mint: Pubkey, score: u8, reason_hash: [u8; 32]) -> Result<()> {
         require!(score <= 100, LedgerError::InvalidScore);
         let updated_at = Clock::get()?.unix_timestamp;
@@ -127,7 +127,7 @@ pub mod ekaria_ledger {
         Ok(())
     }
 
-    /// Catat exit darurat (rug shield / kill switch). Sengaja tetap bisa saat halt.
+    /// Record an emergency exit (rug shield / kill switch). Deliberately allowed while halted.
     pub fn record_rescue(
         ctx: Context<RecordRescue>,
         seq: u64,
@@ -159,7 +159,7 @@ pub mod ekaria_ledger {
         Ok(())
     }
 
-    /// Harga 1 jam setelah exit, untuk menunjukkan apakah exit menyelamatkan dana. Sekali saja.
+    /// Price one hour after the exit, showing whether the exit saved funds. Once only.
     pub fn finalize_rescue(ctx: Context<FinalizeRescue>, seq: u64, price_after_1h: u64) -> Result<()> {
         let r = &mut ctx.accounts.rescue;
         require!(!r.finalized, LedgerError::AlreadyFinalized);
@@ -172,7 +172,7 @@ pub mod ekaria_ledger {
     }
 }
 
-// ---------------- akun ----------------
+// ---------------- accounts ----------------
 
 #[account]
 #[derive(InitSpace)]
@@ -182,10 +182,10 @@ pub struct Agent {
     pub status: u8,
     pub commit_count: u64,
     pub attest_count: u64,
-    /// seq terkecil yang masih boleh di-attest (menjamin attest sekali per keputusan).
+    /// Smallest seq that may still be attested (guarantees one attestation per decision).
     pub next_attest_seq: u64,
     pub rescue_count: u64,
-    /// Ujung rantai hash semua keputusan.
+    /// Tip of the hash chain over all decisions.
     pub head: [u8; 32],
     pub bump: u8,
 }
@@ -217,9 +217,9 @@ pub struct Rescue {
     pub bump: u8,
 }
 
-// ---------------- konteks ----------------
-// Setiap akun Agent diturunkan dari authority-nya sendiri dan dicek has_one, sehingga
-// wallet lain tidak bisa menulis ke ledger milik agent ini.
+// ---------------- contexts ----------------
+// Every Agent account is derived from its own authority and checked with has_one, so no other
+// wallet can write to this agent's ledger.
 
 #[derive(Accounts)]
 pub struct InitAgent<'info> {
@@ -283,7 +283,7 @@ pub struct FinalizeRescue<'info> {
     pub authority: Signer<'info>,
 }
 
-// ---------------- event ----------------
+// ---------------- events ----------------
 
 #[event]
 pub struct AgentInitialized { pub agent: Pubkey, pub authority: Pubkey, pub preset: u8 }
@@ -300,31 +300,31 @@ pub struct RescueRecorded { pub agent: Pubkey, pub seq: u64, pub mint: Pubkey, p
 #[event]
 pub struct RescueFinalized { pub agent: Pubkey, pub seq: u64, pub price_after_1h: u64 }
 
-// ---------------- error ----------------
+// ---------------- errors ----------------
 
 #[error_code]
 pub enum LedgerError {
-    #[msg("Preset tidak valid (0=safe, 1=balanced, 2=aggressive)")]
+    #[msg("Invalid preset (0=safe, 1=balanced, 2=aggressive)")]
     InvalidPreset,
-    #[msg("Status tidak valid")]
+    #[msg("Invalid status")]
     InvalidStatus,
-    #[msg("Mode tidak valid")]
+    #[msg("Invalid mode")]
     InvalidMode,
-    #[msg("Skor harus 0-100")]
+    #[msg("Score must be 0-100")]
     InvalidScore,
-    #[msg("Agent sedang halt")]
+    #[msg("Agent is halted")]
     AgentHalted,
-    #[msg("seq harus berurutan tanpa lompatan")]
+    #[msg("seq must be sequential with no gaps")]
     SeqOutOfOrder,
-    #[msg("Keputusan belum di-commit")]
+    #[msg("Decision has not been committed")]
     NotCommitted,
-    #[msg("Keputusan sudah di-attest atau urutan attest mundur")]
+    #[msg("Decision already attested, or attestation order went backwards")]
     AlreadyAttested,
-    #[msg("Rescue sudah difinalisasi")]
+    #[msg("Rescue already finalized")]
     AlreadyFinalized,
-    #[msg("Finalisasi rescue minimal 1 jam setelah dicatat")]
+    #[msg("A rescue can be finalized at least 1 hour after it was recorded")]
     TooEarly,
-    #[msg("Jenis exit tidak valid (0=rug shield, 1=kill switch)")]
+    #[msg("Invalid exit kind (0=rug shield, 1=kill switch)")]
     InvalidExitKind,
     #[msg("Overflow")]
     Overflow,

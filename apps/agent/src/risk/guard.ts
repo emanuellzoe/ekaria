@@ -8,8 +8,8 @@ export interface RiskState {
   positions: Map<string, Position>;
   tradesToday: number;
   startedAt: number;
-  failedSwaps: Map<string, number>; // mint -> waktu gagal
-  blacklist: Set<string>; // mint yang pernah di-rescue
+  failedSwaps: Map<string, number>; // mint -> time of failure
+  blacklist: Set<string>; // mints that were rescued
   halted: boolean;
 }
 
@@ -22,10 +22,10 @@ export function drawdownPct(s: RiskState): number {
 }
 
 /**
- * Guardrail keras. Dicek sebelum SETIAP order normal dan tidak bisa dilewati Claude.
- * - Order normal (buy & sell) wajib punya commit on-chain.
- * - Sell selalu diizinkan setelah commit (mengurangi risiko); cooldown restart hanya untuk buy.
- * - Exit darurat (Rug Shield, kill-switch) TIDAK lewat fungsi ini: jual dulu, catat on-chain sesudahnya.
+ * Hard guardrails. Checked before EVERY normal order; the LLM cannot bypass them.
+ * - Normal orders (buy and sell) must have an on-chain commit.
+ * - Sells are always allowed after a commit (they reduce risk); the restart cooldown applies to buys only.
+ * - Emergency exits (Rug Shield, kill switch) do NOT go through this function: sell first, record on-chain afterwards.
  */
 export function check(
   s: RiskState,

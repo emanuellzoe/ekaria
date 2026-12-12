@@ -1,2 +1,2 @@
-// Import CSS global (mis. ./globals.css) diproses oleh Next.js; deklarasi ini untuk tsc mandiri.
+// Global CSS imports (e.g. ./globals.css) are handled by Next.js; this declaration is for standalone tsc.
 declare module "*.css";

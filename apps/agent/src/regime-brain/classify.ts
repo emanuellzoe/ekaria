@@ -1,6 +1,6 @@
 import type { GridParams, Mode, Regime, RegimeSignals, TrendParams } from "@ekaria/shared";
 
-/** Skor sinyal multi-faktor untuk Trend mode, 0..1. */
+/** Multi-factor signal score for Trend mode, 0..1. */
 export function trendScore(s: RegimeSignals): number {
   let score = 0;
   if (s.emaFast > s.emaSlow) score += 0.3;
@@ -10,7 +10,7 @@ export function trendScore(s: RegimeSignals): number {
   return score;
 }
 
-/** Classifier deterministik: dipakai sebagai fallback dan sebagai batas aman. */
+/** Deterministic classifier: used as the fallback and as a safety bound. */
 export function classifyRegime(s: RegimeSignals): Regime {
   if (Math.abs(s.volatility24hPct) > 60 || s.globalMcapChange24hPct < -7 || s.rsi > 85 || s.rsi < 15) {
     return "danger";
@@ -28,8 +28,8 @@ export function defaultTrendParams(entryThreshold: number): TrendParams {
 }
 
 /**
- * Grid di dalam Bollinger Band. Jarak antar level minimal 2× (biaya swap + slippage).
- * Kalau band terlalu sempit, jumlah level dikurangi; kalau < 6, kembalikan null (tidak layak).
+ * Grid inside the Bollinger Band. Level spacing is at least 2× (swap cost + slippage).
+ * If the band is too narrow, fewer levels are used; below 6, return null (not viable).
  */
 export function defaultGridParams(
   price: number,
