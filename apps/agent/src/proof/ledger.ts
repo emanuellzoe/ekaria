@@ -1,5 +1,5 @@
 import { AnchorProvider, BN, Program, Wallet, utils, type Idl } from "@coral-xyz/anchor";
-import { Connection, Keypair, PublicKey } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { hashBytes, hashHex, type Decision, type Mode, type Outcome, type PresetName } from "@ekaria/shared";
@@ -11,6 +11,22 @@ const log = logger("proof");
 const IDL_PATH = fileURLToPath(new URL("../../../../target/idl/ekaria_ledger.json", import.meta.url));
 
 const MODE_CODE: Record<Mode, number> = { trend: 0, grid: 1, halt: 2 };
+/** SPL Memo program: carries the public forecast in the same transaction as the commit. */
+const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+export const FORECAST_MEMO_PREFIX = "ekaria:fc:";
+
+/** Compact public copy of a decision's forecast, readable by anyone straight from the transaction. */
+export function forecastMemo(d: Decision, poolName: string): string | null {
+  if (!d.forecast?.candles.length) return null;
+  return FORECAST_MEMO_PREFIX + JSON.stringify({
+    s: d.seq,
+    p: d.pool,
+    n: poolName.slice(0, 40),
+    t: d.forecast.candles[0]!.t,
+    m: d.forecast.model,
+    c: d.forecast.candles.map((k) => [k.o, k.h, k.l, k.c]),
+  });
+}
 export type ExitKind = "rug_shield" | "kill_switch";
 const EXIT_CODE: Record<ExitKind, number> = { rug_shield: 0, kill_switch: 1 };
 const PRESET_CODE: Record<PresetName, number> = { safe: 0, balanced: 1, aggressive: 2 };
@@ -24,7 +40,7 @@ export interface Ledger {
   readonly kind: "onchain" | "local";
   ensureAgent(preset: PresetName): Promise<void>;
   nextSeq(): Promise<number>;
-  commit(d: Decision): Promise<{ hash: string; sig: string | null }>;
+  commit(d: Decision, memo?: string | null): Promise<{ hash: string; sig: string | null }>;
   attest(o: Outcome): Promise<string | null>;
   updateHealth(mint: string, score: number, reason: string): Promise<string | null>;
   nextRescueSeq(): Promise<number>;
@@ -73,11 +89,13 @@ class OnchainLedger implements Ledger {
   async nextSeq() { return Number((await this.agent()).commitCount); }
   async nextRescueSeq() { return Number((await this.agent()).rescueCount); }
 
-  async commit(d: Decision) {
+  async commit(d: Decision, memo?: string | null) {
     const hash = hashBytes(d);
+    const post = memo ? [new TransactionInstruction({ programId: MEMO_PROGRAM, keys: [], data: Buffer.from(memo, "utf8") })] : [];
     const sig = await this.m
       .commitDecision(new BN(d.seq), Array.from(hash), MODE_CODE[d.mode], new PublicKey(d.token))
       .accounts({ authority: this.authority.publicKey })
+      .postInstructions(post)
       .rpc();
     return { hash: Buffer.from(hash).toString("hex"), sig };
   }

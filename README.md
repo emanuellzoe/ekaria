@@ -10,6 +10,8 @@ Built for **Long Tail (CoinGecko API × Superteam)**, AI agents track.
 
 **Try to cheat it:** the [Verifier](https://ekaria.vercel.app/verifier) has a *Tamper Lab*. Pick any recorded decision, fake a winning trade or rewrite the AI's reasoning, and watch the hash stop matching what Solana recorded (and every later link in the chain break). Edits never leave your browser.
 
+**Beat the AI:** on [/play](https://ekaria.vercel.app/play), draw the next three candles of a Solana token. The agent has already sealed its own call on Solana. Closest to reality wins.
+
 | Layer | What it does |
 | --- | --- |
 | **Health Gate** | Scores Solana pools 0–100 from CoinGecko on-chain data (liquidity, volume/liquidity, pool age, volatility, buy/sell flow). Tokens below 60 are rejected. The configured LLM writes the reason. |
@@ -52,6 +54,7 @@ The exact CoinGecko snapshot behind each decision (price, liquidity, volume, buy
   - `attest_outcome` records the fill (prices, size, PnL, swap signature) once per committed decision.
   - `update_health` publishes token health scores per agent; `record_rescue` / `finalize_rescue` log Rug Shield and kill-switch exits.
 - **Verifier** (web): recomputes each decision hash in the browser, reads the `DecisionCommitted` event from the commit transaction, and folds the full history to compare with the on-chain `head`.
+- **Beat the Agent** (web, [/play](https://ekaria.vercel.app/play)): each decision commits the agent's forecast of the next three 5-minute candles, and the same transaction publishes it as a memo. Players draw their own three candles before they form; once they close, both are scored 0–100 against CoinGecko OHLC. Practice rounds replay past candles instantly.
 - **Tamper Lab** (web): edit a recorded decision locally and see the recomputed hash and chain diverge from the on-chain record.
 - **Jupiter** quotes and swaps (live mode) on Solana mainnet; paper mode simulates fills at live quotes and labels them.
 - Security review, threat model and attack tests: [`SECURITY.md`](SECURITY.md), [`tests/ekaria_ledger.ts`](tests/ekaria_ledger.ts).

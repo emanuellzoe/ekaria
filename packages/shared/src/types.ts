@@ -115,6 +115,8 @@ export interface Decision {
   inputs: DecisionInputs;
   /** Order to execute after the commit (null = no trade). */
   order: OrderPlan | null;
+  /** The agent's call on the next 5-minute candles, locked in before they form (Beat the Agent). */
+  forecast?: import("./forecast.js").Forecast | null;
   timestamp: number; // unix ms
 }
 

@@ -1,0 +1,80 @@
+.play { display: grid; gap: 1.2rem; }
+.play-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; }
+.play-head h1 span { font-family: var(--font-serif); font-weight: 400; font-style: italic; letter-spacing: -.02em; color: var(--color-wind); }
+.play-sub { margin-top: .8rem; max-width: 40rem; color: #cfcab9; line-height: 1.6; }
+
+.tally { display: flex; border: 1.5px solid var(--color-line); border-radius: 1rem; overflow: hidden; }
+.tally > div { display: grid; justify-items: center; padding: .7rem 1.2rem; min-width: 5rem; }
+.tally > div + div { border-left: 1.5px solid var(--color-line); }
+.tally b { font: 800 1.9rem/1 var(--font-mono); letter-spacing: -.05em; }
+.tally > div:first-child b { color: var(--color-paper); }
+.tally > div:nth-child(2) b { color: var(--color-wind); }
+.tally span { margin-top: .3rem; font-size: .72rem; color: var(--color-mute); }
+
+.mode-switch { display: inline-flex; justify-self: start; padding: .3rem; gap: .3rem; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-panel); }
+.mode-switch button { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem 1rem; border-radius: 999px; font-size: .88rem; font-weight: 600; color: var(--color-mute); }
+.mode-switch button[aria-selected="true"] { background: var(--color-wind); color: var(--color-ink); }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-bad); }
+.mode-switch button[aria-selected="true"] .live-dot { background: var(--color-ink); }
+
+.play-status { color: var(--color-mute); font-size: .9rem; }
+
+.board { padding: 1.3rem; border: 1.5px solid var(--color-line); border-radius: 1.2rem; background: var(--color-panel); }
+.board-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.board-token { font-size: 1.5rem; font-weight: 800; letter-spacing: -.045em; }
+.board-meta { color: var(--color-mute); font: .74rem/1.5 var(--font-mono); }
+.pill { display: inline-block; padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--color-line); font: 600 .78rem/1.3 var(--font-mono); }
+.pill-open { background: var(--color-wind); color: var(--color-ink); border-color: var(--color-wind); }
+.pill-locked { border-color: var(--color-wind); color: var(--color-wind); }
+.pill-missed { border-color: var(--color-warn); color: var(--color-warn); }
+
+.candle-draw { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+.candle-draw .grid line { stroke: var(--color-line); stroke-dasharray: 2 5; }
+.candle-draw .grid text { fill: var(--color-mute); font: 11px var(--font-mono); }
+.candle-draw .slot-zone { fill: rgb(200 255 61 / .045); }
+.candle-draw .divider { stroke: var(--color-wind); stroke-dasharray: 4 4; }
+.candle-draw .zone-label { fill: var(--color-wind); font: 600 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.candle-draw g line { stroke-width: 1.5; }
+.candle-draw .hist.up line, .candle-draw .hist.up rect { stroke: #7f9a3a; fill: #7f9a3a; }
+.candle-draw .hist.down line, .candle-draw .hist.down rect { stroke: #9c4c37; fill: #9c4c37; }
+.candle-draw .actual.up line, .candle-draw .actual.up rect { stroke: var(--color-wind); fill: rgb(200 255 61 / .35); }
+.candle-draw .actual.down line, .candle-draw .actual.down rect { stroke: var(--color-bad); fill: rgb(255 92 57 / .35); }
+.candle-draw .you line, .candle-draw .you rect { stroke: var(--color-paper); fill: rgb(243 239 227 / .12); stroke-width: 2; }
+.candle-draw .agent line, .candle-draw .agent rect { stroke: var(--color-wind); fill: var(--color-ink); stroke-width: 2; stroke-dasharray: 3 2; }
+.candle-draw .handle { cursor: ns-resize; outline: none; }
+.candle-draw .handle .hit { fill: transparent; }
+.candle-draw .handle circle:not(.hit), .candle-draw .handle rect { fill: var(--color-paper); stroke: var(--color-ink); stroke-width: 2; transition: transform .1s; }
+.candle-draw .handle-c rect { fill: var(--color-wind); }
+.candle-draw .handle:hover circle:not(.hit), .candle-draw .handle:focus-visible circle:not(.hit), .candle-draw .handle:focus-visible rect { stroke: var(--color-wind); stroke-width: 3; }
+.candle-draw.dragging { cursor: ns-resize; }
+
+.legend { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: .4rem; font: .74rem/1 var(--font-mono); color: var(--color-mute); }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: .4rem; vertical-align: -2px; border-radius: 2px; }
+.lg-you::before { border: 2px solid var(--color-paper); }
+.lg-agent::before { border: 2px dashed var(--color-wind); }
+.lg-actual::before { background: rgb(200 255 61 / .35); border: 1.5px solid var(--color-wind); }
+
+.board-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+.hint { color: var(--color-mute); font-size: .85rem; line-height: 1.55; }
+.link-btn { color: var(--color-wind); text-decoration: underline; text-underline-offset: 2px; }
+
+.score { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px dashed var(--color-line); }
+.score-verdict { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -.055em; line-height: 1; }
+.v-you { color: var(--color-paper); }
+.v-you::after { content: " 🏆"; }
+.v-agent { color: var(--color-wind); }
+.v-tie { color: var(--color-warn); }
+.score-row { display: flex; gap: 2.5rem; margin: 1rem 0 .6rem; }
+.score-row div { display: grid; }
+.score-row b { font: 800 2.6rem/1 var(--font-mono); letter-spacing: -.05em; }
+.score-row div:nth-child(2) b { color: var(--color-wind); }
+.score-row span { color: var(--color-mute); font-size: .78rem; }
+
+.proof-line { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--color-line); color: var(--color-mute); font-size: .8rem; }
+.proof-line a { color: var(--color-wind); }
+.play-fine { max-width: 52rem; color: var(--color-mute); font-size: .78rem; line-height: 1.6; }
+
+@media (max-width: 600px) {
+  .board { padding: .9rem; }
+  .tally > div { min-width: 4rem; padding: .6rem .8rem; }
+}

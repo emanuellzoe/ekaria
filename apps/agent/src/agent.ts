@@ -1,5 +1,8 @@
 import { Connection, Keypair } from "@solana/web3.js";
 import {
+  CANDLE_SEC,
+  FORECAST_MODEL,
+  forecastNext,
   GLOBAL_RULES,
   PRESETS,
   RUG_SHIELD,
@@ -25,7 +28,7 @@ import { route, type RouteResult } from "./regime-brain/router.js";
 import { gridOrders, trendOrders, type OrderIntent, type Position } from "./strategies/index.js";
 import { check, drawdownPct, type RiskState } from "./risk/guard.js";
 import { execute, probeImpactPct, type Fill } from "./executor/index.js";
-import { createLedger, loadKeypair, type ExitKind, type Ledger } from "./proof/ledger.js";
+import { createLedger, forecastMemo, loadKeypair, type ExitKind, type Ledger } from "./proof/ledger.js";
 import { RugShield, type TriggerEvent } from "./rug-shield/monitor.js";
 
 const log = logger("agent");
@@ -210,7 +213,7 @@ export class Agent {
           !this.risk.blacklist.has(pool.baseMint),
       )
       .sort((a, b) => b.health.score - a.health.score);
-    log.info("health gate", { dinilai: scored.length, lolos: eligible.length });
+    log.info("health gate", { scored: scored.length, passed: eligible.length });
 
     // 3. targets: held positions first, then the best candidates for the free slots
     const targets: { pool: PoolSnapshot; health: HealthResult }[] = [];
@@ -267,7 +270,7 @@ export class Agent {
           });
     this.lastMode = { token: pool.name, mode: routed.mode, reason: routed.reason, router: routed.router };
 
-    // Rencana order
+    // Order plan
     const { order: planned, note } = this.plan(pool, health, routed, signals);
 
     // Risk check runs before the commit, so the committed order is the one that will actually execute
@@ -324,10 +327,14 @@ export class Agent {
       model: routed.model ?? null,
       inputs,
       order: orderPlan,
+      forecast: (() => {
+        const fc = forecastNext(candles, Math.floor(Date.now() / 1000));
+        return fc ? { model: FORECAST_MODEL, timeframeSec: CANDLE_SEC, candles: fc } : null;
+      })(),
       timestamp: Date.now(),
     };
     try {
-      const { hash, sig } = await this.ledger.commit(decision);
+      const { hash, sig } = await this.ledger.commit(decision, forecastMemo(decision, pool.name));
       store.saveDecision(decision, hash, sig);
       this.seq++;
     } catch (e) {
@@ -335,7 +342,7 @@ export class Agent {
       return;
     }
 
-    // Eksekusi
+    // Execution
     const pos = this.risk.positions.get(mint);
     const fill = order ? await this.fill(order, pool, this.preset.maxSlippageBps) : null;
 
