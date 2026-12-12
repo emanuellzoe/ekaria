@@ -28,7 +28,7 @@ export async function explain(p: PoolSnapshot, h: HealthResult): Promise<HealthR
   if (!llmEnabled()) return h;
   try {
     const out = await askJson<{ reason: string }>(
-      "Kamu analis risiko token Solana. Tulis alasan skor kesehatan dalam 1–2 kalimat Bahasa Indonesia yang lugas.",
+      "Kamu analis risiko token Solana. Tulis alasan skor kesehatan dalam 1–2 kalimat Bahasa Indonesia yang lugas. Format jawaban: objek JSON datar dengan satu key \"reason\" berisi 1–2 kalimat yang menyebut minimal satu angka dari data. Jangan menyalin data input.",
       JSON.stringify({
         token: p.name,
         score: h.score,
@@ -39,11 +39,11 @@ export async function explain(p: PoolSnapshot, h: HealthResult): Promise<HealthR
         buys24h: p.buys24h,
         sells24h: p.sells24h,
         createdAt: p.createdAt,
-        format: { reason: "string" },
       }),
       200,
     );
     if (typeof out.reason !== "string" || !out.reason.trim()) throw new Error("Alasan LLM tidak valid");
+    if (!/\d/.test(out.reason)) throw new Error("Alasan LLM tidak menyebut data");
     return { ...h, reason: out.reason.slice(0, 280) };
   } catch (e) {
     log.warn("LLM gagal, pakai alasan deterministik", String(e));

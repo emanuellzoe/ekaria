@@ -48,5 +48,9 @@ export async function askJson<T>(system: string, user: string, maxTokens = 400):
   const text = body.choices?.[0]?.message?.content ?? "";
   const match = text.match(/\{[\s\S]*\}/);
   if (!match) throw new Error("LLM tidak mengembalikan JSON");
-  return JSON.parse(match[0]) as T;
+  const parsed = JSON.parse(match[0]) as Record<string, unknown>;
+  // Model kecil kadang menyalin input dan menaruh jawabannya di dalam "format": ambil isinya.
+  const nested = parsed.format;
+  if (nested && typeof nested === "object" && !Array.isArray(nested)) return nested as T;
+  return parsed as T;
 }

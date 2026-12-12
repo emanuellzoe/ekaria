@@ -34,3 +34,14 @@ test("HTTP error does not leak provider body", async () => {
     globalThis.fetch = original;
   }
 });
+
+test("Answer nested under an echoed \"format\" field is unwrapped", async () => {
+  const original = globalThis.fetch;
+  try {
+    const content = '{"token":"X","format":{"regime":"range","reason":"band"}}';
+    globalThis.fetch = async () => new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
+    assert.deepEqual(await askJson("system", "user"), { regime: "range", reason: "band" });
+  } finally {
+    globalThis.fetch = original;
+  }
+});

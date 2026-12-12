@@ -59,18 +59,21 @@ async function viaLlm(input: RouteInput, fallback: RouteResult): Promise<RouteRe
       "Pilih regime: trend (momentum kuat & searah), range (bolak-balik dalam band), danger (volatilitas ekstrem / sentimen jatuh).",
       "Kamu boleh menyetel parameter dalam batas: takeProfitPct 3–20, stopLossPct 2–8, trailingStopPct 1.5–6, levels 6–10.",
       "Kalau ragu, pilih danger.",
+      'Format jawaban: objek JSON datar dengan key "regime" (trend, range, atau danger), "reason" (1 kalimat yang menyebut minimal satu angka dari signals),',
+      '"takeProfitPct", "stopLossPct", "trailingStopPct", "levels" (angka). Jangan menyalin data input.',
     ].join(" "),
     JSON.stringify({
       token: input.token,
       price: input.price,
       signals: input.signals,
       deterministicSuggestion: fallback.regime,
-      format: { regime: "trend|range|danger", reason: "1 kalimat", takeProfitPct: 0, stopLossPct: 0, trailingStopPct: 0, levels: 0 },
     }),
   );
 
   if (!["trend", "range", "danger"].includes(out.regime) || typeof out.reason !== "string")
     throw new Error("Respons LLM tidak valid");
+  // Alasan harus berpijak pada data: minimal menyebut satu angka. Kalimat generik ditolak.
+  if (!/\d/.test(out.reason)) throw new Error("Alasan LLM tidak menyebut data");
   for (const value of [out.takeProfitPct, out.stopLossPct, out.trailingStopPct, out.levels]) {
     if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value)))
       throw new Error("Parameter LLM tidak valid");

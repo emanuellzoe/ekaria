@@ -98,3 +98,12 @@ Wallet: semua instruksi ditandatangani satu wallet (operator). Hak upgrade progr
 
 Sebelum submit, pindahkan upgrade authority dari wallet operator ke wallet Dev:
 `solana program set-upgrade-authority 7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc --new-upgrade-authority 228bys3eoG4W3FRLsUXjbL2wiWBJTME3xBeP2c4rDwSL --skip-new-upgrade-authority-signer-check -u devnet`
+
+## 2026-12-12: LLM lokal gratis dan alasan yang berpijak pada data
+
+- Otak AI: Ollama `llama3.2:3b` lokal (gratis). Modul `apps/agent/src/llm.ts` juga mendukung Gemini, Groq, dan OpenRouter lewat `LLM_PROVIDER`. Nama model dicatat di setiap keputusan (`model`).
+- Model 3B sempat menaruh jawaban di dalam field `format` yang ia salin dari input; sekarang jawaban bersarang itu dibuka.
+- **Catatan jujur:** keputusan devnet **#2–#5** (12 Des, ±14:50 UTC) memuat alasan yang disalin model dari contoh di prompt
+  ("pool baru berumur 3 hari", "bolak-balik di dalam band Bollinger"), bukan dari data token itu. Keputusan itu sudah
+  ter-commit di rantai hash dan sengaja tidak dihapus. Perbaikan: contoh kalimat dihapus dari prompt, dan alasan LLM yang
+  tidak menyebut satu angka pun dari data ditolak (keputusan jatuh ke classifier deterministik).
