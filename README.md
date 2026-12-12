@@ -8,10 +8,36 @@ Built for **Long Tail (CoinGecko API × Superteam)**, AI agents track.
 | --- | --- |
 | **Health Gate** | Scores Solana pools 0–100 from CoinGecko on-chain data (liquidity, volume/liquidity, pool age, volatility, buy/sell flow). Tokens below 60 are rejected. The configured LLM writes the reason. |
 | **Regime Brain** | Every 5 minutes: EMA 9/21, MACD, RSI, Bollinger and global sentiment → Trend / Grid / Halt. The configured LLM routes; a deterministic classifier takes over on timeout. 30-minute hysteresis. |
-| **Proof Layer** | `hash(decision)` is committed to the `ekaria_ledger` program before any trade, then the outcome is attested. The public Verifier recomputes the hash in the browser. |
+| **Proof Layer** | `hash(decision)` is folded into an on-chain hash chain by the `ekaria_ledger` program before any trade, then the outcome is attested. The public Verifier recomputes every hash in the browser and checks the chain. |
 | **Rug Shield** | Watches held pools. Liquidity −30% in 5 min, health < 40, or > 80% sells → sell to USDC (≤ 5% slippage) and record a rescue on-chain. Rescued tokens are blacklisted. |
 
 Decisions that resolve conflicts between these layers (emergency exits, mode switches, long-tail definition, commit policy) are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+
+## How CoinGecko API is used
+
+CoinGecko on-chain data is the agent's only source of market truth. Every endpoint below is on the `solana` network.
+
+| Endpoint | Used by | For |
+| --- | --- | --- |
+| `/onchain/networks/solana/trending_pools`, `/new_pools`, `/pools` | Health Gate | Candidate discovery: up to 3 pages each, ~170 pools per cycle |
+| `/onchain/networks/solana/pools/{address}` | Health Gate, Rug Shield | Liquidity, 24 h volume, price change, buy/sell counts, pool age |
+| `/onchain/networks/solana/pools/{address}/ohlcv/minute?aggregate=5` | Regime Brain | 5-minute candles → EMA 9/21, MACD, RSI, Bollinger width |
+| `/onchain/networks/solana/pools/{address}/trades` | Rug Shield | Recent sell pressure on held tokens |
+| `/onchain/search/pools` | Token checker | Look up any Solana token by name or address |
+| `/global` | Regime Brain | Market-wide sentiment (24 h market-cap change) |
+
+The exact CoinGecko snapshot behind each decision (price, liquidity, volume, buys/sells, fetch time, candles used) is stored inside the decision JSON and hashed, so every number the agent acted on can be traced back to CoinGecko data. The API response header `x-data-attribution` and every page of the web app credit CoinGecko.
+
+## How Solana is used
+
+- **Long-tail Solana tokens** are the market: candidates exclude SOL, stablecoins, LSTs and majors and must have under $2M liquidity.
+- **`ekaria_ledger` Anchor program** ([`programs/ekaria_ledger`](programs/ekaria_ledger/src/lib.rs)), deployed on devnet at [`7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc`](https://explorer.solana.com/address/7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc?cluster=devnet):
+  - `commit_decision` runs **before** any order. It folds the decision hash into a hash chain on the agent account: `head = sha256(head ‖ seq ‖ decision_hash)`. A commit costs only the transaction fee (no per-decision rent), and no decision can later be deleted, edited or reordered without breaking `head`.
+  - `attest_outcome` records the fill (prices, size, PnL, swap signature) once per committed decision.
+  - `update_health` publishes token health scores per agent; `record_rescue` / `finalize_rescue` log Rug Shield and kill-switch exits.
+- **Verifier** (web): recomputes each decision hash in the browser, reads the `DecisionCommitted` event from the commit transaction, and folds the full history to compare with the on-chain `head`.
+- **Jupiter** quotes and swaps (live mode) on Solana mainnet; paper mode simulates fills at live quotes and labels them.
+- Security review, threat model and attack tests: [`SECURITY.md`](SECURITY.md), [`tests/ekaria_ledger.ts`](tests/ekaria_ledger.ts).
 
 ## Layout
 
@@ -57,7 +83,7 @@ Run modes: `dry` (no network writes), `paper` (live prices, simulated fills, com
 
 - Guardrails live in `apps/agent/src/risk/guard.ts` and are checked before every order. The LLM cannot bypass them.
 - No trade happens without a successful on-chain commit.
-- Keys stay in `.env` on the operator machine and never reach the web app. Run `gitleaks detect` before making the repo public.
+- Keys stay in `.env` on the operator machine and never reach the web app. Run `gitleaks git .` before making the repo public.
 
 ## Credits
 
