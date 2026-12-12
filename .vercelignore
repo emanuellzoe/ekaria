@@ -1,0 +1,22 @@
+# Vercel CLI tidak membaca .gitignore: semua rahasia dan artefak lokal harus dikecualikan di sini.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.keypair.json
+**/*-keypair.json
+id.json
+target
+.anchor
+test-ledger
+**/data
+*.db
+node_modules
+**/node_modules
+.next
+**/.next
+programs
+tests
+docs/*.pdf
