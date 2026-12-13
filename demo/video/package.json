@@ -1,0 +1,25 @@
+{
+  "name": "ekaria-demo-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "audio": "node --env-file-if-exists=../../.env scripts/elevenlabs.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts EkariaDemo out/ekaria-demo.mp4 --codec h264 --crf 18",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "@remotion/media-utils": "4.0.549",
+    "@remotion/transitions": "4.0.549",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}

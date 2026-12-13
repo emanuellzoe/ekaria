@@ -1,0 +1,165 @@
+{
+  "generatedAt": 1797107354392,
+  "programId": "7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc",
+  "stats": {
+    "n": 86,
+    "a": 86,
+    "tokensScored": 2572,
+    "rescues": 1
+  },
+  "tokens": [
+    {
+      "sym": "WBTC",
+      "quote": "SOL",
+      "score": 100,
+      "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "icon": "tokens/3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh.img"
+    },
+    {
+      "sym": "SPCX",
+      "quote": "USDC",
+      "score": 99,
+      "mint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+      "icon": "tokens/SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb.img"
+    },
+    {
+      "sym": "ZEC",
+      "quote": "SOL",
+      "score": 99,
+      "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+      "icon": "tokens/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS.img"
+    },
+    {
+      "sym": "RAY",
+      "quote": "SOL 0.05%",
+      "score": 99,
+      "mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+      "icon": "tokens/4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R.img"
+    },
+    {
+      "sym": "BIRB",
+      "quote": "USDC",
+      "score": 99,
+      "mint": "G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+      "icon": "tokens/G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG.img"
+    },
+    {
+      "sym": "PSOL",
+      "quote": "SOL",
+      "score": 98,
+      "mint": "pSo1f9nQXWgXibFtKf7NWYxb5enAM4qfP6UJSiXRQfL",
+      "icon": "tokens/pSo1f9nQXWgXibFtKf7NWYxb5enAM4qfP6UJSiXRQfL.img"
+    },
+    {
+      "sym": "ANSEM",
+      "quote": "SOL",
+      "score": 97,
+      "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+      "icon": "tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump.img"
+    },
+    {
+      "sym": "hyUSD",
+      "quote": "USDC",
+      "score": 96,
+      "mint": "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E",
+      "icon": "tokens/5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E.img"
+    },
+    {
+      "sym": "STONK",
+      "quote": "SOL",
+      "score": 96,
+      "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+      "icon": "tokens/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx.img"
+    }
+  ],
+  "rejected": [
+    {
+      "sym": "QEPE",
+      "quote": "WBTC",
+      "score": 55,
+      "mint": "A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+      "icon": "tokens/A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL.img"
+    },
+    {
+      "sym": "MOTES",
+      "quote": "SOL",
+      "score": 55,
+      "mint": "97Uy4WAdh1AbZ76WdrLEtjhtiuy1fkPFfwbhp3CUBsMj",
+      "icon": "tokens/97Uy4WAdh1AbZ76WdrLEtjhtiuy1fkPFfwbhp3CUBsMj.img"
+    },
+    {
+      "sym": "hacked",
+      "quote": "SOL",
+      "score": 54,
+      "mint": "FK7bc3fR8UL8uogN2u8J9yEpEbQJKR7yKsp3G8rvpump",
+      "icon": "tokens/FK7bc3fR8UL8uogN2u8J9yEpEbQJKR7yKsp3G8rvpump.img"
+    }
+  ],
+  "decisions": [
+    {
+      "seq": 85,
+      "hash": "b9e1954db0cbb94591e94bc6248b17f3409285efdb51fe2ffd817ad9ba34e9ac",
+      "mode": "grid",
+      "regime": "range",
+      "token": "PSOL / SOL",
+      "health": 98,
+      "liquidityUsd": 782885.4487,
+      "model": "llama3.2:3b",
+      "reason": "Price is oscillating inside a band, indicated by the 24h volatility of 2.673% and the global market capitalization change of -1.099873114740706%",
+      "commitSig": "2SsK5QNz5s1jhNyV6fTRbGRq1FVdy3WUeKGc2ZuNYQH4upvvQ2zw3QWieT487dTaa4skqh52ifmXJnuWPrdzgMHk",
+      "ts": null
+    },
+    {
+      "seq": 84,
+      "hash": "feabc236938d9e220f681ac9d585a6d37e4eba4d6a836eef10d29cdf79198ea3",
+      "mode": "grid",
+      "regime": "range",
+      "token": "BIRB / USDC",
+      "health": 99,
+      "liquidityUsd": 1519124.1044,
+      "model": "llama3.2:3b",
+      "reason": "Price is oscillating within a band (volatility24hPct = 4.02) and the RSI is not extreme (rsi = 42.69) with no signals for trend or danger.",
+      "commitSig": "5nSVoDCfbsTsgwLkVcNDsV7QX9evzmjkyCD6i8D5USrcbC1xLEEegnqNYD4sRXR8LHfUn3QL8GgzXbkMmEFK1x6F",
+      "ts": null
+    },
+    {
+      "seq": 83,
+      "hash": "ec77bf1c4ad65958b206bce77f13e3446fe41f229cc78411a094985bfc1889d9",
+      "mode": "grid",
+      "regime": "range",
+      "token": "PSOL / SOL",
+      "health": 98,
+      "liquidityUsd": 782010.2482,
+      "model": "llama3.2:3b",
+      "reason": "Price is oscillating inside a band, as indicated by the 2.708% volatility, which is below the 3% threshold.",
+      "commitSig": "5wtCU8hZXijcYERwEVWiQe8m2DtYbPhg4v7SbFie6gMVodMS9EF8tzPBA6wcMrcsvt2XPFUqcEYoENWAzeQQsx52",
+      "ts": null
+    },
+    {
+      "seq": 82,
+      "hash": "4f8e11f1c6d13967fd3b0063ef8ca22c12cfe2c40b3f24f8432e7fe0c55ddc6f",
+      "mode": "grid",
+      "regime": "range",
+      "token": "BIRB / USDC",
+      "health": 99,
+      "liquidityUsd": 1519836.9126,
+      "model": "llama3.2:3b",
+      "reason": "Price is oscillating inside a band (volatility24hPct = 4.265) and RSI is 44.49, indicating a neutral sentiment.",
+      "commitSig": "3WtZdLFcZETA9UWnNgauJhVouTwNxbxo58tKV1jwWbRcirWy2DbbAfy314gbyKm2bKezxBsdWd9kPMnFSU1418jS",
+      "ts": null
+    }
+  ],
+  "rescue": {
+    "seq": 0,
+    "mint": "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E",
+    "pool": "4tJW2axbTxtT6nKbjB5pZwePtW84cB7E1B6tdCCLGfrC",
+    "trigger": "sell_pressure",
+    "liqBefore": 650831.3987,
+    "liqAfter": 643632.4385,
+    "exitPrice": 0.882062922542495,
+    "priceAfter1h": null,
+    "timestamp": 1797105363396,
+    "txSig": "2XZFPQzmqr8TtDD826mFubi8Zas1fQV5TAGU4SxyDKBJZDmvmbCNnZKz7iYyzdgo7Be57N7tKe19YQ5bpE3aeiBj",
+    "token": "hyUSD / USDC"
+  }
+}

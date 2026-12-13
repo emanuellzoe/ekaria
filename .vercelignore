@@ -20,3 +20,4 @@ node_modules
 programs
 tests
 docs/*.pdf
+demo
