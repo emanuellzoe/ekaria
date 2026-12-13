@@ -15,8 +15,13 @@
 .cta-link { font-weight: 600; color: var(--color-paper); text-decoration: underline; text-decoration-color: #555; text-underline-offset: 6px; }
 .cta-link:hover { text-decoration-color: var(--color-wind); }
 
-/* the printer: a slot { position: relative; display: grid; justify-items: center; }
+/* the printer: a slot, and the real latest receipt feeding out of it */
+
+
+
+
 @keyframes feed { from { translate: 0 -100%; } to { translate: 0 0; } }
+
 
 .mega { margin-top: 2rem; font-size: clamp(6rem, 27vw, 26rem); font-weight: 800; line-height: .72; letter-spacing: -.08em; text-align: center; color: transparent; background: linear-gradient(180deg, var(--color-wind) 10%, rgb(200 255 61 / 0) 95%); -webkit-background-clip: text; background-clip: text; user-select: none; }
 

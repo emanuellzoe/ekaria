@@ -1,6 +1,6 @@
 # Ekaria: decisions and changes to the PRD
 
-Original PRD: [`PRD-Tailwind.pdf`](./PRD-Tailwind.pdf) (6 Dec 2026, under the old name "Tailwind").
+Original PRD: 6 Dec 2026, written under the project's working name "Tailwind" (not published).
 This document records decisions that change or complete the PRD. Where they conflict, this document wins.
 
 ## 2026-12-08: name, track and cross-feature rules

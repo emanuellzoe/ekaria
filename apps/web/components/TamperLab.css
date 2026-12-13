@@ -16,9 +16,10 @@
 }
 .tamper-form textarea { resize: vertical; }
 .tamper-form select:focus, .tamper-form input:focus, .tamper-form textarea:focus { outline: none; border-color: var(--color-bad); }
-.tamper-presets { display: flex; flex-wrap: wrap; gap: .5rem; }
-.tamper-presets button { padding: .4rem .8rem; border: 1px dashed var(--color-bad); border-radius: 999px; color: var(--color-bad); font-size: .8rem; font-weight: 600; transition: transform .15s, background .15s; }
-.tamper-presets button:hover { background: rgb(255 92 57 / .12); transform: rotate(-2deg); }
+.tamper-presets { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; }
+.tamper-presets button { padding: .2rem 0; border-bottom: 2px solid rgb(255 92 57 / .35); color: var(--color-bad); font-size: .9rem; font-weight: 600; transition: border-color .15s; }
+.tamper-presets button::before { content: "✎ "; }
+.tamper-presets button:hover { border-bottom-color: var(--color-bad); }
 .tamper-run { justify-self: start; min-height: 48px; padding: 0 1.3rem; border-radius: 999px; background: var(--color-bad); color: var(--color-ink); font-weight: 800; box-shadow: 4px 4px 0 var(--color-paper); transition: transform .15s; }
 .tamper-run:hover { transform: translateY(-2px); }
 .tamper-run:disabled { opacity: .6; transform: none; }

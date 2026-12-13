@@ -12,6 +12,16 @@ Built for **Long Tail (CoinGecko API × Superteam)**, AI agents track.
 
 **Beat the AI:** on [/verifier#play](https://ekaria.vercel.app/verifier#play), draw the next three candles of a Solana token. The agent has already sealed its own call on Solana. Closest to reality wins.
 
+![Ekaria landing: the latest decision receipt printing from Solana](docs/screenshots/landing.png)
+
+| Token Scanner | Agent |
+| --- | --- |
+| ![Token Scanner: 500 best-scored Solana pools with health scores](docs/screenshots/token-scanner.png) | ![Agent dashboard: decisions, health gate and pipeline](docs/screenshots/agent.png) |
+| **Verifier** | **Tamper Lab** |
+| ![Verifier: re-hash every receipt and check it against Solana](docs/screenshots/verifier.png) | ![Tamper Lab: edit a real receipt and watch the hash stop matching](docs/screenshots/tamper-lab.png) |
+| **Beat the AI** | **Rug Alerts** |
+| ![Beat the AI: draw the next three candles against the agent's sealed call](docs/screenshots/beat-the-ai.png) | ![Rug Alerts: emergency exits recorded on Solana](docs/screenshots/rug-alerts.png) |
+
 | Layer | What it does |
 | --- | --- |
 | **Health Gate** | Scores Solana pools 0–100 from CoinGecko on-chain data (liquidity, volume/liquidity, pool age, volatility, buy/sell flow). Below 60 a token is rejected outright; the default `safe` preset only trades 75 and up (`balanced` 65, `aggressive` 60). The configured LLM writes the reason. |
