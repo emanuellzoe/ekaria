@@ -89,7 +89,7 @@ Behaviour changes:
 - The agent writes health scores on-chain only when the value changes.
 - Because commits are now cheap, `COMMIT_POLICY=every_cycle` is also viable on mainnet (rule #6 stays as an option).
 
-Wallets: every instruction is signed by one wallet (the operator). The program upgrade authority moves to the separate Dev wallet before submission.
+Wallets: every instruction is signed by one wallet (the operator). The program upgrade authority was moved to the separate Dev wallet on 13 Dec 2026.
 
 ## 2026-12-12: free local LLM and data-grounded reasons
 
@@ -117,9 +117,9 @@ new agent.
 | Role | Address | Key stored in |
 | --- | --- | --- |
 | Operator (agent: commit, attest, swap) | `13kigkt3CejKE4v8k3mLafiggMhirbW3WXoPgc12cSsL` | local file `~/.config/solana/ekaria-operator-v2.json` |
-| Deployer / current upgrade authority | `EoLLnMNUrfMP23qxbC893GC6mzAdhyaLyfvwwrR1ek1Y` | local file `~/.config/solana/ekaria-operator.json` |
-| Dev (final upgrade authority) | `228bys3eoG4W3FRLsUXjbL2wiWBJTME3xBeP2c4rDwSL` | owner's wallet (never on the project disk) |
+| Deployer (upgrade authority until 13 Dec) | `EoLLnMNUrfMP23qxbC893GC6mzAdhyaLyfvwwrR1ek1Y` | local file `~/.config/solana/ekaria-operator.json` |
+| Dev (upgrade authority since 13 Dec) | `228bys3eoG4W3FRLsUXjbL2wiWBJTME3xBeP2c4rDwSL` | owner's wallet (never on the project disk) |
 | Superteam Earn (prize) | separate owner account | owner's wallet |
 
-Before submission, move the upgrade authority from the deployer wallet to the Dev wallet:
+Done on 13 Dec 2026 (check with `solana program show 7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc -u devnet`):
 `solana program set-upgrade-authority 7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc --new-upgrade-authority 228bys3eoG4W3FRLsUXjbL2wiWBJTME3xBeP2c4rDwSL --skip-new-upgrade-authority-signer-check -k ~/.config/solana/ekaria-operator.json -u devnet`
