@@ -54,6 +54,6 @@ export function deterministicReason(p: PoolSnapshot, f: HealthFactors, score: nu
     flow: "buy/sell balance",
   };
   return score >= 60
-    ? `Score ${score}: passed. Weakest factor: ${label[weakest[0]]}.`
+    ? `Score ${score}. Weakest factor: ${label[weakest[0]]}.` // whether it is traded depends on the preset minimum (safe: 75)
     : `Score ${score}: rejected, mainly because of ${label[weakest[0]]}.`;
 }
