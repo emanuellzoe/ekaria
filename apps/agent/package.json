@@ -8,6 +8,7 @@
     "start": "tsx --env-file-if-exists=../../.env src/index.ts",
     "day1": "tsx --env-file-if-exists=../../.env src/scripts/day1-check.ts",
     "snapshot": "tsx --env-file-if-exists=../../.env src/scripts/export-snapshot.ts",
+    "icons": "tsx --env-file-if-exists=../../.env src/scripts/export-icons.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

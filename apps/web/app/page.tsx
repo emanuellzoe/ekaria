@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { COINGECKO_API_URL, Logo, SOLANA_URL } from "@/components/Brand";
 import { PredictionDemo } from "@/components/PredictionDemo";
-import { Receipt } from "@/components/Receipt";
+import { HeroPrint } from "@/components/HeroPrint";
+import { useEffect, useState } from "react";
 import "./landing-idea.css";
 import { short } from "@/lib/api";
 import { usePoll } from "@/lib/usePoll";
@@ -22,9 +23,19 @@ export default function Landing() {
   const { data: rows } = usePoll<DecisionRow[]>("/decisions?limit=5", 30_000);
   const { data: health } = usePoll<HealthRow[]>("/health?q=", 120_000);
 
+  const [icons, setIcons] = useState<Record<string, string>>({});
+  useEffect(() => {
+    fetch("/token-icons.json")
+      .then((r) => (r.ok ? r.json() : {}))
+      .then(setIcons)
+      .catch(() => {});
+  }, []);
+
   const latest = rows?.[0] ?? null;
   const chain = rows ? [...rows].slice(0, 4).reverse() : [];
-  const tape = (health ?? []).filter((h) => h.name).slice(0, 18);
+  const seen = new Set<string>();
+  const named = (health ?? []).filter((h) => h.name && !seen.has(h.name.split(" / ")[0]!) && seen.add(h.name.split(" / ")[0]!));
+  const tape = [...named.filter((h) => icons[h.mint]), ...named.filter((h) => !icons[h.mint])].slice(0, 18);
 
   return (
     <main className="landing">
@@ -53,13 +64,7 @@ export default function Landing() {
             </div>
           </div>
 
-          <div className="printer-stage" aria-label="The agent's latest receipt">
-            <div className="printer-mouth" aria-hidden="true" />
-            <div className="printer-paper">
-              <Receipt row={latest} />
-            </div>
-            <p className="printer-caption">latest decision · printed live from Solana</p>
-          </div>
+          <HeroPrint row={latest} />
         </div>
         <p className="mega" aria-hidden="true">
           ekaria
@@ -73,6 +78,12 @@ export default function Landing() {
             <span key={k} aria-hidden={k === 1}>
               {(tape.length ? tape : [{ name: "loading", score: 0, mint: "x" } as HealthRow]).map((h) => (
                 <span key={h.mint + k} className="tape-item">
+                  {icons[h.mint] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={icons[h.mint]} alt="" width={30} height={30} loading="lazy" />
+                  ) : (
+                    <span className="tape-ph">{h.name[0]}</span>
+                  )}
                   {h.name.split(" / ")[0]} <b className={h.score >= 75 ? "ok" : "no"}>{h.score}</b>
                   <i aria-hidden="true">✦</i>
                 </span>

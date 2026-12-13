@@ -15,7 +15,7 @@ export function EkariaMark({ size = 28, mono }: { size?: number; mono?: string }
         </linearGradient>
         <mask id={`m${id}`}>
           <circle cx="50" cy="50" r="48" fill="#fff" />
-          <rect x="0" y="46.5" width="100" height="7" fill="#000" />
+          <rect x="50" y="46.5" width="50" height="7" fill="#000" />
           <path d="M44 20 H56 Q56 46.5 84 46.5 V53.5 Q56 53.5 56 80 H44 Q44 53.5 16 53.5 V46.5 Q44 46.5 44 20Z" fill="#000" />
         </mask>
       </defs>
