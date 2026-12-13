@@ -35,7 +35,7 @@ const READ: Record<string, string> = {
 };
 
 /**
- * The whole Beat the AI game, playable wherever it is dropped: the /play page, the landing page, the verifier.
+ * The whole Beat the AI game, playable wherever it is dropped: the landing page and the receipts page.
  * With `lazy`, nothing is fetched until the game scrolls into view.
  */
 export function BeatTheAI({

@@ -27,9 +27,25 @@ export function Nav() {
             </Link>
           ))}
         </div>
-        <Link href="/play" className="nav-cta" aria-current={pathname === "/play" ? "page" : undefined}>
-          beat the ai <span aria-hidden="true">↗</span>
-        </Link>
+        {pathname === "/" ? (
+          <a href="#play" className="nav-cta">
+            beat the ai <span aria-hidden="true">↓</span>
+          </a>
+        ) : (
+          <Link
+            href="/verifier#play"
+            className="nav-cta"
+            onClick={(e) => {
+              // Already on the receipts page: just switch to the game tab.
+              if (pathname === "/verifier") {
+                e.preventDefault();
+                location.hash = "play";
+              }
+            }}
+          >
+            beat the ai <span aria-hidden="true">→</span>
+          </Link>
+        )}
       </nav>
     </header>
   );

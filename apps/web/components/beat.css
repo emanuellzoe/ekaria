@@ -131,3 +131,16 @@
 #play { scroll-margin-top: 110px; }
 .beat-embed .play { margin-top: 1.2rem; }
 .beat-embed .tamper-head h2 i { color: var(--color-wind); }
+
+/* receipts page: the three ways to check the agent, as tabs */
+.prove-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.prove-tabs button { position: relative; display: grid; gap: .15rem; text-align: left; padding: 1rem 1.2rem 1.1rem 3.4rem; border: 1.5px solid var(--color-line); border-radius: 1.1rem; background: var(--color-panel); color: var(--color-paper); transition: border-color .15s, transform .15s; }
+.prove-tabs button:hover { border-color: var(--color-mute); transform: translateY(-1px); }
+.prove-tabs button[aria-selected="true"] { border-color: var(--color-wind); background: color-mix(in srgb, var(--color-wind) 9%, var(--color-panel)); }
+.prove-tabs .pt-n { position: absolute; left: 1.1rem; top: 1.05rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--color-line); font: 700 .8rem/1 var(--font-mono); }
+.prove-tabs button[aria-selected="true"] .pt-n { background: var(--color-wind); color: var(--color-ink); }
+.prove-tabs .pt-verb { font: 600 .68rem/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--color-mute); }
+.prove-tabs button[aria-selected="true"] .pt-verb { color: var(--color-wind); }
+.prove-tabs b { font-size: 1.15rem; letter-spacing: -.03em; }
+.prove-tabs small { font-size: .8rem; color: var(--color-mute); }
+@media (max-width: 720px) { .prove-tabs { grid-template-columns: 1fr; } }

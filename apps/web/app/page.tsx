@@ -209,7 +209,7 @@ export default function Landing() {
             </p>
             <span className="way-go">open the verifier →</span>
           </Link>
-          <Link href="/verifier#tamper-title" className="way">
+          <Link href="/verifier#tamper" className="way">
             <span className="way-verb">break</span>
             <div className="way-art forge" aria-hidden="true">
               <code>health: 42 → 95</code>

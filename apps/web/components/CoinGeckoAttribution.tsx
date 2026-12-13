@@ -11,7 +11,7 @@ export function CoinGeckoAttribution() {
         </div>
         <nav className="footer-links" aria-label="Footer">
           <Link href="/#how">how it works</Link>
-          <Link href="/play">beat the ai</Link>
+          <Link href="/verifier#play">beat the ai</Link>
           <Link href="/verifier">receipts</Link>
           <Link href="/console">operator console</Link>
           <a href="https://github.com/emanuellzoe/ekaria" target="_blank" rel="noreferrer">github ↗</a>

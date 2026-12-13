@@ -1,15 +1,22 @@
 "use client";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { bytesToHex, chainHead, hashBytes, hashHex } from "@ekaria/shared";
 import { explorer, short } from "@/lib/api";
 import { fetchAll } from "@/lib/decisions";
 import { TamperLab } from "@/components/TamperLab";
 import { BeatTheAI } from "@/components/BeatTheAI";
 import { PageIntro } from "@/components/Story";
-import Link from "next/link";
 import { usePoll } from "@/lib/usePoll";
 import { chainConfigured, isRateLimit, readAgentOnchain, readCommitEvent } from "@/lib/chain";
 import type { DecisionRow } from "@/lib/types";
+
+type Tab = "check" | "tamper" | "play";
+const TABS: { key: Tab; verb: string; title: string; sub: string }[] = [
+  { key: "check", verb: "check", title: "re-check every receipt", sub: "your browser vs. Solana" },
+  { key: "tamper", verb: "break", title: "try to fake one", sub: "the Tamper Lab" },
+  { key: "play", verb: "beat", title: "beat its predictions", sub: "the candle game" },
+];
+const tabFromHash = (h: string): Tab => (/^#(tamper|tamper-title)$/.test(h) ? "tamper" : h === "#play" ? "play" : "check");
 
 type Check = { state: "idle" | "checking" | "match" | "chained" | "mismatch" | "missing" | "busy" | "error"; detail?: string };
 type ChainCheck = { state: "idle" | "checking" | "match" | "mismatch" | "error"; detail: string };
@@ -133,17 +140,46 @@ export default function Verifier() {
     );
   };
 
+  const [tab, setTabState] = useState<Tab>("check");
+  useEffect(() => {
+    const fromHash = () => setTabState(tabFromHash(location.hash));
+    fromHash();
+    const late = setTimeout(fromHash, 50); // client navigation may set the hash just after mount
+    window.addEventListener("hashchange", fromHash);
+    return () => {
+      clearTimeout(late);
+      window.removeEventListener("hashchange", fromHash);
+    };
+  }, []);
+  const setTab = (t: Tab) => {
+    setTabState(t);
+    history.replaceState(null, "", t === "check" ? location.pathname : `#${t}`);
+  };
+
   return (
     <div className="space-y-6">
       <PageIntro
         step="prove"
         title={<>don&apos;t trust it. <i>check it.</i></>}
-        why={<>Any bot can post a great track record. This page proves Ekaria&apos;s is real: it re-checks every receipt against Solana, right in your browser. Three ways to test it: <b>check</b> every receipt here, <b>try to forge one</b> in the <a href="#tamper-title" className="text-wind underline">Tamper Lab</a> below, or <b>race its sealed predictions</b> in <a href="#play" className="text-wind underline">Beat the AI</a> further down.</>}
-      >
+        why={<>Any bot can post a great track record. This page lets you prove Ekaria&apos;s is real, right in your browser, against Solana. Pick one of three ways below: each takes about a minute.</>}
+      />
+      <div className="prove-tabs" role="tablist" aria-label="Three ways to check the agent">
+        {TABS.map((t, i) => (
+          <button key={t.key} role="tab" aria-selected={tab === t.key} aria-controls={`panel-${t.key}`} onClick={() => setTab(t.key)}>
+            <span className="pt-n">{i + 1}</span>
+            <span className="pt-verb">{t.verb}</span>
+            <b>{t.title}</b>
+            <small>{t.sub}</small>
+          </button>
+        ))}
+      </div>
+
+      <div id="panel-check" role="tabpanel" hidden={tab !== "check"} className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <button onClick={verifyAll} className="proof-button">
           Verify all
         </button>
-      </PageIntro>
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mt-1 max-w-2xl text-sm text-mute">
@@ -167,21 +203,6 @@ export default function Verifier() {
         </p>
       )}
       {error && <p className="text-sm text-bad">{error}</p>}
-      <TamperLab />
-      <section className="tamper beat-embed" id="play" aria-labelledby="beat-title">
-        <div className="tamper-head">
-          <p className="tamper-kicker">beat the ai</p>
-          <h2 id="beat-title">
-            race its <i>sealed</i> predictions.
-          </h2>
-          <p>
-            The agent predicts the next 3 five-minute candles and writes the call on Solana before they happen. Draw yours
-            right here, lock it, and see who lands closer. Its call can&apos;t change once the candles show up: that&apos;s
-            the receipt at work.
-          </p>
-        </div>
-        <BeatTheAI lazy />
-      </section>
       <div className="overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-sm">
           <thead className="bg-panel text-left text-xs text-mute">
@@ -238,6 +259,28 @@ export default function Verifier() {
             ))}
           </tbody>
         </table>
+      </div>
+      </div>
+
+      <div id="panel-tamper" role="tabpanel" hidden={tab !== "tamper"}>
+        <TamperLab />
+      </div>
+
+      <div id="panel-play" role="tabpanel" hidden={tab !== "play"}>
+      <section className="tamper beat-embed" aria-labelledby="beat-title">
+        <div className="tamper-head">
+          <p className="tamper-kicker">beat the ai</p>
+          <h2 id="beat-title">
+            race its <i>sealed</i> predictions.
+          </h2>
+          <p>
+            The agent predicts the next 3 five-minute candles and writes the call on Solana before they happen. Draw yours
+            right here, lock it, and see who lands closer. Its call can&apos;t change once the candles show up: that&apos;s
+            the receipt at work.
+          </p>
+        </div>
+        <BeatTheAI lazy showRecord />
+      </section>
       </div>
     </div>
   );
