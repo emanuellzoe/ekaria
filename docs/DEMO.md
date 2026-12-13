@@ -1,9 +1,9 @@
 # Ekaria: demo video brief
 
 The story behind the demo video (problem, solution, features, strengths, limits) and the shot-by-shot plan.
-The video itself is built in [`demo/video`](../demo/video) with Remotion; voice-over and sound come from ElevenLabs.
+**Watch it:** [demo video (2:23)](https://x.com/emanuellzoe/status/2132014330115948789). It is built in [`demo/video`](../demo/video) with Remotion; voice-over and sound come from ElevenLabs.
 
-Numbers below come from the agent's live paper run on 13 Dec 2026 (snapshot behind [ekaria.vercel.app](https://ekaria.vercel.app)).
+Numbers below come from the agent's live paper run on 13 Dec 2026 (the video was recorded earlier the same day, so its counters are a little lower) (snapshot behind [ekaria.vercel.app](https://ekaria.vercel.app)).
 
 ---
 
@@ -55,8 +55,8 @@ So the real question isn't "is this bot profitable?" It is **"can I prove what t
 ## 5. Limits (honest)
 
 - **Paper trading on devnet.** Prices and data are real; fills are simulated at live quotes and labelled. Mainnet live mode exists in the code but was never run.
-- **It barely trades yet.** In the current run, 1 of 272 decisions placed an order; the rest were Grid decisions that only watched. Paper equity is $49.58 from $50 (−0.8% drawdown). The receipts prove *honesty*, not *profitability*.
-- **Rug Shield has fired once** in this run (a sell-pressure exit on hyUSD), so it is lightly tested in live conditions.
+- **It barely trades yet.** In the current run, 2 of 366 decisions placed an order; the rest were Grid, Trend or Halt decisions that only watched. Paper equity is $49.43 from $50 (−1.1% drawdown). The receipts prove *honesty*, not *profitability*.
+- **Rug Shield has fired twice** in this run (sell-pressure exits on hyUSD and STONK), so it is lightly tested in live conditions.
 - **A receipt proves timing, not truth of the input.** It proves what the agent saw and decided, and when. If CoinGecko data were wrong, the receipt would faithfully record the wrong data.
 - **One operator key, one machine.** The agent runs on a single Mac; the operator could stop committing (which would show as a gap in time, not a hidden edit).
 - **Small LLM.** llama3.2 3B keeps costs at zero but writes plain reasoning; the strategy itself is rule-based indicators.

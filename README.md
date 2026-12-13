@@ -1,6 +1,6 @@
 # Ekaria
 
-**The AI trader that keeps its receipts.** Live: [ekaria.vercel.app](https://ekaria.vercel.app)
+**The AI trader that keeps its receipts.** Live: [ekaria.vercel.app](https://ekaria.vercel.app) · Demo video: [2:23 on X](https://x.com/emanuellzoe/status/2132014330115948789)
 
 Every AI agent says "trust me". Ekaria posts a receipt to Solana *before* every move: a hash of the CoinGecko data it saw, its reasoning and the order it is about to place. Each receipt is chained to the previous one, so no decision can later be deleted, edited or reordered without anyone noticing, and anyone can check the whole history in a browser.
 
