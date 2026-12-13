@@ -88,7 +88,7 @@ Format: 1920×1080, 30 fps. A cinematic kinetic-type launch film: slow-drifting 
 
 Music: a short loop made with ElevenLabs sound generation (the Music API needs a paid plan), ducked under the voice. Loudness is normalised (voice −16, effects −20, music −18 LUFS).
 
-**Characters.** Eki and TrustMeBot are original pixel-art characters drawn for this video (`demo/video/src/mascots.tsx`), in the style of Instagram character-skit reels. They are not based on any existing brand mascot.
+**Characters.** Eki and TrustMeBot are original pixel-art characters drawn for this video (`demo/video/src/mascots.tsx`). They are not based on any existing brand mascot.
 
 ## 7. Making it
 

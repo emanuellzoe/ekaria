@@ -2,7 +2,7 @@ import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { C } from "./ui";
 
 /**
- * Original pixel-art characters for the hook (Instagram-style character skit).
+ * Original pixel-art characters for the hook (character skit).
  *  - Eki: Ekaria's mascot, a little lime blob with a ✦ antenna. Skeptical, asks for receipts.
  *  - TrustMeBot: a shady trading bot in sunglasses with a gold chain.
  */

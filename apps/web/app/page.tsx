@@ -5,7 +5,7 @@ import { COINGECKO_API_URL, Logo, SOLANA_URL } from "@/components/Brand";
 import { PredictionDemo } from "@/components/PredictionDemo";
 import { HeroPrint } from "@/components/HeroPrint";
 import { useEffect, useState } from "react";
-import "./landing-idea.css";
+import "./landing.css";
 import { short } from "@/lib/api";
 import { usePoll } from "@/lib/usePoll";
 import type { DecisionRow, HealthRow, Status } from "@/lib/types";

@@ -124,4 +124,4 @@ Run modes: `dry` (no network writes), `paper` (live prices, simulated fills, com
 
 ## Credits
 
-Data by [CoinGecko API](https://www.coingecko.com/en/api). Swaps via Jupiter. Concepts inspired by Gridora and Neural Alpha (BNB Hack: AI Trading Agent Edition); no code was copied.
+Data by [CoinGecko API](https://www.coingecko.com/en/api). Swaps via Jupiter.

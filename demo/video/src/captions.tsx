@@ -1,7 +1,7 @@
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { C, FONT } from "./ui";
 
-/** Reels-style captions: a few words at a time, the spoken word lit in lime. */
+/** Captions: a few words at a time, the spoken word lit in lime. */
 export function Captions({ text, words, lead, seconds }: { text: string; words?: { w: string; t: number }[]; lead: number; seconds: number }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();

@@ -19,7 +19,7 @@ export function Hook({ dur }: P) {
   const pump = Math.abs(Math.sin(f / 5)) * 14;
   return (
     <Stage>
-      {/* floor line, Instagram-skit style */}
+      {/* floor line */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 820, height: 4, background: "#1d1d1d" }} />
       {/* TrustMeBot */}
       <div style={{ position: "absolute", left: 300, top: 470, transform: `translateX(${(1 - botIn) * -700 - botOut * 900}px)` }}>
