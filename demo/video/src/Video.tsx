@@ -1,6 +1,6 @@
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Captions } from "./captions";
-import { BeatCine, ChainCards, Evolved, Grid, Health, OutroCine, Rebuilt, Roller, RugCine, TamperCine } from "./cine";
+import { ChainCards, Game, Evolved, Grid, Health, OutroCine, Rebuilt, Roller, RugCine, TamperCine } from "./cine";
 import { Hook } from "./scenes";
 import { SCENES, type SceneId, type SfxId } from "./script";
 
@@ -16,7 +16,7 @@ export const VO_LEAD = 8; // frames of breath before each line
 const TAIL = 22; // frames after each line before the next scene
 
 /** Scene length: its voice line (or a reading-speed estimate before audio exists) plus breathing room. */
-const MIN_FRAMES: Partial<Record<SceneId, number>> = { hook: 190, rebuilt: 120, roller: 150, grid: 120, chain: 150, outro: 150 };
+const MIN_FRAMES: Partial<Record<SceneId, number>> = { hook: 190, rebuilt: 120, roller: 150, grid: 120, chain: 150, game: 360, outro: 150 };
 export function sceneFrames(id: SceneId, manifest: Manifest): number {
   const s = SCENES.find((x) => x.id === id)!;
   const secs = manifest.vo[id]?.seconds ?? s.vo.split(" ").length / 2.6;
@@ -34,7 +34,7 @@ const VIEW: Record<SceneId, (p: { dur: number; at: At }) => React.ReactNode> = {
   chain: ChainCards,
   tamper: TamperCine,
   rug: RugCine,
-  beat: BeatCine,
+  game: Game,
   outro: OutroCine,
 };
 
@@ -50,7 +50,17 @@ const CUES: Record<SceneId, (d: number, at: At) => [SfxId, number, number?][]> =
   chain: (d, at) => [["whoosh", 0, 0.5], ...[0, 1, 2].map((i) => ["tick", 20 + i * 6, 0.45] as [SfxId, number, number]), ["glitch", at("breaks", 0.55) - 2]],
   tamper: (d, at) => [["whoosh", 0, 0.5], ["tick", 26, 0.6], ["type", 34, 0.6], ["glitch", at("solana", 0.55) - 2], ["alarm", at("solana", 0.55), 0.4]],
   rug: (d, at) => [["whoosh", 0, 0.5], ["alarm", 10, 0.45], ["swipe", at("sells", 0.45), 0.7], ["chime", at("sells", 0.45) + 18, 0.6]],
-  beat: (d, at) => [["whoosh", 0, 0.5], ["tick", at("can", 0.45) + 16, 0.6], ["chime", at("can", 0.45) + 10, 0.5]],
+  game: (d, at) => [
+    ["whoosh", 0, 0.5],
+    ["stamp", at("seals", 0.14) + 8, 0.6],
+    ...[0, 1, 2].map((k) => ["tick", at("draw", 0.34) + 1 + k * 7, 0.5] as [SfxId, number, number]),
+    ["tick", Math.max(at("lock", 0.4) + 8, at("draw", 0.34) + 30), 0.8],
+    ["riser", at("real", 0.6) - 40, 0.35],
+    ["chime", at("real", 0.6) + 2, 0.5],
+    ["roll", at("scored", 0.75), 0.5],
+    ["swell", at("can", 0.9) - 30, 0.45],
+    ["impact", at("can", 0.9) + 4, 0.7],
+  ],
   outro: (d, at) => [["swell", at("ekaria", 0.5) - 44, 0.5], ["impact", at("ekaria", 0.5) - 4], ["shimmer", at("ekaria", 0.5), 0.6]],
 };
 

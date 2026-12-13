@@ -3,16 +3,16 @@
  * Style: cinematic kinetic-type launch film (short lines, lots of air), opened by a character skit.
  */
 export const SCENES = [
-  { id: "hook", vo: "Every trading bot says the same thing. Trust me." },
-  { id: "evolved", vo: "Trading moved on-chain. Trust never did." },
-  { id: "rebuilt", vo: "So we rebuilt it. Meet Ekaria." },
-  { id: "roller", vo: "An AI agent for small Solana tokens. It scores them, seals every decision on Solana, and only then trades." },
-  { id: "health", vo: "Every five minutes, thousands of pools get a health score from CoinGecko data. Under seventy-five? Skipped." },
-  { id: "grid", vo: "Scan. Seal. Trade. Every receipt goes on-chain before the move." },
-  { id: "chain", vo: "Each one is chained to the last. Edit a single receipt, and the whole chain breaks, for everyone to see." },
-  { id: "tamper", vo: "Try it. Fake a win in the Tamper Lab. Solana won't match." },
-  { id: "rug", vo: "When a pool starts draining, Rug Shield sells to USDC. On the record." },
-  { id: "beat", vo: "Its predictions are sealed too. Can you beat the AI?" },
+  { id: "hook", vo: "Every trading bot says the same thing… trust me." },
+  { id: "evolved", vo: "Trading moved on-chain. Trust? Never did." },
+  { id: "rebuilt", vo: "So… we rebuilt it. Meet Ekaria." },
+  { id: "roller", vo: "It's an AI agent for small Solana tokens. It scores them, seals every decision on Solana, and only then trades." },
+  { id: "health", vo: "Every five minutes, it checks thousands of pools with CoinGecko data. Under seventy-five? Nope. Skipped." },
+  { id: "grid", vo: "Scan. Seal. Trade. The receipt hits the chain before the trade does." },
+  { id: "chain", vo: "And every receipt is chained to the last one. Change a single one, and the whole chain breaks. Out in the open." },
+  { id: "tamper", vo: "Don't believe us? Fake a win in the Tamper Lab. Solana won't match." },
+  { id: "rug", vo: "If a pool starts draining, Rug Shield sells to USDC. And yep, that's on the record too." },
+  { id: "game", vo: "Now, the fun part. The AI seals its guess for the next three candles. You draw yours, and lock it in before the timer runs out. Then the real candles close, and both get scored. So… can you beat the AI?" },
   { id: "outro", vo: "Stop trusting. Start checking. Ekaria." },
 ] as const;
 

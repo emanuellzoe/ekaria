@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import data from "./data.json";
-import { C, EkariaMark, FONT, MONO, TokenLogo, ramp, short } from "./ui";
+import { C, EkariaMark, FONT, MONO, TokenLogo, makeCandles, ramp, short } from "./ui";
 
 /* Cinematic kinetic-type scenes: blurred orbs, words that resolve out of blur, light/dark cuts,
    slot-machine words, stacked type, grid layouts and floating 3D product cards. */
@@ -461,6 +461,195 @@ export function OutroCine({ dur, at }: P) {
             <Img src={staticFile("brand/solana-logo.svg")} style={{ height: 28 }} />
             <Img src={staticFile("brand/coingecko-api.svg")} style={{ height: 40 }} />
           </div>
+        </div>
+      </Center>
+    </Shot>
+  );
+}
+
+/* ------------------------------------------------------------------ 10 · the candle game (mirrors /verifier#play) */
+const HN = 14; // history candles shown; the last 3 are the round
+const G_ALL = makeCandles(HN + 3, 11, (i) => (i < 6 ? 0.7 : i < HN ? (i % 3 ? 0.4 : -0.9) : [1.4, -1.1, 1.8][i - HN]!));
+const G_HIST = G_ALL.slice(0, HN);
+const G_REAL = G_ALL.slice(HN);
+// the player's drawn guess and the agent's sealed guess (illustrative round)
+const G_YOU = G_REAL.map((k, i) => ({ o: k.o, c: k.c + [1.2, -1.6, 2]![i]!, h: k.h + 1.4, l: k.l - 0.8 }));
+const G_AI = G_REAL.map((k, i) => ({ o: k.o, c: k.c + [0.5, -0.8, 0.9][i]! }));
+
+export function Game({ dur, at }: P) {
+  const f = useCurrentFrame();
+  const sealAt = at("seals", 0.14);
+  const drawAt = at("draw", 0.34);
+  const lockAt = at("lock", 0.4);
+  const realAt = at("real", 0.6);
+  const scoreAt = at("scored", 0.75);
+  const askAt = at("can", 0.9);
+
+  // chart geometry (absolute, inside the 1920×1080 frame)
+  const X0 = 170;
+  const Y0 = 400;
+  const W = 1060;
+  const H = 470;
+  const N = G_ALL.length;
+  const step = W / (N + 1);
+  const all = [...G_ALL, ...G_YOU];
+  const lo = Math.min(...all.map((k) => k.l)) - 2;
+  const hi = Math.max(...all.map((k) => k.h)) + 2;
+  const y = (p: number) => H - ((p - lo) / (hi - lo)) * H;
+  const x = (i: number) => step * (i + 1);
+  const bw = step * 0.56;
+  const zoneX = x(HN) - step / 2;
+
+  // the player drags each guess into place, one after another
+  const drag = (k: number) => ramp(f, drawAt + 1 + k * 7, 7, ease);
+  const lockClick = Math.max(lockAt + 8, drawAt + 30);
+  const locked = f >= lockClick;
+  const secs = Math.max(0, 277 - Math.floor(f / 3));
+  const timer = locked ? "locked ✓" : `lock within ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+
+  // cursor path: idle → each guess handle (dragging) → lock button
+  const hx = (k: number) => X0 + x(HN + k) + 6;
+  const hy = (k: number, t: number) => Y0 + y(G_YOU[k]!.o + (G_YOU[k]!.c - G_YOU[k]!.o) * t);
+  const key = [drawAt - 10, drawAt + 1, drawAt + 8, drawAt + 15, drawAt + 22, lockClick - 6, lockClick];
+  const kx = [1500, hx(0), hx(0), hx(1), hx(2), 1060, 1060];
+  const ky = [1000, hy(0, 0), hy(0, 1), hy(1, 1), hy(2, 1), 978, 978];
+  const cx = interpolate(f, key, kx, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
+  const cy = interpolate(f, key, ky, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
+  const press = Math.max(0, 1 - Math.abs(f - lockClick) / 5);
+
+  const reveal = (k: number) => ramp(f, realAt + k * 6, 10, ease);
+  const score = (to: number) => Math.round(interpolate(f, [scoreAt, scoreAt + 24], [0, to], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) }));
+  const ask = ramp(f, askAt - 4, 14, ease);
+  const stamp = spring({ frame: f - (sealAt + 8), fps: 30, config: { damping: 11, mass: 0.6 } });
+  const pct = (k: { o: number; c: number }) => `${k.c >= k.o ? "↗ +" : "↘ "}${(((k.c - k.o) / k.o) * 8).toFixed(2)}%`; // scaled to a 5-minute move
+
+  return (
+    <Shot dur={dur} push={0.02} orbs={{ intensity: 0.7 }}>
+      <AbsoluteFill style={{ filter: `blur(${ask * 12}px)`, opacity: 1 - ask * 0.55 }}>
+        <div style={{ position: "absolute", left: 130, top: 70 }}>
+          <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: "0.2em", color: C.lime, opacity: ramp(f, 2, 10) }}>THE CANDLE GAME</div>
+          <Blur text="race its *sealed* predictions." start={4} gap={3} size={78} weight={600} style={{ marginTop: 12 }} />
+        </div>
+
+        {/* chart panel */}
+        <div style={{ position: "absolute", left: 130, top: 270, width: 1140, height: 760, borderRadius: 28, background: "rgba(20,20,20,.9)", border: `1px solid ${C.line}`, opacity: ramp(f, 4, 12) }} />
+        <div style={{ position: "absolute", left: 170, top: 300, opacity: ramp(f, 6, 12) }}>
+          <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: "-0.03em" }}>PSOL / SOL</div>
+          <div style={{ fontFamily: MONO, fontSize: 20, color: C.mute, marginTop: 4 }}>5-minute candles · live round #289</div>
+        </div>
+        <div style={{ position: "absolute", right: 1920 - 1230, top: 312, fontFamily: MONO, fontSize: 24, color: locked ? C.paper : C.lime, opacity: ramp(f, 8, 10) }}>{timer}</div>
+
+        <svg width={W} height={H} style={{ position: "absolute", left: X0, top: Y0, overflow: "visible" }}>
+          <rect x={zoneX} y={-10} width={W - zoneX + 10} height={H + 20} fill="rgba(200,255,61,.06)" opacity={ramp(f, 10, 12)} />
+          <line x1={zoneX} x2={zoneX} y1={-10} y2={H + 10} stroke={C.lime} strokeWidth={2} strokeDasharray="6 7" opacity={ramp(f, 10, 12)} />
+          {G_HIST.map((k, i) => {
+            const t = ramp(f, 6 + i * 1.6, 8);
+            const up = k.c >= k.o;
+            const col = up ? "#7fae2c" : "#b4513a";
+            return (
+              <g key={i} opacity={t}>
+                <line x1={x(i)} x2={x(i)} y1={y(k.h)} y2={y(k.l)} stroke={col} strokeWidth={2} />
+                <rect x={x(i) - bw / 2} y={y(Math.max(k.o, k.c))} width={bw} height={Math.max(3, Math.abs(y(k.o) - y(k.c)))} fill={col} />
+              </g>
+            );
+          })}
+          {/* the player's guesses: wick dots + lime body handle, dragged into place */}
+          {G_YOU.map((k, i) => {
+            const t = drag(i);
+            const c = k.o + (k.c - k.o) * t;
+            const h = k.o + (k.h - k.o) * t;
+            const l = k.o + (k.l - k.o) * t;
+            const dim = 1 - reveal(i) * 0.55;
+            return (
+              <g key={`y${i}`} opacity={ramp(f, drawAt - 6, 8) * dim}>
+                <line x1={x(HN + i)} x2={x(HN + i)} y1={y(h)} y2={y(l)} stroke="#fff" strokeWidth={2.5} />
+                <rect x={x(HN + i) - bw / 2} y={y(Math.max(k.o, c))} width={bw} height={Math.max(4, Math.abs(y(k.o) - y(c)))} fill="rgba(255,255,255,.18)" stroke="#fff" strokeWidth={2} />
+                <rect x={x(HN + i) - bw / 2 - 4} y={y(c) - 5} width={bw + 8} height={10} rx={3} fill={C.lime} />
+                <circle cx={x(HN + i)} cy={y(h)} r={8} fill={C.ink} stroke="#fff" strokeWidth={3} />
+                <circle cx={x(HN + i)} cy={y(l)} r={8} fill={C.ink} stroke="#fff" strokeWidth={3} />
+              </g>
+            );
+          })}
+          {/* what really happened */}
+          {G_REAL.map((k, i) => {
+            const t = reveal(i);
+            const up = k.c >= k.o;
+            const col = up ? C.lime : C.bad;
+            const top = y(Math.max(k.o, k.c));
+            const hgt = Math.max(4, Math.abs(y(k.o) - y(k.c)));
+            return (
+              <g key={`r${i}`} opacity={t}>
+                <line x1={x(HN + i) + bw * 0.9} x2={x(HN + i) + bw * 0.9} y1={y(k.h)} y2={y(k.l)} stroke={col} strokeWidth={3} />
+                <rect x={x(HN + i) + bw * 0.9 - bw / 2} y={top + hgt * (1 - t)} width={bw} height={hgt * t} fill={col} />
+              </g>
+            );
+          })}
+        </svg>
+        <div style={{ position: "absolute", left: 170, top: 950, display: "flex", gap: 40, fontFamily: MONO, fontSize: 22, color: C.mute, opacity: ramp(f, drawAt, 10) }}>
+          <span>▢ your guess</span>
+          <span style={{ color: C.lime, opacity: reveal(0) }}>■ what really happened</span>
+        </div>
+        {/* lock button */}
+        <div style={{ position: "absolute", left: 960, top: 940, padding: "16px 34px", borderRadius: 14, background: locked ? "#1d2a08" : C.lime, color: locked ? C.lime : C.ink, border: `2px solid ${C.lime}`, fontWeight: 700, fontSize: 26, transform: `scale(${1 - press * 0.08})`, opacity: ramp(f, drawAt + 14, 8) * (1 - reveal(0) * 0.6) }}>
+          {locked ? "locked ✓" : "lock my guess"}
+        </div>
+
+        {/* the agent's sealed receipt */}
+        <div style={{ position: "absolute", left: 1330, top: 270, width: 470, opacity: ramp(f, sealAt - 6, 12), transform: `translateY(${(1 - ramp(f, sealAt - 6, 16, ease)) * 60}px)` }}>
+          <div style={{ fontSize: 30, color: C.lime, marginBottom: 14, fontWeight: 500 }}>the agent&apos;s call, sealed</div>
+          <div style={{ position: "relative", background: "#f4f4f2", color: "#111", fontFamily: MONO, padding: "28px 32px 34px", borderRadius: 6, boxShadow: "0 40px 80px -30px rgba(0,0,0,.9)" }}>
+            <div style={{ textAlign: "center", fontWeight: 700, letterSpacing: "0.12em", fontSize: 20 }}>AGENT&apos;S CALL · RECEIPT #0289</div>
+            <div style={{ textAlign: "center", color: "#666", fontSize: 17, marginTop: 4 }}>PSOL / SOL</div>
+            <div style={{ borderTop: "2px dashed #bbb", margin: "18px 0" }} />
+            {G_AI.map((k, i) => {
+              const open = reveal(i);
+              return (
+                <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 20, lineHeight: 1.9 }}>
+                  <span style={{ color: "#666" }}>CANDLE {i + 1}</span>
+                  <span style={{ position: "relative", minWidth: 150, textAlign: "right" }}>
+                    <b style={{ opacity: open }}>{pct(k)}</b>
+                    <span style={{ position: "absolute", right: 0, top: 9, width: 150, height: 18, background: "#111", opacity: 1 - open }} />
+                  </span>
+                </div>
+              );
+            })}
+            <div style={{ borderTop: "2px dashed #bbb", margin: "18px 0" }} />
+            {[
+              ["SEALED AT", "04:58:54 UTC"],
+              ["CANDLE 1 OPENS", "05:05:00 UTC"],
+              ["HASH", "553fef…0b33f8"],
+            ].map(([a, b]) => (
+              <div key={a} style={{ display: "flex", justifyContent: "space-between", fontSize: 17, lineHeight: 1.8 }}>
+                <span style={{ color: "#666" }}>{a}</span>
+                <b>{b}</b>
+              </div>
+            ))}
+            <div style={{ position: "absolute", left: 120, top: 120, padding: "6px 18px", border: `3px solid ${C.bad}`, color: C.bad, fontWeight: 800, fontSize: 30, letterSpacing: "0.14em", borderRadius: 8, transform: `rotate(-9deg) scale(${2 - stamp})`, opacity: Math.min(1, stamp) * (1 - reveal(0)) }}>🔒 SEALED</div>
+          </div>
+          {/* scores */}
+          <div style={{ display: "flex", gap: 18, marginTop: 26, opacity: ramp(f, scoreAt - 2, 8) }}>
+            {[
+              ["you", score(74), C.paper],
+              ["agent", score(81), C.lime],
+            ].map(([k, v, c]) => (
+              <div key={k as string} style={{ flex: 1, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 22, padding: "18px 0", textAlign: "center" }}>
+                <div style={{ fontSize: 88, fontWeight: 800, letterSpacing: "-0.05em", color: c as string, fontVariantNumeric: "tabular-nums" }}>{v}</div>
+                <div style={{ fontFamily: MONO, fontSize: 20, color: C.mute }}>{k} · /100</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <svg width={44} height={52} viewBox="0 0 22 26" style={{ position: "absolute", left: cx, top: cy, transform: `scale(${1 - press * 0.18})`, filter: "drop-shadow(0 6px 10px rgba(0,0,0,.5))", opacity: ramp(f, drawAt - 12, 6) * (1 - ramp(f, lockClick + 8, 8)) }}>
+          <path d="M1 1 L1 20 L6 15 L9.5 23 L13 21.5 L9.5 14 L16 14 Z" fill="#fff" stroke="#111" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
+      </AbsoluteFill>
+
+      {/* the question */}
+      <Center>
+        <div style={{ opacity: ask }}>
+          <Blur text="can you *beat the AI?*" start={askAt} gap={4} size={140} weight={700} />
+          <div style={{ marginTop: 30, fontFamily: MONO, fontSize: 32, color: C.mute, opacity: ramp(f, askAt + 14, 10) }}>ekaria.vercel.app/verifier#play</div>
         </div>
       </Center>
     </Shot>

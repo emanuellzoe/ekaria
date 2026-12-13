@@ -13,8 +13,8 @@ if (!KEY) {
   console.error("ELEVENLABS_API_KEY is not set. Add it to the repo's .env (gitignored), then run again.");
   process.exit(1);
 }
-const VOICE = process.env.ELEVENLABS_VOICE_ID || "JBFqnCBsd6RMkjVDRZzb"; // "George": warm, confident narrator
-const MODEL = process.env.ELEVENLABS_MODEL || "eleven_multilingual_v2";
+const VOICE = process.env.ELEVENLABS_VOICE_ID || "iP95p4xoKVk53GoZ742B"; // "Chris": casual, down-to-earth, sounds like a person talking
+const MODEL = process.env.ELEVENLABS_MODEL || "eleven_v3"; // most expressive model; still returns word timings
 const FORCE = process.argv.includes("--force");
 const API = "https://api.elevenlabs.io/v1";
 const dir = new URL("../public/audio/", import.meta.url);
@@ -54,10 +54,10 @@ for (let i = 0; i < SCENES.length; i++) {
     {
       text: s.vo,
       model_id: MODEL,
-      voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.25, use_speaker_boost: true },
-      // keep intonation continuous across scenes
-      previous_text: SCENES[i - 1]?.vo,
-      next_text: SCENES[i + 1]?.vo,
+      // v3 only takes stability 0 / 0.5 / 1 ("creative" / "natural" / "robust")
+      voice_settings: MODEL === "eleven_v3" ? { stability: 0.5, similarity_boost: 0.8 } : { stability: 0.35, similarity_boost: 0.75, style: 0.4, use_speaker_boost: true },
+      // keep intonation continuous across scenes (v3 does not take these)
+      ...(MODEL === "eleven_v3" ? {} : { previous_text: SCENES[i - 1]?.vo, next_text: SCENES[i + 1]?.vo }),
     },
     "application/json",
   );

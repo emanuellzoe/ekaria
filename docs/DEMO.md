@@ -63,9 +63,9 @@ So the real question isn't "is this bot profitable?" It is **"can I prove what t
 - **The website is a snapshot.** For the hackathon it is served statically from an exported snapshot, so it refreshes when a new snapshot is deployed, not live.
 - **Ledger fields are still trading-shaped** (`mode`, `mint`), even though the hash itself can cover any JSON.
 
-## 6. The video (~65 s)
+## 6. The video (~75 s)
 
-Format: 1920×1080, 30 fps. A cinematic kinetic-type launch film: slow-drifting blurred lime orbs, words that resolve out of blur, cuts between dark and pale scenes, a slot-machine word, stacked type, a grid layout and floating 3D product cards. Black + lime (#c8ff3d), Geist. Every on-screen number is real. Captions only appear in the opening skit; after that the kinetic type carries the words. Animations and sound cues are locked to the narrator's word timings from ElevenLabs.
+Format: 1920×1080, 30 fps. A cinematic kinetic-type launch film: slow-drifting blurred lime orbs, words that resolve out of blur, cuts between dark and pale scenes, a slot-machine word, stacked type, a grid layout and floating 3D product cards. Black + lime (#c8ff3d), Geist. Every on-screen number is real, except the candle-game round, which is a re-enactment. Voice: ElevenLabs `eleven_v3`, voice "Chris" (casual, conversational); the script is written the way a person talks. Captions only appear in the opening skit; after that the kinetic type carries the words. Animations and sound cues are locked to the narrator's word timings from ElevenLabs.
 
 | # | Scene | Voice-over | On screen | Sound |
 | --- | --- | --- | --- | --- |
@@ -78,7 +78,7 @@ Format: 1920×1080, 30 fps. A cinematic kinetic-type launch film: slow-drifting 
 | 7 | Chain | "Each one is chained to the last. Edit a single receipt, and the whole chain breaks…" | Tilted app screenshots; real receipts #268–#271 linked, then the links turn red | ticks, glitch |
 | 8 | Tamper Lab | "Try it. Fake a win in the Tamper Lab. Solana won't match." | Tamper Lab card, "fake a win?" → glitch "✗ hash doesn't match" | type, glitch, alarm |
 | 9 | Rug Shield | "When a pool starts draining, Rug Shield sells to USDC. On the record." | Red orbs, "smells a rug?", real hyUSD → USDC, tx signature | alarm, swipe, chime |
-| 10 | Beat the AI | "Its predictions are sealed too. Can you beat the AI?" | Pale scene, Beat-the-AI card, cursor | tick, chime |
+| 10 | **The candle game** | "Now, the fun part. The AI seals its guess for the next three candles. You draw yours, and lock it in… Then the real candles close, and both get scored. So… can you beat the AI?" | Motion version of `/verifier#play`: PSOL/SOL chart with the guess zone, the agent's receipt slammed with a SEALED stamp, a cursor drags three guess candles (bars and dots), "lock my guess", lock timer flips to "locked ✓", real candles grow in, the receipt opens, scores count up (you 74 · agent 81), then "can you beat the AI?". The round is a re-enactment with illustrative candles. | stamp, ticks, riser, chime, roll, impact |
 | 11 | Outro | "Stop trusting. Start checking. Ekaria." | Type → logo, ekaria.vercel.app, Solana + CoinGecko API | swell, impact, shimmer |
 
 Music: a short loop made with ElevenLabs sound generation (the Music API needs a paid plan), ducked under the voice. Loudness is normalised (voice −16, effects −20, music −18 LUFS).
