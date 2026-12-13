@@ -58,7 +58,7 @@ async function fromSnapshot<T>(path: string): Promise<T> {
         return out(row);
       }
       const term = (q.get("q") ?? "").toLowerCase();
-      return out(snap.health.filter((h) => !term || h.name.toLowerCase().includes(term) || h.mint.toLowerCase().includes(term)).slice(0, 50));
+      return out(snap.health.filter((h) => !term || h.name.toLowerCase().includes(term) || h.mint.toLowerCase().includes(term)).slice(0, Math.min(Math.max(Number(q.get("limit")) || 50, 1), 500)));
     }
   }
   throw new Error(`404 ${path}`);

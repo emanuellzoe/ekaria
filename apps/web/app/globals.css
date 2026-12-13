@@ -345,3 +345,56 @@ mark { transform: none !important; }
 .mode-switch button[aria-selected="true"] { color: var(--color-paper) !important; border-bottom-color: var(--color-wind) !important; }
 .mode-switch button[aria-selected="true"] .live-dot { background: var(--color-bad) !important; }
 .proof-button, .btn { border-radius: .9rem !important; }
+
+/* ================================================================== one width everywhere */
+html { scrollbar-gutter: stable; }
+.shell, .site-nav, .footer-inner, .built-on { max-width: 80rem; }
+
+/* ================================================================== token table */
+.tok-ic { border-radius: 50%; object-fit: cover; flex: none; background: #1a1a1a; }
+.tok-ph { display: inline-grid; place-items: center; color: var(--color-wind); font: 700 .8rem/1 var(--font-mono); background: #1c1c1c; }
+.tok-tools { display: flex; gap: 1rem 2rem; align-items: center; flex-wrap: wrap; }
+.tok-tools input { flex: 1 1 22rem; padding: .95rem 1.1rem; border-radius: .9rem; border: 1px solid #2a2a2a; background: #121212; color: var(--color-paper); font-size: 1rem; outline: none; }
+.tok-tools input:focus { border-color: var(--color-wind); }
+.tok-filters { display: flex; gap: 1.4rem; }
+.tok-filters button { padding: .35rem 0; border-bottom: 2px solid transparent; color: #8f8f8f; font-weight: 600; }
+.tok-filters button[aria-selected="true"] { color: var(--color-paper); border-bottom-color: var(--color-wind); }
+.tok-count { font: .8rem/1 var(--font-mono); color: #8f8f8f; }
+.tok-table { border: 1px solid #222; border-radius: 1.1rem; overflow: hidden; background: #101010; }
+.tok-row { display: grid; grid-template-columns: 2.4rem minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1.6fr) 7rem 7.5rem; gap: 1rem; align-items: center; width: 100%; padding: .8rem 1.2rem; text-align: left; }
+.tok-head { font: 600 .72rem/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #777; border-bottom: 1px solid #222; }
+.tok-item { border-bottom: 1px solid #1b1b1b; }
+.tok-item:last-child { border-bottom: 0; }
+.tok-item button.tok-row:hover, .tok-item.open > .tok-row { background: #161616; }
+.tok-n { font: .8rem/1 var(--font-mono); color: #666; }
+.tok-name { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+.tok-name b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tok-name small { color: #777; white-space: nowrap; }
+.tok-score { display: flex; align-items: center; gap: .7rem; }
+.tok-score b { font: 700 1rem/1 var(--font-mono); width: 2.2rem; }
+.tok-score > i, .tok-factors i { flex: 1; height: .35rem; border-radius: 1rem; background: #262626; overflow: hidden; display: block; }
+.tok-score > i > i, .tok-factors i > i { display: block; height: 100%; background: currentColor; border-radius: inherit; }
+.tok-score.ok { color: var(--color-wind); }
+.tok-score.meh { color: var(--color-warn); }
+.tok-score.bad { color: var(--color-bad); }
+.tok-weak { color: #a5a5a5; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tok-mint { font: .78rem/1 var(--font-mono); color: #777; }
+.tok-verdict { font-weight: 600; font-size: .85rem; }
+.tok-verdict.ok { color: var(--color-wind); }
+.tok-verdict.bad { color: #777; }
+.tok-detail { padding: .4rem 1.2rem 1.3rem 4.6rem; display: grid; gap: 1rem; background: #161616; }
+.tok-detail p { color: #cfcfcf; font-size: .92rem; }
+.tok-factors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; color: var(--color-wind); }
+.tok-factors span { display: flex; justify-content: space-between; font-size: .75rem; color: #9a9a9a; margin-bottom: .35rem; }
+.tok-factors span b { color: var(--color-paper); font-family: var(--font-mono); }
+.tok-links { display: flex; gap: 1.5rem; font-size: .85rem; font-weight: 600; }
+.tok-links a, .tok-links button { color: var(--color-wind); }
+.tok-empty { padding: 2rem 1.2rem; color: #8f8f8f; }
+.tok-more { margin: 0 auto; display: block; padding: .8rem 1.4rem; border-radius: .9rem; border: 1px solid #2a2a2a; font-weight: 600; color: var(--color-paper); }
+.tok-more:hover { border-color: var(--color-wind); }
+@media (max-width: 760px) {
+  .tok-row { grid-template-columns: 1.6rem minmax(0, 1.5fr) minmax(0, 1fr) 6rem; }
+  .hide-sm { display: none; }
+  .tok-detail { padding-left: 1.2rem; }
+  .tok-factors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

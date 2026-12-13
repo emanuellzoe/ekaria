@@ -132,3 +132,20 @@ a.tile:hover { transform: translateY(-3px); border-color: #3a3a3a; }
 @media (prefers-reduced-motion: reduce) {
   .hp *, .hp *::after { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
+
+/* hero motion v2: smaller, the AI's 3-candle guess comes first, then the seal, then the receipt */
+.hp { max-width: 21rem; zoom: .9; }
+.hp-chart { height: 7.5rem; }
+.hp-chart g.guess rect { fill: none; stroke-dasharray: 2 1.6; stroke-width: 1.3; }
+.hp-chart g.guess { stroke: var(--color-wind); }
+.hp-chart g.guess line { stroke-dasharray: 2 1.6; }
+.hp-zone { fill: rgb(200 255 61 / .06); stroke: rgb(200 255 61 / .25); stroke-dasharray: 3 3; opacity: 0; animation: hp-show .4s ease 1s forwards; }
+.hp-zone-label { fill: var(--color-wind); font: 7px var(--font-mono); opacity: 0; animation: hp-show .4s ease 1s forwards; }
+.hp-s1 { animation: hp-show 0s 0s both, hp-hide 0s 2.3s forwards; }
+.hp-s2 { animation: hp-show 0s 2.3s forwards, hp-hide 0s 3.5s forwards; }
+.hp-s3 { animation: hp-show 0s 3.5s forwards; }
+.hp-scan { animation: hp-scan 1.2s ease-in-out 2.3s forwards; }
+.hp-slot::after { animation: hp-glow 1s ease 3.5s both; }
+.hp-paper .receipt { animation: hp-feed 2.4s cubic-bezier(.45, .05, .25, 1) 3.8s forwards; }
+.hp-head { white-space: nowrap; gap: 1rem; }
+.hp-zone-label { font-size: 8.5px; letter-spacing: .04em; }

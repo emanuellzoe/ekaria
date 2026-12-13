@@ -42,7 +42,9 @@ export async function startApi(agent: Agent) {
     return d ?? reply.code(404).send({ error: "not found" });
   });
 
-  app.get<{ Querystring: { q?: string } }>("/health", async (req) => store.searchHealth(req.query.q ?? ""));
+  app.get<{ Querystring: { q?: string; limit?: string } }>("/health", async (req) =>
+    store.searchHealth(req.query.q ?? "", Math.min(Math.max(Number(req.query.limit) || 50, 1), 500)),
+  );
   app.get<{ Params: { mint: string } }>("/health/:mint", async (req, reply) => {
     const h = store.health(req.params.mint);
     return h ?? reply.code(404).send({ error: "not scored yet" });

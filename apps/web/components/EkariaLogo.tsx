@@ -9,9 +9,10 @@ export function EkariaMark({ size = 28, mono }: { size?: number; mono?: string }
     <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
       <defs>
         <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#c8ff3d" />
-          <stop offset=".55" stopColor="#e9ffb0" />
-          <stop offset="1" stopColor="#ffffff" />
+          <stop offset="0" stopColor="#d6ff4f" />
+          <stop offset=".34" stopColor="#a8f07c" />
+          <stop offset=".7" stopColor="#4c9a3c" />
+          <stop offset="1" stopColor="#f2ffe8" />
         </linearGradient>
         <mask id={`m${id}`}>
           <circle cx="50" cy="50" r="48" fill="#fff" />
