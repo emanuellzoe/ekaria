@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { STORY } from "@/components/Story";
+import { EkariaMark } from "@/components/EkariaLogo";
 
 const links = STORY;
 
@@ -12,7 +13,7 @@ export function Nav() {
     <header className="site-header">
       <nav className="site-nav" aria-label="Main navigation">
         <Link href="/" className="brand" aria-label="Ekaria home">
-          <span className="brand-dot" aria-hidden="true" />
+          <EkariaMark size={26} />
           ekaria
         </Link>
         <div className="nav-items">

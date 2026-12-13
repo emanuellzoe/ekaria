@@ -315,3 +315,33 @@ mark { transform: none !important; }
 .nav-items a:hover { background: rgb(50 50 50 / .6); }
 .nav-items a[aria-current="page"] { border-color: rgb(200 255 61 / .5); color: var(--color-wind); }
 .nav-cta { border-radius: .7rem; background: var(--color-paper); color: #0a0a0a; }
+
+/* ================================================================== no pill chips, anywhere (user asked three times) */
+.site-header { position: sticky; background: rgb(10 10 10 / .82); backdrop-filter: blur(12px); padding: 0 1.5rem; border-bottom: 1px solid #1c1c1c; }
+.site-nav { max-width: 80rem; min-height: 68px; }
+.nav-items a, .nav-items a[aria-current="page"] { min-height: 68px; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; box-shadow: none; color: #9d9d9d; font-weight: 500; border-bottom: 2px solid transparent; }
+.nav-items { gap: 1.8rem; }
+.nav-items a:hover { background: none; color: var(--color-paper); }
+.nav-items a[aria-current="page"] { color: var(--color-paper); border-bottom-color: var(--color-wind); }
+.nav-cta { border-radius: .7rem; background: var(--color-wind); color: #0a0a0a; font-weight: 700; padding: .7rem 1.1rem; }
+
+.live-chip, .rule-chips li, .story-dots a, .story-dots [aria-current="step"] a, .tags span, .honest li, .demo-pill, .pill, .pill-open, .pill-locked, .pill-missed, .printer-slot, .mode-switch, .mode-switch button {
+  border: 0 !important; background: none !important; border-radius: 0 !important; box-shadow: none !important; backdrop-filter: none !important;
+}
+.live-chip { padding: 0; }
+.rule-chips { gap: .2rem 1.4rem; }
+.rule-chips li { padding: 0; font-size: .82rem; color: #b5b5b5; }
+.rule-chips li::before { content: "→ "; color: #555; }
+.rule-chips li.hot { color: var(--color-wind); }
+.story-dots { gap: 1.1rem; }
+.story-dots a { padding: 0 !important; color: #8a8a8a; }
+.story-dots a span { width: auto !important; height: auto !important; background: none !important; color: inherit !important; font-family: var(--font-mono); }
+.story-dots [aria-current="step"] a { color: var(--color-wind) !important; }
+.demo-pill, .pill { padding: 0 !important; font-family: var(--font-mono); }
+.pill-open { color: var(--color-wind) !important; }
+.pill-missed { color: var(--color-warn) !important; }
+.mode-switch { padding: 0 !important; gap: 1.6rem !important; }
+.mode-switch button { padding: .3rem 0 !important; border-bottom: 2px solid transparent !important; }
+.mode-switch button[aria-selected="true"] { color: var(--color-paper) !important; border-bottom-color: var(--color-wind) !important; }
+.mode-switch button[aria-selected="true"] .live-dot { background: var(--color-bad) !important; }
+.proof-button, .btn { border-radius: .9rem !important; }
