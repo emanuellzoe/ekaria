@@ -6,3 +6,7 @@ allowBuilds:
   esbuild: true
   bufferutil: false
   utf-8-validate: false
+
+# security: build-time CSS parser, patched line (GHSA advisories on <=8.5.22)
+overrides:
+  postcss: ">=8.5.23 <9"
