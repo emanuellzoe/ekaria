@@ -161,7 +161,7 @@ export default function Verifier() {
       <PageIntro
         step="prove"
         title={<>don&apos;t trust it. <i>check it.</i></>}
-        why={<>Any bot can post a great track record. This page lets you prove Ekaria&apos;s is real, right in your browser, against Solana. Pick one of three ways below: each takes about a minute.</>}
+        why={<>Any bot can fake a track record. Prove this one didn&apos;t, right in your browser.</>}
       />
       <div className="prove-tabs" role="tablist" aria-label="Three ways to check the agent">
         {TABS.map((t, i) => (
@@ -182,14 +182,12 @@ export default function Verifier() {
       </div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mt-1 max-w-2xl text-sm text-mute">
-            <b className="text-paper">How the check works:</b>{" "}
-            Each decision (the CoinGecko data it used, the health factors, indicator values and the planned order) is hashed
-            and committed to Solana before the agent trades. This page recomputes the hash in your browser and reads the
-            commit transaction on Solana. &quot;Verify all&quot; also folds every decision into a hash chain and compares it with the
-            agent&apos;s on-chain head, so a deleted, edited or reordered decision is caught. No login, no trust in the operator.
-            Paper fills are labelled.
-          </p>
+          <ul className="rule-chips" aria-label="How the check works">
+            <li>re-hash every decision in your browser</li>
+            <li>match it to its Solana tx</li>
+            <li>chain head catches deletes &amp; edits</li>
+            <li className="hot">no login, no trust</li>
+          </ul>
         </div>
       </div>
       {chain.state !== "idle" && (
@@ -273,11 +271,7 @@ export default function Verifier() {
           <h2 id="beat-title">
             race its <i>sealed</i> predictions.
           </h2>
-          <p>
-            The agent predicts the next 3 five-minute candles and writes the call on Solana before they happen. Draw yours
-            right here, lock it, and see who lands closer. Its call can&apos;t change once the candles show up: that&apos;s
-            the receipt at work.
-          </p>
+          <p>The ai seals its next 3 candles on Solana. Draw yours. Closest wins.</p>
         </div>
         <BeatTheAI lazy showRecord />
       </section>

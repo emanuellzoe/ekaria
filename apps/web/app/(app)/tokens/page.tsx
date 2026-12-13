@@ -34,7 +34,7 @@ export default function Tokens() {
       <PageIntro
         step="pick"
         title={<>is this token <i>safe?</i></>}
-        why={<>Most small Solana tokens are traps: thin pools, fake volume, or creators ready to pull the money. Before trading, the agent gives every pool a health score from 0 to 100 using CoinGecko data. Below its bar (75 on the &ldquo;safe&rdquo; setting it runs now), it won&apos;t touch it. Search any token to see its score and why.</>}
+        why={<>Every pool gets a 0–100 health score from CoinGecko data. Under 75? The agent won&apos;t touch it.</>}
       >
         <CoinGeckoCredit height={20} />
       </PageIntro>

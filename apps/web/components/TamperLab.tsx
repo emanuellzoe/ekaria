@@ -119,10 +119,7 @@ export function TamperLab() {
         <h2 id="tamper-title">
           go on, <i>try to cheat.</i>
         </h2>
-        <p>
-          Pick any recorded decision and rewrite history: fake a winning trade, pump a health score, or put smarter words
-          in the AI&apos;s mouth. Your edit never leaves this browser. Then ask Solana if it agrees.
-        </p>
+        <p>Edit a real receipt. Fake a win, pump a score. Then ask Solana. (Edits stay in your browser.)</p>
       </div>
 
       {loadError && <p className="tamper-note">Could not load decisions: {loadError}</p>}

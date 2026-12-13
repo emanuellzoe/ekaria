@@ -19,16 +19,15 @@ export default function Feed() {
       <PageIntro
         step="protect"
         title={<>rug exits, <i>logged.</i></>}
-        why={<>A <b>rug pull</b> is when the people behind a token pull the money out of its trading pool, so the price crashes and holders can&apos;t sell. Rug Shield watches every pool the agent holds and sells to USDC (a dollar-pegged coin) the moment that money starts leaving. Every escape lands here and on Solana.</>}
+        why={<>Devs drain the pool, price goes to 0. The agent bails to USDC first.</>}
       />
       {error && <p className="text-sm text-bad">{error}</p>}
-      <p className="max-w-2xl text-sm text-mute">
-        <b className="text-paper">The exact rules:</b>{" "}
-        Rug Shield polls every pool the agent holds and sells to USDC when liquidity drops &gt;30% in 5 minutes, the health
-        score falls below 40, or sells exceed 80% of recent trades. It reduces losses on gradual rugs and dumps; a liquidity
-        pull inside a single transaction cannot be front-run. Exits skip the pre-trade commit for speed and are recorded
-        on-chain right after. Rescued tokens are blacklisted.
-      </p>
+      <ul className="rule-chips" aria-label="When the agent exits">
+        <li>liquidity −30% in 5 min</li>
+        <li>health under 40</li>
+        <li>sells over 80% of trades</li>
+        <li className="hot">→ sell to USDC, log it on Solana</li>
+      </ul>
       {data?.length === 0 && <p className="text-mute">No rescues yet.</p>}
       <div className="space-y-3">
         {data?.map((r) => {

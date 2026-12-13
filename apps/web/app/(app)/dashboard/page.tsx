@@ -32,7 +32,7 @@ export default function Home() {
       <PageIntro
         step="decide"
         title={<>what the agent is <i>doing</i></>}
-        why={<>Every 5 minutes the agent picks a healthy token, reads its chart and chooses a plan: <b>trend</b> (ride the move), <b>grid</b> (buy low, sell high inside a range) or <b>halt</b> (stay out). Each row below is one of those decisions, and each one was written to Solana as a receipt before anything happened. Money here is simulated (paper trading); prices are real.</>}
+        why={<>Every 5 min: pick a token, pick a plan (<b>trend</b>, <b>grid</b> or <b>halt</b>), write the receipt, trade. Fake money, real prices.</>}
       >
         <Link href="/verifier" className="proof-button">Check the receipts <span aria-hidden="true">→</span></Link>
       </PageIntro>

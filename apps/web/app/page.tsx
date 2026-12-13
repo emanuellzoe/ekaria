@@ -10,27 +10,20 @@ import { short } from "@/lib/api";
 import { usePoll } from "@/lib/usePoll";
 import type { DecisionRow, Status } from "@/lib/types";
 
-const problems = [
-  ["small tokens are wild.", "Thousands of new Solana tokens launch every day. Many are scams built to crash: a rug pull."],
-  ["ai bots say “trust me”.", "Trading bots post great track records. Screenshots can be faked, losing trades quietly deleted."],
-  ["so you can't tell.", "Is the bot good, or just good at hiding? Today there's no way to check."],
-];
-
 const glossary = [
-  ["receipt", "A short fingerprint of a decision (what the agent saw, decided and why) saved on Solana before it acts. Change one letter of the decision and the fingerprint no longer matches."],
-  ["hash", "That fingerprint. A one-way math function: easy to compute, impossible to fake."],
-  ["solana", "A public blockchain. Anything written there stays, with a timestamp, and nobody (not even us) can edit it."],
-  ["rug pull", "When a token's creators pull the money out of its pool. Price crashes, holders can't sell."],
-  ["candle", "5 minutes of price in one bar: where it opened and closed, plus its high and low."],
-  ["paper trading", "Real prices, fake money. The agent trades for real in simulation, so nobody's funds are at risk."],
-  ["devnet", "Solana's free test network. Same rules as the real one, no real money."],
+  ["receipt", "a decision's fingerprint, saved on Solana"],
+  ["hash", "that fingerprint. change 1 letter, it breaks"],
+  ["solana", "public chain. nobody edits it. not even us"],
+  ["rug pull", "devs drain the pool. price goes to 0"],
+  ["candle", "5 minutes of price in one bar"],
+  ["paper trading", "real prices, fake money"],
 ];
 
 const finePrint = [
-  ["paper money, real data.", "It trades on Solana devnet with live CoinGecko prices and simulated fills. No real funds are at risk."],
-  ["not rug-proof.", "A rug that pulls all liquidity in one transaction can't be front-run. Rug Shield is built for slow rugs and dumps."],
-  ["small brain, hard rules.", "The LLM is a small local model. When it says something off, hard-coded risk limits win every time."],
-  ["nothing hidden.", "Open source. Every decision is public, including the bad ones."],
+  "paper money, real prices",
+  "one-tx rugs can't be dodged",
+  "small local llm, hard limits win",
+  "open source, bad trades included",
 ];
 
 export default function Landing() {
@@ -64,19 +57,12 @@ export default function Landing() {
           <h1 className="hero-title">
             the ai trader
             <br />
-            that keeps its <mark>receipts</mark>.
+            that keeps <mark>receipts</mark>.
           </h1>
-          <p className="hero-sub">
-            Ekaria is an AI bot that trades small Solana tokens. Before every move, it writes a receipt on Solana: what it
-            saw, what it decided and why. Receipts can&apos;t be edited or deleted, so its track record can&apos;t be faked.{" "}
-            <em>No vibes. Just receipts.</em>
-          </p>
+          <p className="hero-sub">Every move hits Solana before it happens. No edits. No deleting. No cap.</p>
           <div className="hero-ctas">
             <a href="#play" className="btn btn-lime">
-              beat the ai <span aria-hidden="true">↓</span>
-            </a>
-            <a href="#how" className="btn btn-ghost">
-              how it works
+              watch it play <span aria-hidden="true">↓</span>
             </a>
             <Link href="/verifier" className="btn btn-ghost">
               check the receipts
@@ -118,78 +104,46 @@ export default function Landing() {
         </div>
       </div>
 
-      {/* ------------------------------------------------ a round, played for you */}
+      {/* ------------------------------------------------ 01 demo */}
       <section className="section" id="play">
         <div className="section-head">
-          <p className="kicker">beat the ai · watch one round</p>
+          <p className="kicker">(01) beat the ai</p>
           <h2 className="section-title">
-            can you out-guess <i>the ai?</i>
+            out-guess <i>the ai.</i>
           </h2>
-          <p className="section-sub">
-            A candle is 5 minutes of a token&apos;s price. The agent predicts the next three and locks its call on Solana
-            before they happen, so it can never pretend it called it. Here&apos;s how a round goes.
-          </p>
         </div>
         <PredictionDemo />
       </section>
 
-      {/* ------------------------------------------------ problem */}
-      <section className="section">
-        <div className="section-head">
-          <p className="kicker">the problem, in 10 seconds</p>
-          <h2 className="section-title">
-            ai traders want your <i>trust.</i>
-          </h2>
-        </div>
-        <ol className="problem">
-          {problems.map(([h, p], i) => (
-            <li key={h}>
-              <span>{String(i + 1).padStart(2, "0")}</span>
-              <h3>{h}</h3>
-              <p>{p}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="problem-answer">
-          Ekaria&apos;s answer: <mark>a bot that can&apos;t lie about its past</mark>, because it writes everything down on
-          Solana first.
-        </p>
-      </section>
-
-      {/* ------------------------------------------------ how it works */}
+      {/* ------------------------------------------------ 02 how */}
       <section className="section" id="how">
         <div className="section-head">
-          <p className="kicker">how it works</p>
+          <p className="kicker">(02) how it works</p>
           <h2 className="section-title">
-            four steps, every <i>5 minutes.</i>
+            4 steps. <i>every 5 min.</i>
           </h2>
-          <p className="section-sub">Each step has its own page, so you can watch it happen.</p>
         </div>
         <ol className="steps">
           {STORY.map((s) => (
             <li key={s.key} className="step">
               <span className="step-n">0{s.n}</span>
               <h3>{s.title}</h3>
-              <span className="step-tag">{s.tag}</span>
               <p>{s.plain}</p>
               <Link href={s.href} className="step-link">
-                see {s.page} <span aria-hidden="true">→</span>
+                {s.page} <span aria-hidden="true">→</span>
               </Link>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* ------------------------------------------------ three ways to check */}
+      {/* ------------------------------------------------ 03 check */}
       <section className="section">
         <div className="section-head">
-          <p className="kicker">step 4, up close</p>
+          <p className="kicker">(03) don&apos;t trust it</p>
           <h2 className="section-title">
-            three ways to catch it <i>lying.</i>
+            catch it <i>lying.</i>
           </h2>
-          <p className="section-sub">
-            You don&apos;t have to take our word for any of this. Pick one, it takes a minute.
-          </p>
         </div>
         <div className="ways">
           <Link href="/verifier" className="way">
@@ -203,11 +157,8 @@ export default function Landing() {
               ))}
             </div>
             <h3>re-check every receipt</h3>
-            <p>
-              Your browser rebuilds each receipt and compares it with Solana. All {status?.commits ?? "…"} of them, chained
-              together, so one missing or edited decision breaks the chain.
-            </p>
-            <span className="way-go">open the verifier →</span>
+            <p>Your browser vs. Solana. All {status?.commits ?? "…"} of them.</p>
+            <span className="way-go">verify →</span>
           </Link>
           <Link href="/verifier#tamper" className="way">
             <span className="way-verb">break</span>
@@ -217,11 +168,8 @@ export default function Landing() {
               <b>✗ doesn&apos;t match solana</b>
             </div>
             <h3>try to fake one</h3>
-            <p>
-              The Tamper Lab lets you edit a real receipt: turn a loss into a win, pump a score. Watch the fingerprint stop
-              matching. Edits never leave your browser.
-            </p>
-            <span className="way-go">open the tamper lab →</span>
+            <p>Edit a real receipt. Watch it fail.</p>
+            <span className="way-go">tamper lab →</span>
           </Link>
           <Link href="/verifier#play" className="way way-hot">
             <span className="way-verb">beat</span>
@@ -241,22 +189,19 @@ export default function Landing() {
                 </g>
               ))}
             </svg>
-            <h3>beat its predictions</h3>
-            <p>
-              The agent predicts the next 3 price candles and seals its call on Solana before they happen. Draw yours. Closest
-              to reality wins. A game, and the proof that it can&apos;t change its mind afterwards.
-            </p>
-            <span className="way-go">play beat the ai →</span>
+            <h3>beat its calls</h3>
+            <p>Draw 3 candles. Closest wins.</p>
+            <span className="way-go">play →</span>
           </Link>
         </div>
       </section>
 
-      {/* ------------------------------------------------ glossary */}
+      {/* ------------------------------------------------ 04 words */}
       <section className="section">
         <div className="section-head">
-          <p className="kicker">words, decoded</p>
+          <p className="kicker">(04) new here?</p>
           <h2 className="section-title">
-            new to crypto? <i>start here.</i>
+            words, <i>decoded.</i>
           </h2>
         </div>
         <dl className="glossary">
@@ -269,58 +214,19 @@ export default function Landing() {
         </dl>
       </section>
 
-      {/* ------------------------------------------------ bigger idea */}
+      {/* ------------------------------------------------ 05 honest */}
       <section className="section">
         <div className="section-head">
-          <p className="kicker">the bigger idea</p>
-          <h2 className="section-title">
-            receipts for <i>any</i> ai agent.
-          </h2>
-          <p className="section-sub">
-            AI agents are starting to move real money, and right now you just have to believe them. Ekaria isn&apos;t really
-            about one trading bot. It&apos;s proof that an agent can be audited by anyone, cheaply, without trusting the
-            people who run it. Trading is the hardest place to prove that, so that&apos;s where we started.
-          </p>
-        </div>
-        <ol className="idea-steps">
-          <li>
-            <span>open a ledger</span>
-            <code>init_agent()</code>
-            <p>Any wallet opens its own ledger account on Solana. No permission, no allowlist.</p>
-          </li>
-          <li>
-            <span>commit before acting</span>
-            <code>commit_decision(seq, sha256(decision))</code>
-            <p>Hash the full decision and post it before doing anything. About 0.000005 SOL per receipt.</p>
-          </li>
-          <li>
-            <span>prove what happened</span>
-            <code>attest_outcome(seq, result)</code>
-            <p>Record the result after. Anyone can recompute the whole chain in a browser.</p>
-          </li>
-        </ol>
-        <p className="idea-note">
-          Honest status: the program is open for any wallet, but its extra fields (mode, token) are still trading-shaped. The
-          decision hash itself can cover any JSON.
-        </p>
-      </section>
-
-      {/* ------------------------------------------------ fine print */}
-      <section className="section">
-        <div className="section-head">
-          <p className="kicker">fine print</p>
+          <p className="kicker">(05) fine print</p>
           <h2 className="section-title">
             the honest part, <i>no cap.</i>
           </h2>
         </div>
-        <div className="fine-print">
-          {finePrint.map(([h, p]) => (
-            <div key={h} className="fine-item">
-              <h3>{h}</h3>
-              <p>{p}</p>
-            </div>
+        <ul className="honest">
+          {finePrint.map((f) => (
+            <li key={f}>{f}</li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {/* ------------------------------------------------ closer */}
@@ -332,10 +238,10 @@ export default function Landing() {
         </h2>
         <div className="hero-ctas">
           <Link href="/verifier" className="btn btn-ink">
-            open the verifier <span aria-hidden="true">→</span>
+            verify it yourself <span aria-hidden="true">→</span>
           </Link>
-          <Link href="/tokens" className="btn btn-ink-ghost">
-            vibe-check a token
+          <Link href="/verifier#play" className="btn btn-ink-ghost">
+            beat the ai
           </Link>
         </div>
       </section>

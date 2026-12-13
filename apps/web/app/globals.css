@@ -41,7 +41,8 @@ mark { background: var(--color-wind); color: var(--color-ink); padding: 0 .12em;
 .site-header { position: sticky; top: 0; z-index: 40; background: rgb(13 13 11 / .82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-line); }
 .site-nav { max-width: 76rem; margin: auto; padding: 0 1.5rem; display: flex; align-items: center; gap: 2rem; min-height: 60px; }
 .brand { display: inline-flex; align-items: center; gap: .5rem; font-size: 1.35rem; font-weight: 800; letter-spacing: -.06em; }
-.brand-mark { width: 14px; height: 14px; border-radius: 50%; background: var(--color-wind); box-shadow: 0 0 0 4px rgb(200 255 61 / .15); }
+.brand svg { transition: transform .2s; }
+.brand:hover svg { transform: translateY(-2px) rotate(-4deg); }
 .nav-items { display: flex; gap: 1.4rem; overflow-x: auto; scrollbar-width: none; }
 .nav-items a { display: flex; align-items: center; min-height: 60px; color: var(--color-mute); border-bottom: 2px solid transparent; font-size: .88rem; font-weight: 500; white-space: nowrap; }
 .nav-items a:hover, .nav-items a[aria-current="page"] { color: var(--color-paper); }
@@ -55,7 +56,8 @@ mark { background: var(--color-wind); color: var(--color-ink); padding: 0 .12em;
 
 .site-footer { margin-top: 6rem; border-top: 1px solid var(--color-line); }
 .footer-inner { max-width: 76rem; margin: auto; padding: 2.5rem 1.5rem; display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 3rem; align-items: end; }
-.footer-word { font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 800; letter-spacing: -.07em; line-height: .9; color: var(--color-wind); }
+.footer-word { display: flex; align-items: center; gap: .25em; font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 800; letter-spacing: -.07em; line-height: .9; color: var(--color-wind); }
+.footer-word svg { width: .9em; height: auto; }
 .footer-note { margin-top: .8rem; color: var(--color-mute); font-size: .85rem; }
 .footer-links { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .88rem; }
 .footer-links a:hover, .footer-data a:hover { color: var(--color-wind); }
@@ -263,3 +265,8 @@ mark { background: var(--color-wind); color: var(--color-ink); padding: 0 .12em;
 .nav-txt { display: grid; line-height: 1.15; }
 .nav-txt small { font-size: .68rem; font-weight: 400; color: var(--color-mute); opacity: .8; }
 .nav-how { padding-right: 1.1rem; border-right: 1px solid var(--color-line) !important; border-bottom: 0 !important; min-height: 28px !important; align-self: center; }
+
+/* short rule lists as chips (replaces paragraphs) */
+.rule-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rule-chips li { padding: .45rem .85rem; border: 1px solid var(--color-line); border-radius: 999px; font: .78rem/1.2 var(--font-mono); color: var(--color-mute); }
+.rule-chips li.hot { border-color: var(--color-wind); color: var(--color-wind); }

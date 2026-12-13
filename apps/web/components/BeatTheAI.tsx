@@ -256,19 +256,19 @@ export function BeatTheAI({
         <li className={phase === "draw" || phase === "practice" ? "on" : ""}>
           <span>1</span>
           <div>
-            <b>draw</b> drag each candle&apos;s close (lime bar) and its high/low (dots) to where you think price goes
+            <b>draw</b> drag the bars & dots
           </div>
         </li>
         <li className={phase === "locked" || phase === "forming" ? "on" : ""}>
           <span>2</span>
           <div>
-            <b>lock</b> before the timer ends. The agent&apos;s call is already sealed on Solana
+            <b>lock</b> before the timer runs out
           </div>
         </li>
         <li className={phase === "done" ? "on" : ""}>
           <span>3</span>
           <div>
-            <b>reveal</b> when the candles close, both calls get a 0–100 score against what really happened
+            <b>reveal</b> scored 0–100 vs. reality
           </div>
         </li>
       </ol>
@@ -329,7 +329,7 @@ export function BeatTheAI({
               <div className="board-actions">
                 {canDraw && (
                   <>
-                    <p className="hint">Tip: arrow keys move a focused handle. Shift for bigger steps.</p>
+                    <p className="hint">tip: arrow keys work too</p>
                     <button className="btn btn-lime" onClick={lock}>
                       {mode === "practice" ? "lock it & reveal →" : "lock my guess →"}
                     </button>
@@ -337,7 +337,7 @@ export function BeatTheAI({
                 )}
                 {(phase === "locked" || phase === "forming") && (
                   <p className="hint">
-                    Your guess is saved in this browser, so you can leave and come back. The reveal happens on its own.{" "}
+                    Saved. Leave and come back, it reveals itself.{" "}
                     <button className="link-btn" onClick={abandonLive}>
                       drop this round
                     </button>
@@ -377,7 +377,7 @@ export function BeatTheAI({
                     How the agent read it · <b>{READ[round.regime] ?? round.regime}</b>
                   </p>
                 )}
-                <p className="hint">Score per candle: 40 for the right direction (up or down) + 60 for how close the prices land.</p>
+                <p className="hint">per candle: 40 for direction + 60 for closeness</p>
                 <div className="board-actions">
                   <button className="btn btn-lime" onClick={() => void (mode === "practice" ? newPractice() : loadLive())}>
                     {mode === "practice" ? "next round →" : "next live round →"}
@@ -394,19 +394,14 @@ export function BeatTheAI({
                 <SealedReceipt call={round.live} open={!!result} />
                 {!result && (
                   <p className="side-note">
-                    The call is public on Solana right now. Peek if you want: it can&apos;t be changed, and copying it only
-                    gets you a tie.
+                    Public on Solana. Peek if you want. It can&apos;t change.
                   </p>
                 )}
               </>
             ) : (
               <div className="practice-card">
                 <p className="side-label">practice round</p>
-                <p>
-                  These candles already happened. The agent&apos;s call is computed right here in your browser with the same
-                  brain it trades with. Nothing is written to Solana: it&apos;s training. Switch to <b>live</b> for a call the
-                  agent sealed before the future happened.
-                </p>
+                <p>Past candles, instant result. Nothing goes on-chain. Switch to <b>live</b> for the real thing.</p>
               </div>
             )}
           </aside>
@@ -417,8 +412,7 @@ export function BeatTheAI({
       <section className="record" aria-labelledby="record-title">
         <h2 id="record-title">the agent&apos;s receipts, scored</h2>
         <p className="hint">
-          Its latest live calls, each one written to Solana before its candles existed, scored the same way you are. It can&apos;t
-          hide the bad ones.
+          Its last live calls, scored like yours. Bad ones included.
         </p>
         {record === null && <p className="hint">scoring its last calls…</p>}
         {record?.length === 0 && <p className="hint">No finished live calls in this record yet.</p>}
@@ -453,10 +447,7 @@ export function BeatTheAI({
       )}
 
       <p className="play-fine">
-        The agent&apos;s candles come from the same Regime Brain it trades with ({round?.live?.model ?? FORECAST_MODEL}): the regime
-        it acted on plus its EMA, MACD, RSI and Bollinger signals. No LLM in this step, so anyone can recompute it. Each live call
-        is inside the decision hash committed to Solana and is also published as a memo in the same transaction. Your guesses and
-        score stay in this browser. Candle data: CoinGecko on-chain API.
+        Model: {round?.live?.model ?? FORECAST_MODEL}, no LLM, anyone can recompute it. Your score stays in this browser. Candles: CoinGecko.
       </p>
     </div>
   );

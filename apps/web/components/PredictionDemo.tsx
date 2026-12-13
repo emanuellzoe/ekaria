@@ -41,10 +41,10 @@ const PHASES: [number, number][] = [
   [4200, 3], // reveal + score
 ];
 const CAPTIONS = [
-  ["the agent calls it", "It predicts the next three 5-minute candles and seals the call on Solana. From now on it can't change it."],
-  ["you call it", "You drag three candles to where you think the price goes."],
-  ["the market answers", "Fifteen minutes later the real candles are in."],
-  ["closest wins", "Both calls are scored 0–100 against what really happened. The agent's call was on Solana the whole time."],
+  ["ai calls it", "3 candles, sealed on Solana."],
+  ["you call it", "Drag yours."],
+  ["market answers", "Real candles land."],
+  ["closest wins", "Scored 0–100. No take-backs."],
 ];
 
 function Candle({ k, x, w, cls, style }: { k: K; x: number; w: number; cls: string; style?: React.CSSProperties }) {
@@ -106,7 +106,7 @@ export function PredictionDemo() {
           <Link href="/verifier#play" className="btn btn-lime">
             now you try <span aria-hidden="true">→</span>
           </Link>
-          <small>a live round against the real agent, in receipts</small>
+          <small>live round · real agent</small>
         </li>
       </ol>
 
@@ -197,7 +197,7 @@ export function PredictionDemo() {
                     <dd>df3ae8…0c37b</dd>
                   </div>
                 </dl>
-                {at(5) && <p className="d-check">✓ on Solana 5m 54s before candle 1. It couldn&apos;t have seen the answer.</p>}
+                {at(5) && <p className="d-check">✓ sealed 5m 54s before candle 1</p>}
                 <Barcode hash={DEMO_HASH} />
               </article>
             </div>
@@ -207,14 +207,14 @@ export function PredictionDemo() {
         <div className="demo-foot">
           <p className="demo-note">
             {phase <= 1
-              ? "The agent reads the chart and makes its call…"
+              ? "reading the chart…"
               : phase === 2
-                ? "…and prints it to Solana as a receipt. The candles are hidden, but the call can't change."
+                ? "printed to Solana. locked."
                 : phase === 3
-                  ? "You draw yours. You could even peek at the receipt: it's public."
+                  ? "your turn."
                   : phase === 4
-                    ? "The real candles arrive."
-                    : "Receipt opened. Same call it sealed before the candles existed."}
+                    ? "here come the real ones."
+                    : "receipt opened. same call, no edits."}
           </p>
           <div className={`demo-score ${at(5) ? "on" : ""}`}>
             <div>
