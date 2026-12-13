@@ -2,14 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { STORY } from "@/components/Story";
 
-const links = [
-  { href: "/#how", label: "how it works" },
-  { href: "/tokens", label: "token safety" },
-  { href: "/dashboard", label: "the agent" },
-  { href: "/feed", label: "rug exits" },
-  { href: "/verifier", label: "receipts" },
-];
+const links = STORY;
 
 export function Nav() {
   const pathname = usePathname();
@@ -21,31 +16,34 @@ export function Nav() {
           ekaria
         </Link>
         <div className="nav-items">
+          <Link href="/#how" className="nav-how">
+            how it works
+          </Link>
           {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined}>
-              {l.label}
+            <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined} title={l.title}>
+              <span className="nav-n" aria-hidden="true">
+                {l.n}
+              </span>
+              <span className="nav-txt">
+                {l.page}
+                <small>{l.hint}</small>
+              </span>
             </Link>
           ))}
         </div>
-        {pathname === "/" ? (
-          <a href="#play" className="nav-cta">
-            beat the ai <span aria-hidden="true">↓</span>
-          </a>
-        ) : (
-          <Link
-            href="/verifier#play"
-            className="nav-cta"
-            onClick={(e) => {
-              // Already on the receipts page: just switch to the game tab.
-              if (pathname === "/verifier") {
-                e.preventDefault();
-                location.hash = "play";
-              }
-            }}
-          >
-            beat the ai <span aria-hidden="true">→</span>
-          </Link>
-        )}
+        <Link
+          href="/verifier#play"
+          className="nav-cta"
+          onClick={(e) => {
+            // Already on the receipts page: just switch to the game tab.
+            if (pathname === "/verifier") {
+              e.preventDefault();
+              location.hash = "play";
+            }
+          }}
+        >
+          beat the ai <span aria-hidden="true">→</span>
+        </Link>
       </nav>
     </header>
   );

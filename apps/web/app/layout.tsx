@@ -3,7 +3,6 @@ import { Bricolage_Grotesque, Instrument_Serif, JetBrains_Mono } from "next/font
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { CoinGeckoAttribution } from "@/components/CoinGeckoAttribution";
-import { SnapshotBanner } from "@/components/SnapshotBanner";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
@@ -21,7 +20,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         <a href="#content" className="skip-link">Skip to content</a>
         <Nav />
-        <SnapshotBanner />
         <div id="content">{children}</div>
         <CoinGeckoAttribution />
       </body>

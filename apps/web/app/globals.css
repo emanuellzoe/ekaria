@@ -255,3 +255,11 @@ mark { background: var(--color-wind); color: var(--color-ink); padding: 0 .12em;
 .page-intro h1 { font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 800; letter-spacing: -.055em; line-height: 1; }
 .page-intro h1 i { font-family: var(--font-serif); font-weight: 400; letter-spacing: -.02em; color: var(--color-wind); }
 .page-why { max-width: 46rem; color: #cfcab9; line-height: 1.6; }
+
+/* nav: the four steps, numbered, each with a plain hint */
+.nav-items a { gap: .5rem; }
+.nav-n { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 1px solid var(--color-line); font: 700 .66rem/1 var(--font-mono); color: var(--color-mute); }
+.nav-items a[aria-current="page"] .nav-n { background: var(--color-wind); border-color: var(--color-wind); color: var(--color-ink); }
+.nav-txt { display: grid; line-height: 1.15; }
+.nav-txt small { font-size: .68rem; font-weight: 400; color: var(--color-mute); opacity: .8; }
+.nav-how { padding-right: 1.1rem; border-right: 1px solid var(--color-line) !important; border-bottom: 0 !important; min-height: 28px !important; align-self: center; }

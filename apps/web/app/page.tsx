@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { COINGECKO_API_URL, Logo, SOLANA_URL } from "@/components/Brand";
 import { Receipt } from "@/components/Receipt";
-import { BeatTheAI } from "@/components/BeatTheAI";
+import { PredictionDemo } from "@/components/PredictionDemo";
 import { STORY } from "@/components/Story";
 import "./landing-idea.css";
 import { short } from "@/lib/api";
@@ -118,19 +118,19 @@ export default function Landing() {
         </div>
       </div>
 
-      {/* ------------------------------------------------ play, right here */}
+      {/* ------------------------------------------------ a round, played for you */}
       <section className="section" id="play">
         <div className="section-head">
-          <p className="kicker">try it now · no wallet, no sign-up</p>
+          <p className="kicker">beat the ai · watch one round</p>
           <h2 className="section-title">
-            draw the next 3 candles. <i>beat the ai.</i>
+            can you out-guess <i>the ai?</i>
           </h2>
           <p className="section-sub">
-            A candle is 5 minutes of a token&apos;s price. The agent predicts the next three and seals its call on Solana
-            before they happen. Drag the lime bars to draw yours, lock it, and see who was closer.
+            A candle is 5 minutes of a token&apos;s price. The agent predicts the next three and locks its call on Solana
+            before they happen, so it can never pretend it called it. Here&apos;s how a round goes.
           </p>
         </div>
-        <BeatTheAI lazy fallbackToPractice />
+        <PredictionDemo />
       </section>
 
       {/* ------------------------------------------------ problem */}
@@ -223,7 +223,7 @@ export default function Landing() {
             </p>
             <span className="way-go">open the tamper lab →</span>
           </Link>
-          <a href="#play" className="way way-hot">
+          <Link href="/verifier#play" className="way way-hot">
             <span className="way-verb">beat</span>
             <svg className="way-art teaser-candles" viewBox="0 0 360 120" aria-hidden="true">
               {[[20, 70, 52, 80, 60], [60, 60, 40, 72, 46], [100, 48, 30, 58, 36], [140, 40, 34, 66, 58], [180, 56, 44, 70, 50]].map(([x, o, h, l, c]) => (
@@ -246,8 +246,8 @@ export default function Landing() {
               The agent predicts the next 3 price candles and seals its call on Solana before they happen. Draw yours. Closest
               to reality wins. A game, and the proof that it can&apos;t change its mind afterwards.
             </p>
-            <span className="way-go">play it above ↑</span>
-          </a>
+            <span className="way-go">play beat the ai →</span>
+          </Link>
         </div>
       </section>
 

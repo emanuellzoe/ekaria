@@ -14,7 +14,8 @@ export const STORY = [
     plain:
       "Small Solana tokens are wild: many are scams. Every 5 minutes the agent scores thousands of them from 0 to 100 with CoinGecko data (money in the pool, trading volume, age, who's buying vs selling). Below the bar? It won't touch it.",
     href: "/tokens",
-    page: "token safety",
+    page: "token scanner",
+    hint: "is this token safe?",
   },
   {
     n: 2,
@@ -25,7 +26,8 @@ export const STORY = [
     plain:
       "It reads the chart and picks a plan: ride the trend, trade the range, or stay out. Before doing anything it writes a receipt to Solana: what it saw, what it decided, and why. No receipt, no trade.",
     href: "/dashboard",
-    page: "the agent",
+    page: "agent live",
+    hint: "what it trades & why",
   },
   {
     n: 3,
@@ -36,7 +38,8 @@ export const STORY = [
     plain:
       "A rug pull is when a token's creators yank the money out of its pool and the price goes to zero. The agent watches every pool it holds and sells to USDC the moment the money starts leaving, then logs the exit on Solana too.",
     href: "/feed",
-    page: "rug exits",
+    page: "rug alerts",
+    hint: "its escapes from scams",
   },
   {
     n: 4,
@@ -47,7 +50,8 @@ export const STORY = [
     plain:
       "Receipts on Solana can't be edited or deleted, so its track record can't be faked. Check every receipt yourself, try to forge one, or race its sealed predictions.",
     href: "/verifier",
-    page: "receipts",
+    page: "verify & play",
+    hint: "check it · beat it",
   },
 ] as const;
 
@@ -74,7 +78,7 @@ export function PageIntro({
           {STORY.map((x) => (
             <li key={x.key} aria-current={x.key === step ? "step" : undefined}>
               <Link href={x.href} title={`${x.n}. ${x.title}`}>
-                <span>{x.n}</span> {x.verb}
+                <span>{x.n}</span> {x.page}
               </Link>
             </li>
           ))}
