@@ -124,3 +124,10 @@
 .redact { display: inline-block; width: 5.5rem; height: .75em; border-radius: 2px; background: #1b1a16; vertical-align: -1px; }
 .redact.short { width: 3rem; }
 .sealed .receipt-lines dt { white-space: nowrap; }
+
+.play-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.play-bar .tally > div { padding: .45rem .9rem; min-width: 4rem; }
+.play-bar .tally b { font-size: 1.35rem; }
+#play { scroll-margin-top: 110px; }
+.beat-embed .play { margin-top: 1.2rem; }
+.beat-embed .tamper-head h2 i { color: var(--color-wind); }

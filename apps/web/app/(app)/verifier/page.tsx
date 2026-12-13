@@ -4,6 +4,7 @@ import { bytesToHex, chainHead, hashBytes, hashHex } from "@ekaria/shared";
 import { explorer, short } from "@/lib/api";
 import { fetchAll } from "@/lib/decisions";
 import { TamperLab } from "@/components/TamperLab";
+import { BeatTheAI } from "@/components/BeatTheAI";
 import { PageIntro } from "@/components/Story";
 import Link from "next/link";
 import { usePoll } from "@/lib/usePoll";
@@ -137,7 +138,7 @@ export default function Verifier() {
       <PageIntro
         step="prove"
         title={<>don&apos;t trust it. <i>check it.</i></>}
-        why={<>Any bot can post a great track record. This page proves Ekaria&apos;s is real: it re-checks every receipt against Solana, right in your browser. Three ways to test it: <b>check</b> every receipt here, <b>try to forge one</b> in the <a href="#tamper-title" className="text-wind underline">Tamper Lab</a> below, or <b>race its sealed predictions</b> in <Link href="/play" className="text-wind underline">Beat the AI</Link>.</>}
+        why={<>Any bot can post a great track record. This page proves Ekaria&apos;s is real: it re-checks every receipt against Solana, right in your browser. Three ways to test it: <b>check</b> every receipt here, <b>try to forge one</b> in the <a href="#tamper-title" className="text-wind underline">Tamper Lab</a> below, or <b>race its sealed predictions</b> in <a href="#play" className="text-wind underline">Beat the AI</a> further down.</>}
       >
         <button onClick={verifyAll} className="proof-button">
           Verify all
@@ -167,6 +168,20 @@ export default function Verifier() {
       )}
       {error && <p className="text-sm text-bad">{error}</p>}
       <TamperLab />
+      <section className="tamper beat-embed" id="play" aria-labelledby="beat-title">
+        <div className="tamper-head">
+          <p className="tamper-kicker">beat the ai</p>
+          <h2 id="beat-title">
+            race its <i>sealed</i> predictions.
+          </h2>
+          <p>
+            The agent predicts the next 3 five-minute candles and writes the call on Solana before they happen. Draw yours
+            right here, lock it, and see who lands closer. Its call can&apos;t change once the candles show up: that&apos;s
+            the receipt at work.
+          </p>
+        </div>
+        <BeatTheAI lazy />
+      </section>
       <div className="overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-sm">
           <thead className="bg-panel text-left text-xs text-mute">
