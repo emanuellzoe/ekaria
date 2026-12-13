@@ -141,8 +141,15 @@ export function BeatTheAI({
     setPartial([]);
     // A round the player already locked takes priority over newer forecasts.
     const saved = typeof window !== "undefined" ? localStorage.getItem(LIVE_KEY) : null;
-    if (saved) {
-      const s = JSON.parse(saved) as { round: Round; guess: ForecastCandle[] };
+    let s: { round: Round; guess: ForecastCandle[] } | null = null;
+    try {
+      s = saved ? (JSON.parse(saved) as { round: Round; guess: ForecastCandle[] }) : null;
+      if (s && (!s.round || !Array.isArray(s.guess))) s = null;
+    } catch {
+      s = null;
+    }
+    if (saved && !s) localStorage.removeItem(LIVE_KEY); // corrupted save: start fresh instead of crashing
+    if (s) {
       setRound(s.round);
       setGuess(s.guess);
       setLocked(true);

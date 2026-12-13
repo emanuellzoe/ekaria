@@ -15,13 +15,8 @@
 .cta-link { font-weight: 600; color: var(--color-paper); text-decoration: underline; text-decoration-color: #555; text-underline-offset: 6px; }
 .cta-link:hover { text-decoration-color: var(--color-wind); }
 
-/* the printer: a slot, and the real latest receipt feeding out of it */
-.printer-stage { position: relative; display: grid; justify-items: center; }
-.printer-mouth { position: relative; z-index: 2; width: min(100%, 24rem); height: 1.4rem; border-radius: .8rem; background: linear-gradient(#262626, #111); border: 1px solid #333; box-shadow: 0 14px 20px -10px #000, inset 0 -3px 0 #000; }
-.printer-paper { width: min(92%, 21.5rem); margin-top: -.6rem; overflow: hidden; padding-bottom: 1.2rem; }
-.printer-paper .receipt { width: 100%; transform: none !important; animation: feed 2.4s steps(18, end) .3s both; box-shadow: 0 30px 50px -20px rgb(0 0 0 / .8); }
+/* the printer: a slot { position: relative; display: grid; justify-items: center; }
 @keyframes feed { from { translate: 0 -100%; } to { translate: 0 0; } }
-.printer-caption { margin-top: .4rem; font: .78rem/1 var(--font-mono); color: #9a9a9a; }
 
 .mega { margin-top: 2rem; font-size: clamp(6rem, 27vw, 26rem); font-weight: 800; line-height: .72; letter-spacing: -.08em; text-align: center; color: transparent; background: linear-gradient(180deg, var(--color-wind) 10%, rgb(200 255 61 / 0) 95%); -webkit-background-clip: text; background-clip: text; user-select: none; }
 

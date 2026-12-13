@@ -15,6 +15,12 @@ function authorized(header: string | undefined): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/** Clamp a query-string number: NaN, negatives (SQLite reads LIMIT -1 as "no limit") and huge values. */
+function clampInt(v: string | undefined, def: number, min: number, max: number): number {
+  const n = Math.trunc(Number(v));
+  return Number.isFinite(n) ? Math.min(Math.max(n, min), max) : def;
+}
+
 export async function startApi(agent: Agent) {
   const app = Fastify({ logger: false });
   await app.register(cors, { origin: true });
@@ -25,7 +31,8 @@ export async function startApi(agent: Agent) {
 
   // ---- operator (butuh OPERATOR_TOKEN) ----
   app.addHook("preHandler", async (req, reply) => {
-    if (req.url.startsWith("/control/") && !authorized(req.headers.authorization)) {
+    // Match on the routed path, not the raw URL, so encodings or odd slashes can't slip past the check.
+    if (req.routeOptions.url?.startsWith("/control/") && !authorized(req.headers.authorization)) {
       return reply.code(401).send({ error: "unauthorized" });
     }
   });
@@ -35,7 +42,10 @@ export async function startApi(agent: Agent) {
   app.get("/equity", async () => store.equitySeries());
 
   app.get<{ Querystring: { limit?: string; before?: string } }>("/decisions", async (req) =>
-    store.decisions(Math.min(Number(req.query.limit ?? 50), 200), req.query.before ? Number(req.query.before) : undefined),
+    store.decisions(
+      clampInt(req.query.limit, 50, 1, 200),
+      req.query.before !== undefined ? clampInt(req.query.before, Number.MAX_SAFE_INTEGER, 0, Number.MAX_SAFE_INTEGER) : undefined,
+    ),
   );
   app.get<{ Params: { seq: string } }>("/decisions/:seq", async (req, reply) => {
     const d = store.decision(Number(req.params.seq));
@@ -43,7 +53,7 @@ export async function startApi(agent: Agent) {
   });
 
   app.get<{ Querystring: { q?: string; limit?: string } }>("/health", async (req) =>
-    store.searchHealth(req.query.q ?? "", Math.min(Math.max(Number(req.query.limit) || 50, 1), 500)),
+    store.searchHealth((req.query.q ?? "").slice(0, 100), clampInt(req.query.limit, 50, 1, 500)),
   );
   app.get<{ Params: { mint: string } }>("/health/:mint", async (req, reply) => {
     const h = store.health(req.params.mint);
