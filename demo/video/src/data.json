@@ -93,6 +93,14 @@
       "score": 55,
       "mint": "FK7bc3fR8UL8uogN2u8J9yEpEbQJKR7yKsp3G8rvpump",
       "icon": "tokens/FK7bc3fR8UL8uogN2u8J9yEpEbQJKR7yKsp3G8rvpump.img"
+    },
+    {
+      "sym": "hyUSD",
+      "quote": "",
+      "score": 75,
+      "mint": "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E",
+      "icon": "tokens/5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E.img",
+      "rescueOnly": true
     }
   ],
   "decisions": [

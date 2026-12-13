@@ -1,6 +1,7 @@
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Captions } from "./captions";
-import { Beat, Chain, Gate, Hook, Intro, Outro, Problem, ReceiptScene, Rug, Tamper } from "./scenes";
+import { BeatCine, ChainCards, Evolved, Grid, Health, OutroCine, Rebuilt, Roller, RugCine, TamperCine } from "./cine";
+import { Hook } from "./scenes";
 import { SCENES, type SceneId, type SfxId } from "./script";
 
 export type Manifest = {
@@ -15,41 +16,42 @@ export const VO_LEAD = 8; // frames of breath before each line
 const TAIL = 22; // frames after each line before the next scene
 
 /** Scene length: its voice line (or a reading-speed estimate before audio exists) plus breathing room. */
-const MIN_FRAMES: Partial<Record<SceneId, number>> = { hook: 190 }; // the character skit needs room to land its joke
+const MIN_FRAMES: Partial<Record<SceneId, number>> = { hook: 190, rebuilt: 120, roller: 150, grid: 120, chain: 150, outro: 150 };
 export function sceneFrames(id: SceneId, manifest: Manifest): number {
   const s = SCENES.find((x) => x.id === id)!;
   const secs = manifest.vo[id]?.seconds ?? s.vo.split(" ").length / 2.6;
   return Math.max(MIN_FRAMES[id] ?? 75, Math.ceil(secs * FPS) + VO_LEAD + TAIL);
 }
 
-const VIEW: Record<SceneId, (p: { dur: number }) => React.ReactNode> = {
+export type At = (word: string, fallback: number) => number;
+const VIEW: Record<SceneId, (p: { dur: number; at: At }) => React.ReactNode> = {
   hook: Hook,
-  problem: Problem,
-  intro: Intro,
-  gate: Gate,
-  receipt: ReceiptScene,
-  chain: Chain,
-  tamper: Tamper,
-  rug: Rug,
-  beat: Beat,
-  outro: Outro,
+  evolved: Evolved,
+  rebuilt: Rebuilt,
+  roller: Roller,
+  health: Health,
+  grid: Grid,
+  chain: ChainCards,
+  tamper: TamperCine,
+  rug: RugCine,
+  beat: BeatCine,
+  outro: OutroCine,
 };
 
 /** Sound cues per scene, in frames from the scene start; they follow the same timings as the animations. */
-const CUES: Record<SceneId, (d: number) => [SfxId, number, number?][]> = {
+const r = (d: number, k: number) => Math.round(d * k);
+const CUES: Record<SceneId, (d: number, at: At) => [SfxId, number, number?][]> = {
   hook: (d) => [["boing", 4], ["blip", 18, 0.6], ["blip", 26, 0.5], ["pop", 50], ["boing", 54, 0.6], ["blip", 96, 0.6], ["glitch", 118, 0.5], ["swipe", d - 26]],
-  problem: (d) => [["whoosh", 0, 0.5], ["type", 38], ["glitch", 72, 0.8], ["tick", Math.round(d * 0.42)]],
-  intro: (d) => [["riser", 0, 0.6], ["impact", 10], ["chime", Math.round(d * 0.35) + 12, 0.6]],
-  gate: (d) => [["whoosh", 0, 0.5], ...Array.from({ length: 8 }, (_, i) => ["tick", 8 + i * Math.max(6, Math.floor((d * 0.55) / 8)), 0.5] as [SfxId, number, number]), ["stamp", Math.round(d * 0.45), 0.7]],
-  receipt: (d) => {
-    const scan = Math.round(d * 0.42);
-    return [["whoosh", 0, 0.5], ["tick", Math.round(d * 0.22), 0.6], ["riser", scan - 20, 0.4], ["stamp", scan + 26], ["printer", scan + 34, 0.9]];
-  },
-  chain: (d) => [["whoosh", 0, 0.5], ...[0, 1, 2].map((i) => ["tick", 24 + i * 10, 0.5] as [SfxId, number, number]), ["glitch", Math.round(d * 0.5)]],
-  tamper: (d) => [["whoosh", 0, 0.5], ["type", Math.round(d * 0.18)], ["type", Math.round(d * 0.38)], ["glitch", Math.round(d * 0.58) + 16], ["alarm", Math.round(d * 0.58) + 18, 0.5]],
-  rug: (d) => [["whoosh", 0, 0.5], ["alarm", Math.round(d * 0.45)], ["stamp", Math.round(d * 0.45) + 10], ["chime", Math.round(d * 0.45) + 26, 0.5]],
-  beat: (d) => [["whoosh", 0, 0.5], ["type", Math.round(d * 0.2), 0.6], ["tick", Math.round(d * 0.55)], ["chime", Math.round(d * 0.55) + 30]],
-  outro: (d) => [["whoosh", 0, 0.5], ["impact", Math.round(d * 0.45)]],
+  evolved: (d, at) => [["whoosh", 0, 0.5], ["tick", 22, 0.4], ["swell", at("trust", 0.48) - 30, 0.5]],
+  rebuilt: (d, at) => [["whoosh", 2, 0.5], ["impact", at("meet", 0.5) - 2], ["shimmer", at("meet", 0.5) + 2, 0.7]],
+  roller: (d, at) => [["whoosh", 0, 0.4], ["tick", 34, 0.6], ["roll", at("scores", 0.3) - 3, 0.5], ["roll", at("seals", 0.5) - 3, 0.5], ["roll", at("trades", 0.78) - 3, 0.5], ["roll", Math.min(d - 22, at("trades", 0.78) + 26), 0.5]],
+  health: (d, at) => [["whoosh", 0, 0.5], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ["pop", 10 + i * 3, 0.25] as [SfxId, number, number]), ["stamp", at("under", 0.62), 0.5]],
+  grid: (d, at) => [["whoosh", 0, 0.4], ["tick", at("scan", 0.12), 0.7], ["stamp", at("seal", 0.24), 0.6], ["tick", at("trade", 0.36), 0.7]],
+  chain: (d, at) => [["whoosh", 0, 0.5], ...[0, 1, 2].map((i) => ["tick", 20 + i * 6, 0.45] as [SfxId, number, number]), ["glitch", at("breaks", 0.55) - 2]],
+  tamper: (d, at) => [["whoosh", 0, 0.5], ["tick", 26, 0.6], ["type", 34, 0.6], ["glitch", at("solana", 0.55) - 2], ["alarm", at("solana", 0.55), 0.4]],
+  rug: (d, at) => [["whoosh", 0, 0.5], ["alarm", 10, 0.45], ["swipe", at("sells", 0.45), 0.7], ["chime", at("sells", 0.45) + 18, 0.6]],
+  beat: (d, at) => [["whoosh", 0, 0.5], ["tick", at("can", 0.45) + 16, 0.6], ["chime", at("can", 0.45) + 10, 0.5]],
+  outro: (d, at) => [["swell", at("ekaria", 0.5) - 44, 0.5], ["impact", at("ekaria", 0.5) - 4], ["shimmer", at("ekaria", 0.5), 0.6]],
 };
 
 export function EkariaDemo({ manifest, durations }: Props) {
@@ -65,7 +67,7 @@ export function EkariaDemo({ manifest, durations }: Props) {
   const musicVolume = (f: number) => {
     const speaking = voRanges.some(([a, b]) => f >= a - 6 && f <= b + 6);
     const fade = interpolate(f, [0, 30, durationInFrames - 60, durationInFrames], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-    return (speaking ? 0.08 : 0.2) * fade;
+    return (speaking ? 0.16 : 0.42) * fade;
   };
 
   return (
@@ -75,26 +77,32 @@ export function EkariaDemo({ manifest, durations }: Props) {
         const View = VIEW[s.id];
         const dur = durations[s.id];
         const vo = manifest.vo[s.id];
+        // frame (within the scene) where the narrator starts saying `word`
+        const at: At = (word, fallback) => {
+          const w = vo?.words?.find((x) => x.w.toLowerCase().replace(/[^a-z0-9]/g, "") === word.toLowerCase());
+          return w ? VO_LEAD + Math.round(w.t * FPS) : Math.round(dur * fallback);
+        };
         return (
           <Sequence key={s.id} from={starts[i]} durationInFrames={dur} name={s.id}>
-            <View dur={dur} />
-            <Captions text={s.vo} words={vo?.words} lead={VO_LEAD} seconds={vo?.seconds ?? s.vo.split(" ").length / 2.6} />
+            <View dur={dur} at={at} />
+            {s.id === "hook" && <Captions text={s.vo} words={vo?.words} lead={VO_LEAD} seconds={vo?.seconds ?? s.vo.split(" ").length / 2.6} />}
             {vo && (
               <Sequence from={VO_LEAD}>
                 <Audio src={staticFile(vo.file)} volume={1} />
               </Sequence>
             )}
-            {CUES[s.id](dur).map(([id, frame, vol = 0.75], k) => {
+            {CUES[s.id](dur, at).map(([id, frame, vol = 0.75], k) => {
               const file = manifest.sfx[id];
               return file && frame >= 0 ? (
                 <Sequence key={k} from={frame}>
-                  <Audio src={staticFile(file)} volume={vol * 0.55} />
+                  <Audio src={staticFile(file)} volume={vol * 0.6} />
                 </Sequence>
               ) : null;
             })}
           </Sequence>
         );
       })}
+      <AbsoluteFill style={{ background: "#000", opacity: interpolate(useCurrentFrame(), [durationInFrames - 18, durationInFrames - 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), pointerEvents: "none" }} />
     </AbsoluteFill>
   );
 }

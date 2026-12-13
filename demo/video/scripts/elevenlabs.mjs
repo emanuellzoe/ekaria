@@ -99,10 +99,40 @@ if (FORCE || !manifest.music || !existsSync(new URL("music.mp3", dir))) {
     writeFileSync(new URL("music.mp3", dir), Buffer.from(await res.arrayBuffer()));
     manifest.music = "audio/music.mp3";
   } catch (e) {
-    console.warn(`  music skipped: ${e.message}`);
-    manifest.music = null;
+    // Free plans have no Music API: build a seamless loop with sound generation instead.
+    console.warn(`  music API unavailable (${e.message.slice(0, 60)}…), generating a loop instead`);
+    try {
+      const res = await call(
+        "/sound-generation",
+        { text: `${MUSIC_PROMPT}. Seamless loop, steady groove.`, duration_seconds: 22, prompt_influence: 0.5, loop: true },
+        "audio/mpeg",
+      );
+      writeFileSync(new URL("music.mp3", dir), Buffer.from(await res.arrayBuffer()));
+      manifest.music = "audio/music.mp3";
+    } catch (e2) {
+      console.warn(`  music skipped: ${e2.message}`);
+      manifest.music = null;
+    }
   }
   writeFileSync(manifestUrl, JSON.stringify(manifest, null, 2));
+}
+
+// ---- loudness: voice on top, effects under it, music lowest (needs ffmpeg; skipped if missing)
+import { execFileSync } from "node:child_process";
+import { renameSync } from "node:fs";
+const norm = (rel, lufs) => {
+  const src = new URL(`../public/${rel}`, import.meta.url).pathname;
+  const tmp = src.replace(/\.mp3$/, ".norm.mp3");
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", src, "-af", `loudnorm=I=${lufs}:TP=-1.5:LRA=11`, "-ar", "44100", "-b:a", "192k", tmp]);
+  renameSync(tmp, src);
+};
+try {
+  for (const v of Object.values(manifest.vo)) norm(v.file, -16);
+  for (const f of Object.values(manifest.sfx)) norm(f, -20);
+  if (manifest.music) norm(manifest.music, -18);
+  console.log("loudness normalised (voice −16, sfx −20, music −18 LUFS)");
+} catch (e) {
+  console.warn(`loudness step skipped: ${e.message}`);
 }
 
 const total = Object.values(manifest.vo).reduce((a, v) => a + (v.seconds ?? 0), 0);

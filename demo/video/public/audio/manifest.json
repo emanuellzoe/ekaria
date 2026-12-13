@@ -1,0 +1,593 @@
+{
+  "vo": {
+    "hook": {
+      "file": "audio/vo-hook.mp3",
+      "seconds": 2.972,
+      "words": [
+        {
+          "w": "Every",
+          "t": 0
+        },
+        {
+          "w": "trading",
+          "t": 0.348
+        },
+        {
+          "w": "bot",
+          "t": 0.743
+        },
+        {
+          "w": "says",
+          "t": 1.01
+        },
+        {
+          "w": "the",
+          "t": 1.265
+        },
+        {
+          "w": "same",
+          "t": 1.382
+        },
+        {
+          "w": "thing.",
+          "t": 1.649
+        },
+        {
+          "w": "Trust",
+          "t": 2.229
+        },
+        {
+          "w": "me.",
+          "t": 2.589
+        }
+      ]
+    },
+    "evolved": {
+      "file": "audio/vo-evolved.mp3",
+      "seconds": 3.344,
+      "words": [
+        {
+          "w": "Trading",
+          "t": 0
+        },
+        {
+          "w": "moved",
+          "t": 0.488
+        },
+        {
+          "w": "on-chain.",
+          "t": 0.801
+        },
+        {
+          "w": "Trust",
+          "t": 1.695
+        },
+        {
+          "w": "never",
+          "t": 2.067
+        },
+        {
+          "w": "did.",
+          "t": 2.31
+        }
+      ]
+    },
+    "rebuilt": {
+      "file": "audio/vo-rebuilt.mp3",
+      "seconds": 2.322,
+      "words": [
+        {
+          "w": "So",
+          "t": 0
+        },
+        {
+          "w": "we",
+          "t": 0.197
+        },
+        {
+          "w": "rebuilt",
+          "t": 0.348
+        },
+        {
+          "w": "it.",
+          "t": 0.778
+        },
+        {
+          "w": "Meet",
+          "t": 1.196
+        },
+        {
+          "w": "Ekaria.",
+          "t": 1.463
+        }
+      ]
+    },
+    "roller": {
+      "file": "audio/vo-roller.mp3",
+      "seconds": 7.198,
+      "words": [
+        {
+          "w": "An",
+          "t": 0
+        },
+        {
+          "w": "AI",
+          "t": 0.255
+        },
+        {
+          "w": "agent",
+          "t": 0.615
+        },
+        {
+          "w": "for",
+          "t": 0.952
+        },
+        {
+          "w": "small",
+          "t": 1.103
+        },
+        {
+          "w": "Solana",
+          "t": 1.428
+        },
+        {
+          "w": "tokens.",
+          "t": 1.858
+        },
+        {
+          "w": "It",
+          "t": 2.705
+        },
+        {
+          "w": "scores",
+          "t": 2.902
+        },
+        {
+          "w": "them,",
+          "t": 3.286
+        },
+        {
+          "w": "seals",
+          "t": 3.622
+        },
+        {
+          "w": "every",
+          "t": 4.04
+        },
+        {
+          "w": "decision",
+          "t": 4.342
+        },
+        {
+          "w": "on",
+          "t": 4.772
+        },
+        {
+          "w": "Solana,",
+          "t": 4.899
+        },
+        {
+          "w": "and",
+          "t": 5.48
+        },
+        {
+          "w": "only",
+          "t": 5.677
+        },
+        {
+          "w": "then",
+          "t": 5.886
+        },
+        {
+          "w": "trades.",
+          "t": 6.142
+        }
+      ]
+    },
+    "health": {
+      "file": "audio/vo-health.mp3",
+      "seconds": 6.734,
+      "words": [
+        {
+          "w": "Every",
+          "t": 0
+        },
+        {
+          "w": "five",
+          "t": 0.36
+        },
+        {
+          "w": "minutes,",
+          "t": 0.65
+        },
+        {
+          "w": "thousands",
+          "t": 1.138
+        },
+        {
+          "w": "of",
+          "t": 1.614
+        },
+        {
+          "w": "pools",
+          "t": 1.741
+        },
+        {
+          "w": "get",
+          "t": 2.101
+        },
+        {
+          "w": "a",
+          "t": 2.264
+        },
+        {
+          "w": "health",
+          "t": 2.345
+        },
+        {
+          "w": "score",
+          "t": 2.589
+        },
+        {
+          "w": "from",
+          "t": 2.891
+        },
+        {
+          "w": "CoinGecko",
+          "t": 3.1
+        },
+        {
+          "w": "data.",
+          "t": 3.75
+        },
+        {
+          "w": "Under",
+          "t": 4.772
+        },
+        {
+          "w": "seventy-five?",
+          "t": 5.027
+        },
+        {
+          "w": "Skipped.",
+          "t": 5.979
+        }
+      ]
+    },
+    "grid": {
+      "file": "audio/vo-grid.mp3",
+      "seconds": 4.923,
+      "words": [
+        {
+          "w": "Scan.",
+          "t": 0
+        },
+        {
+          "w": "Seal.",
+          "t": 0.604
+        },
+        {
+          "w": "Trade.",
+          "t": 1.242
+        },
+        {
+          "w": "Every",
+          "t": 2.02
+        },
+        {
+          "w": "receipt",
+          "t": 2.38
+        },
+        {
+          "w": "goes",
+          "t": 2.81
+        },
+        {
+          "w": "on-chain",
+          "t": 3.088
+        },
+        {
+          "w": "before",
+          "t": 3.68
+        },
+        {
+          "w": "the",
+          "t": 3.982
+        },
+        {
+          "w": "move.",
+          "t": 4.11
+        }
+      ]
+    },
+    "chain": {
+      "file": "audio/vo-chain.mp3",
+      "seconds": 6.409,
+      "words": [
+        {
+          "w": "Each",
+          "t": 0
+        },
+        {
+          "w": "one",
+          "t": 0.302
+        },
+        {
+          "w": "is",
+          "t": 0.476
+        },
+        {
+          "w": "chained",
+          "t": 0.615
+        },
+        {
+          "w": "to",
+          "t": 0.964
+        },
+        {
+          "w": "the",
+          "t": 1.068
+        },
+        {
+          "w": "last.",
+          "t": 1.196
+        },
+        {
+          "w": "Edit",
+          "t": 2.125
+        },
+        {
+          "w": "a",
+          "t": 2.485
+        },
+        {
+          "w": "single",
+          "t": 2.566
+        },
+        {
+          "w": "receipt,",
+          "t": 2.949
+        },
+        {
+          "w": "and",
+          "t": 3.611
+        },
+        {
+          "w": "the",
+          "t": 3.796
+        },
+        {
+          "w": "whole",
+          "t": 3.901
+        },
+        {
+          "w": "chain",
+          "t": 4.133
+        },
+        {
+          "w": "breaks,",
+          "t": 4.493
+        },
+        {
+          "w": "for",
+          "t": 4.876
+        },
+        {
+          "w": "everyone",
+          "t": 5.039
+        },
+        {
+          "w": "to",
+          "t": 5.457
+        },
+        {
+          "w": "see.",
+          "t": 5.584
+        }
+      ]
+    },
+    "tamper": {
+      "file": "audio/vo-tamper.mp3",
+      "seconds": 4.365,
+      "words": [
+        {
+          "w": "Try",
+          "t": 0
+        },
+        {
+          "w": "it.",
+          "t": 0.395
+        },
+        {
+          "w": "Fake",
+          "t": 0.743
+        },
+        {
+          "w": "a",
+          "t": 1.045
+        },
+        {
+          "w": "win",
+          "t": 1.126
+        },
+        {
+          "w": "in",
+          "t": 1.37
+        },
+        {
+          "w": "the",
+          "t": 1.463
+        },
+        {
+          "w": "Tamper",
+          "t": 1.579
+        },
+        {
+          "w": "Lab.",
+          "t": 1.904
+        },
+        {
+          "w": "Solana",
+          "t": 2.914
+        },
+        {
+          "w": "won't",
+          "t": 3.425
+        },
+        {
+          "w": "match.",
+          "t": 3.704
+        }
+      ]
+    },
+    "rug": {
+      "file": "audio/vo-rug.mp3",
+      "seconds": 4.969,
+      "words": [
+        {
+          "w": "When",
+          "t": 0
+        },
+        {
+          "w": "a",
+          "t": 0.221
+        },
+        {
+          "w": "pool",
+          "t": 0.302
+        },
+        {
+          "w": "starts",
+          "t": 0.58
+        },
+        {
+          "w": "draining,",
+          "t": 0.94
+        },
+        {
+          "w": "Rug",
+          "t": 1.556
+        },
+        {
+          "w": "Shield",
+          "t": 1.823
+        },
+        {
+          "w": "sells",
+          "t": 2.171
+        },
+        {
+          "w": "to",
+          "t": 2.531
+        },
+        {
+          "w": "USDC.",
+          "t": 2.705
+        },
+        {
+          "w": "On",
+          "t": 4.029
+        },
+        {
+          "w": "the",
+          "t": 4.203
+        },
+        {
+          "w": "record.",
+          "t": 4.331
+        }
+      ]
+    },
+    "beat": {
+      "file": "audio/vo-beat.mp3",
+      "seconds": 3.669,
+      "words": [
+        {
+          "w": "Its",
+          "t": 0
+        },
+        {
+          "w": "predictions",
+          "t": 0.255
+        },
+        {
+          "w": "are",
+          "t": 0.789
+        },
+        {
+          "w": "sealed",
+          "t": 0.894
+        },
+        {
+          "w": "too.",
+          "t": 1.254
+        },
+        {
+          "w": "Can",
+          "t": 2.241
+        },
+        {
+          "w": "you",
+          "t": 2.438
+        },
+        {
+          "w": "beat",
+          "t": 2.543
+        },
+        {
+          "w": "the",
+          "t": 2.752
+        },
+        {
+          "w": "AI?",
+          "t": 2.879
+        }
+      ]
+    },
+    "outro": {
+      "file": "audio/vo-outro.mp3",
+      "seconds": 2.926,
+      "words": [
+        {
+          "w": "Stop",
+          "t": 0
+        },
+        {
+          "w": "trusting.",
+          "t": 0.337
+        },
+        {
+          "w": "Start",
+          "t": 1.01
+        },
+        {
+          "w": "checking.",
+          "t": 1.347
+        },
+        {
+          "w": "Ekaria.",
+          "t": 1.962
+        }
+      ]
+    }
+  },
+  "sfx": {
+    "whoosh": "audio/sfx-whoosh.mp3",
+    "impact": "audio/sfx-impact.mp3",
+    "tick": "audio/sfx-tick.mp3",
+    "stamp": "audio/sfx-stamp.mp3",
+    "glitch": "audio/sfx-glitch.mp3",
+    "chime": "audio/sfx-chime.mp3",
+    "alarm": "audio/sfx-alarm.mp3",
+    "riser": "audio/sfx-riser.mp3",
+    "type": "audio/sfx-type.mp3",
+    "pop": "audio/sfx-pop.mp3",
+    "boing": "audio/sfx-boing.mp3",
+    "blip": "audio/sfx-blip.mp3",
+    "swipe": "audio/sfx-swipe.mp3",
+    "shimmer": "audio/sfx-shimmer.mp3",
+    "roll": "audio/sfx-roll.mp3",
+    "swell": "audio/sfx-swell.mp3"
+  },
+  "music": "audio/music.mp3"
+}

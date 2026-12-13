@@ -63,22 +63,25 @@ So the real question isn't "is this bot profitable?" It is **"can I prove what t
 - **The website is a snapshot.** For the hackathon it is served statically from an exported snapshot, so it refreshes when a new snapshot is deployed, not live.
 - **Ledger fields are still trading-shaped** (`mode`, `mint`), even though the hash itself can cover any JSON.
 
-## 6. The video (~90 s)
+## 6. The video (~65 s)
 
-Format: 1920×1080, 30 fps. Black + lime (#c8ff3d), Geist. Reels-style burned-in captions with the spoken word in lime. Every on-screen number is real.
+Format: 1920×1080, 30 fps. A cinematic kinetic-type launch film: slow-drifting blurred lime orbs, words that resolve out of blur, cuts between dark and pale scenes, a slot-machine word, stacked type, a grid layout and floating 3D product cards. Black + lime (#c8ff3d), Geist. Every on-screen number is real. Captions only appear in the opening skit; after that the kinetic type carries the words. Animations and sound cues are locked to the narrator's word timings from ElevenLabs.
 
 | # | Scene | Voice-over | On screen | Sound |
 | --- | --- | --- | --- | --- |
-| 1 | **Hook: character skit** | "Every trading bot says the same thing. Trust me." | Pixel-art **TrustMeBot** (sunglasses, gold chain) slides in, "+1,284%" bouncing over its head, bubble types "trust me bro.". **Eki**, Ekaria's lime mascot, pops up, squints, bubble: "receipts?". The bot's bubble gets struck through in lime, it sweats and is swiped off. | boing, 8-bit blips, pop, glitch, swipe |
-| 2 | Problem | "But screenshots can be faked, and track records can be edited after the fact…" | A PnL screenshot whose number is being retyped to +1,284% | typing, glitch |
-| 3 | Intro | "Meet Ekaria. An AI agent that trades small Solana tokens, and keeps its receipts." | Logo spins in, seam draws, wordmark slides | riser, impact, chime |
-| 4 | Health Gate | "Every five minutes, it scores Solana pools… Under seventy-five? It won't touch it." | Counter rolls up; real tokens with logos slide in (WBTC, SPCX, ZEC…), rejected ones struck through | ticks, stamp |
-| 5 | Proof Layer | "Then it reads the chart, picks a plan, and guesses the next three candles… Receipt first. Trade second." | Candles draw, dashed "ai guess" zone, lime scan seals, the real latest receipt prints | riser, stamp, printer |
-| 6 | Hash chain | "Every receipt is chained to the one before it…" | Real receipts linked; one is edited, every later link breaks | ticks, glitch |
-| 7 | Tamper Lab | "Don't believe us? Open the Tamper Lab…" | health 42 → 95, loss → win; browser hash ≠ Solana hash | typing, glitch, alarm |
-| 8 | Rug Shield | "And when a pool starts draining, Rug Shield sells to USDC…" | Real rescue: hyUSD sell pressure crosses 80%, SOLD stamp, tx signature | alarm, stamp, chime |
-| 9 | Beat the AI | "You can even play against it…" | Sealed call (blurred), player's candles, real candles, scores 56 vs 95 | typing, chime |
-| 10 | Outro | "Ekaria. Stop trusting. Start checking." | Big type → logo, ekaria.vercel.app, Solana + CoinGecko API | impact |
+| 1 | **Hook: character skit** | "Every trading bot says the same thing. Trust me." | Pixel-art **TrustMeBot** with "+1,284%" and "trust me bro."; **Eki** pops up, squints: "receipts?". The bot's bubble is struck through, it sweats and is swiped off. | boing, 8-bit blips, pop, glitch, swipe |
+| 2 | Evolved | "Trading moved on-chain. Trust never did." | Small centered type blurs in, then "Trust never did." | whoosh, tick, swell |
+| 3 | Rebuilt | "So we rebuilt it. Meet Ekaria." | Pale scene, scattered "So we rebuilt it." → dark cut, logo spins in, wordmark letter by letter | impact, shimmer |
+| 4 | Roller | "An AI agent for small Solana tokens. It scores them, seals every decision…" | "Ekaria" + a rolling lime word (scores tokens / seals decisions / trades on Solana / keeps receipts), cursor | slot-machine rolls |
+| 5 | Health | "Every five minutes, thousands of pools get a health score… Under seventy-five? Skipped." | Stacked outline "HEALTH", real tokens with logos and scores orbiting, counter to 7,954 | pops, stamp |
+| 6 | Grid | "Scan. Seal. Trade. Every receipt goes on-chain before the move." | Grid lines draw in; words, token logos, receipt #, hash, health 98/100, Solana logo fill the cells | ticks, stamp |
+| 7 | Chain | "Each one is chained to the last. Edit a single receipt, and the whole chain breaks…" | Tilted app screenshots; real receipts #268–#271 linked, then the links turn red | ticks, glitch |
+| 8 | Tamper Lab | "Try it. Fake a win in the Tamper Lab. Solana won't match." | Tamper Lab card, "fake a win?" → glitch "✗ hash doesn't match" | type, glitch, alarm |
+| 9 | Rug Shield | "When a pool starts draining, Rug Shield sells to USDC. On the record." | Red orbs, "smells a rug?", real hyUSD → USDC, tx signature | alarm, swipe, chime |
+| 10 | Beat the AI | "Its predictions are sealed too. Can you beat the AI?" | Pale scene, Beat-the-AI card, cursor | tick, chime |
+| 11 | Outro | "Stop trusting. Start checking. Ekaria." | Type → logo, ekaria.vercel.app, Solana + CoinGecko API | swell, impact, shimmer |
+
+Music: a short loop made with ElevenLabs sound generation (the Music API needs a paid plan), ducked under the voice. Loudness is normalised (voice −16, effects −20, music −18 LUFS).
 
 **Characters.** Eki and TrustMeBot are original pixel-art characters drawn for this video (`demo/video/src/mascots.tsx`), in the style of Instagram character-skit reels. They are not based on any existing brand mascot.
 
@@ -88,7 +91,7 @@ Format: 1920×1080, 30 fps. Black + lime (#c8ff3d), Geist. Reels-style burned-in
 cd demo/video
 pnpm install --ignore-workspace
 pnpm data     # real numbers + token logos from the snapshot
-pnpm audio    # ElevenLabs: voice-over (with word timings for captions), 14 sound effects, music bed
+pnpm audio    # ElevenLabs: voice-over (with word timings), 16 sound effects, music loop
 pnpm studio   # preview and adjust
 pnpm render   # → out/ekaria-demo.mp4
 ```

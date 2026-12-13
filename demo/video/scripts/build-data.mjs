@@ -25,6 +25,13 @@ for (const h of snap.health) {
 const rejected = snap.health.filter((h) => h.name && h.score < 60 && icons[h.mint]).slice(0, 3)
   .map((h) => ({ sym: h.name.split(" / ")[0], quote: h.name.split(" / ")[1], score: h.score, mint: h.mint, icon: icons[h.mint] }));
 
+// the rescued token too, so the Rug Shield scene shows its logo
+const rescued = snap.rescues[0];
+if (rescued && icons[rescued.mint] && ![...tokens, ...rejected].some((t) => t.mint === rescued.mint)) {
+  const h = snap.health.find((x) => x.mint === rescued.mint);
+  rejected.push({ sym: (h?.name ?? "").split(" / ")[0] || rescued.mint.slice(0, 4), quote: "", score: h?.score ?? 0, mint: rescued.mint, icon: icons[rescued.mint], rescueOnly: true });
+}
+
 for (const t of [...tokens, ...rejected]) {
   const file = `public/tokens/${t.mint}.img`;
   if (!existsSync(new URL(file, out))) {
