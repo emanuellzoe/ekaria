@@ -13,6 +13,12 @@ export const SCENES = [
   { id: "tamper", vo: "Don't believe us? Fake a win in the Tamper Lab. Solana won't match." },
   { id: "rug", vo: "If a pool starts draining, Rug Shield sells to USDC. And yep, that's on the record too." },
   { id: "game", vo: "Now, the fun part. The AI seals its guess for the next three candles. You draw yours, and lock it in before the timer runs out. Then the real candles close, and both get scored. So… can you beat the AI?" },
+  // "try it": real screen recordings of the live site (scripts/record-try.mjs), with captions
+  { id: "try_tokens", vo: "Okay, let's actually try it. Not sure about a token? Just search it. PONKE scores ninety-five. Tap it, and you see every factor behind that score, and exactly what's weakest." },
+  { id: "try_agent", vo: "The agent page shows what it's doing. Every call it made, trade or skip, with the reason right there. Two hundred seventy-two decisions, all of them on Solana." },
+  { id: "try_verify", vo: "On Verify, hit verify all. Your browser re-hashes every single decision, and checks it against what's on Solana. Chain intact. Nothing deleted, nothing edited." },
+  { id: "try_tamper", vo: "Now try to cheat. Pick a fake edit, like making a bad call look good. Run it… and boom, tampering detected. One changed number, and every receipt after it breaks." },
+  { id: "try_play", vo: "And the candle game. It's a past window with three candles hidden. Drag yours where you think they'll go, lock it in, and see who called it better. This time? The agent won. Your turn." },
   { id: "outro", vo: "Stop trusting. Start checking. Ekaria." },
 ] as const;
 

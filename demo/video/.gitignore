@@ -1,3 +1,4 @@
 node_modules
 out
 public/audio/*.mp3
+public/try/*.mp4

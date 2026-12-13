@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, Freeze, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import clips from "../public/try/clips.json";
 import data from "./data.json";
 import { C, EkariaMark, FONT, MONO, TokenLogo, makeCandles, ramp, short } from "./ui";
 
@@ -154,14 +155,27 @@ export function Evolved({ dur, at }: P) {
 
 /* ------------------------------------------------------------------ 3 · light cut "So we rebuilt it." → logo reveal */
 export function Rebuilt({ dur, at }: P) {
-  const f = useCurrentFrame();
   const cut = at("meet", 0.5) - 2;
-  const { fps } = useVideoConfig();
-  if (f < cut) {
+  // two shots, each on its own clock (a nested Shot must not read the parent scene's frame)
+  return (
+    <AbsoluteFill>
+      <Sequence durationInFrames={cut + 2}>
+        <RebuiltWords dur={cut + 2} />
+      </Sequence>
+      <Sequence from={cut}>
+        <RebuiltLogo dur={dur - cut} />
+      </Sequence>
+    </AbsoluteFill>
+  );
+}
+
+function RebuiltWords({ dur }: { dur: number }) {
+  const f = useCurrentFrame();
+  {
     const words = ["So", "we", "rebuilt", "it."];
     const offs = [-30, -46, 18, -8];
     return (
-      <Shot dur={cut + 2} light push={0.12}>
+      <Shot dur={dur} light push={0.12}>
         <Center>
           <div style={{ display: "flex", alignItems: "baseline", gap: 26 }}>
             {words.map((w, i) => {
@@ -177,11 +191,15 @@ export function Rebuilt({ dur, at }: P) {
       </Shot>
     );
   }
-  const g = f - cut;
+}
+
+function RebuiltLogo({ dur }: { dur: number }) {
+  const g = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const s = spring({ frame: g, fps, config: { damping: 12, mass: 0.8 } });
   const letters = "ekaria".split("");
   return (
-    <Shot dur={dur - cut} orbs={{ intensity: 1.2 }}>
+    <Shot dur={dur} orbs={{ intensity: 1.2 }}>
       <Center>
         <div style={{ position: "absolute", width: 900, height: 900, borderRadius: "50%", background: "radial-gradient(circle, rgba(200,255,61,.35), transparent 60%)", transform: `scale(${0.4 + s * 0.8})`, opacity: 1 - ramp(g, 10, 30) * 0.6 }} />
         <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
@@ -652,6 +670,39 @@ export function Game({ dur, at }: P) {
           <div style={{ marginTop: 30, fontFamily: MONO, fontSize: 32, color: C.mute, opacity: ramp(f, askAt + 14, 10) }}>ekaria.vercel.app/verifier#play</div>
         </div>
       </Center>
+    </Shot>
+  );
+}
+
+/* ------------------------------------------------------------------ "try it": real recordings of the live site */
+export type ClipId = keyof typeof clips;
+/** Playback speed per recording (tightens waits without making the cursor look frantic). */
+export const CLIP_RATE: Record<ClipId, number> = { tokens: 1.15, agent: 1.8, verify: 1.25, tamper: 1.4, play: 1.4 };
+export const clipFrames = (c: ClipId) => Math.ceil((clips[c].seconds / CLIP_RATE[c]) * 30);
+
+export function TryClip({ dur, clip, path, label }: { dur: number; clip: ClipId; path: string; label: string }) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: f, fps, config: { damping: 20, mass: 0.9 } });
+  const len = clipFrames(clip);
+  const W = 1480;
+  const video = <OffthreadVideo src={staticFile(clips[clip].file)} playbackRate={CLIP_RATE[clip]} muted style={{ display: "block", width: "100%" }} />;
+  return (
+    <Shot dur={dur} push={0.015} orbs={{ intensity: 0.8 }}>
+      <div style={{ position: "absolute", left: (1920 - W) / 2, top: 34, width: W, transform: `translateY(${(1 - s) * 80}px) scale(${0.94 + s * 0.06})`, opacity: s }}>
+        <div style={{ borderRadius: 18, overflow: "hidden", border: "1px solid rgba(255,255,255,.14)", boxShadow: "0 50px 120px -30px rgba(0,0,0,.9), 0 0 80px -20px rgba(200,255,61,.18)", background: "#0a0a0a" }}>
+          <div style={{ height: 40, display: "flex", alignItems: "center", gap: 9, padding: "0 18px", background: "#151515", borderBottom: "1px solid #222" }}>
+            {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+              <span key={c} style={{ width: 12, height: 12, borderRadius: "50%", background: c }} />
+            ))}
+            <span style={{ marginLeft: 16, padding: "4px 16px", borderRadius: 8, background: "#0d0d0d", fontFamily: MONO, fontSize: 17, color: "#9a9a9a" }}>
+              ekaria.vercel.app<span style={{ color: C.paper }}>{path}</span>
+            </span>
+            <span style={{ marginLeft: "auto", fontFamily: MONO, fontSize: 16, letterSpacing: "0.16em", color: C.lime }}>TRY IT · {label}</span>
+          </div>
+          {f < len ? video : <Freeze frame={len - 1}>{video}</Freeze>}
+        </div>
+      </div>
     </Shot>
   );
 }

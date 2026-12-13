@@ -1,6 +1,6 @@
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Captions } from "./captions";
-import { ChainCards, Game, Evolved, Grid, Health, OutroCine, Rebuilt, Roller, RugCine, TamperCine } from "./cine";
+import { ChainCards, Game, TryClip, clipFrames, type ClipId, Evolved, Grid, Health, OutroCine, Rebuilt, Roller, RugCine, TamperCine } from "./cine";
 import { Hook } from "./scenes";
 import { SCENES, type SceneId, type SfxId } from "./script";
 
@@ -20,8 +20,11 @@ const MIN_FRAMES: Partial<Record<SceneId, number>> = { hook: 190, rebuilt: 120, 
 export function sceneFrames(id: SceneId, manifest: Manifest): number {
   const s = SCENES.find((x) => x.id === id)!;
   const secs = manifest.vo[id]?.seconds ?? s.vo.split(" ").length / 2.6;
-  return Math.max(MIN_FRAMES[id] ?? 75, Math.ceil(secs * FPS) + VO_LEAD + TAIL);
+  const clip = id.startsWith("try_") ? clipFrames(id.slice(4) as ClipId) + 12 : 0; // the recording plays out
+  return Math.max(MIN_FRAMES[id] ?? 75, clip, Math.ceil(secs * FPS) + VO_LEAD + TAIL);
 }
+
+const TRY = (clip: ClipId, path: string, label: string) => (p: { dur: number }) => <TryClip dur={p.dur} clip={clip} path={path} label={label} />;
 
 export type At = (word: string, fallback: number) => number;
 const VIEW: Record<SceneId, (p: { dur: number; at: At }) => React.ReactNode> = {
@@ -35,6 +38,11 @@ const VIEW: Record<SceneId, (p: { dur: number; at: At }) => React.ReactNode> = {
   tamper: TamperCine,
   rug: RugCine,
   game: Game,
+  try_tokens: TRY("tokens", "/tokens", "TOKEN SCANNER"),
+  try_agent: TRY("agent", "/dashboard", "AGENT"),
+  try_verify: TRY("verify", "/verifier", "VERIFY"),
+  try_tamper: TRY("tamper", "/verifier", "TAMPER LAB"),
+  try_play: TRY("play", "/verifier#play", "CANDLE GAME"),
   outro: OutroCine,
 };
 
@@ -61,6 +69,11 @@ const CUES: Record<SceneId, (d: number, at: At) => [SfxId, number, number?][]> =
     ["swell", at("can", 0.9) - 30, 0.45],
     ["impact", at("can", 0.9) + 4, 0.7],
   ],
+  try_tokens: () => [["whoosh", 0, 0.5]],
+  try_agent: () => [["whoosh", 0, 0.4]],
+  try_verify: () => [["whoosh", 0, 0.4]],
+  try_tamper: () => [["whoosh", 0, 0.4]],
+  try_play: () => [["whoosh", 0, 0.4]],
   outro: (d, at) => [["swell", at("ekaria", 0.5) - 44, 0.5], ["impact", at("ekaria", 0.5) - 4], ["shimmer", at("ekaria", 0.5), 0.6]],
 };
 
@@ -95,7 +108,7 @@ export function EkariaDemo({ manifest, durations }: Props) {
         return (
           <Sequence key={s.id} from={starts[i]} durationInFrames={dur} name={s.id}>
             <View dur={dur} at={at} />
-            {s.id === "hook" && <Captions text={s.vo} words={vo?.words} lead={VO_LEAD} seconds={vo?.seconds ?? s.vo.split(" ").length / 2.6} />}
+            {(s.id === "hook" || s.id.startsWith("try_")) && <Captions text={s.vo} words={vo?.words} lead={VO_LEAD} seconds={vo?.seconds ?? s.vo.split(" ").length / 2.6} />}
             {vo && (
               <Sequence from={VO_LEAD}>
                 <Audio src={staticFile(vo.file)} volume={1} />
