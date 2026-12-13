@@ -19,3 +19,12 @@ data/
 .env*
 !.env.example
 !**/.env.example
+
+# Media (demo renders, voice-over, recordings) never go in git
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.mp3
+*.wav
+*.m4a
