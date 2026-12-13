@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { EkariaMark } from "@/components/EkariaLogo";
 import { CoinGeckoCredit, Logo, SOLANA_URL } from "@/components/Brand";
 
 export function CoinGeckoAttribution() {
@@ -7,9 +6,7 @@ export function CoinGeckoAttribution() {
     <footer className="site-footer">
       <div className="footer-inner">
         <div>
-          <p className="footer-word">
-            <EkariaMark size={84} color="var(--color-wind)" /> ekaria
-          </p>
+          <p className="footer-word">ekaria</p>
           <p className="footer-note">Built for the Long Tail hackathon. Paper trading on Solana devnet, no real funds.</p>
         </div>
         <nav className="footer-links" aria-label="Footer">

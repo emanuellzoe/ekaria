@@ -270,3 +270,40 @@ mark { background: var(--color-wind); color: var(--color-ink); padding: 0 .12em;
 .rule-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .rule-chips li { padding: .45rem .85rem; border: 1px solid var(--color-line); border-radius: 999px; font: .78rem/1.2 var(--font-mono); color: var(--color-mute); }
 .rule-chips li.hot { border-color: var(--color-wind); color: var(--color-wind); }
+
+/* ================================================================== clean pass (refs: floating pill nav, Geist, quiet cards) */
+:root { --color-ink: #0a0a0a; --color-panel: #121212; --color-line: #232323; --color-mute: #8f8f8f; --color-paper: #f4f4f4; }
+body::before { display: none; }
+h1 i, h2 i, h3 i, .section-title i, .page-intro h1 i, .tamper-head h2 i { font-family: inherit !important; font-style: normal; font-weight: inherit; letter-spacing: inherit; color: #7a7a7a !important; }
+mark { transform: none !important; }
+
+.site-header { background: transparent; border: 0; backdrop-filter: none; padding: 1rem 1.5rem 0; }
+.site-nav { max-width: 76rem; min-height: 64px; padding: 0 .6rem 0 1.3rem; border: 1px solid var(--color-line); border-radius: 1.2rem; background: rgb(18 18 18 / .78); backdrop-filter: blur(14px); gap: 1.5rem; }
+.brand { font-size: 1.25rem; font-weight: 700; letter-spacing: -.04em; gap: .55rem; }
+.brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--color-wind); box-shadow: 0 0 12px rgb(200 255 61 / .6); }
+.nav-items { margin: auto; gap: .2rem; }
+.nav-items a { min-height: 38px; padding: 0 .85rem; border: 0; border-radius: 999px; font-size: .9rem; color: #a9a9a9; }
+.nav-items a:hover { color: var(--color-paper); }
+.nav-items a[aria-current="page"] { background: #1f1f1f; color: var(--color-paper); }
+.nav-cta { margin-left: 0; padding: .65rem 1.15rem; font-size: .88rem; font-weight: 600; }
+.nav-cta:hover { transform: none; filter: brightness(1.08); }
+
+.btn { min-height: 46px; padding: 0 1.4rem; font-size: .95rem; font-weight: 600; }
+.btn:hover { transform: none; }
+.btn-lime, .btn-lime:hover { box-shadow: none; }
+.btn-lime:hover { filter: brightness(1.08); }
+.btn-ghost { border: 1px solid #333; background: #141414; }
+.btn-ghost:hover { border-color: #555; }
+.proof-button { box-shadow: none !important; font-weight: 600; }
+
+.page-intro h1 { font-weight: 700; letter-spacing: -.045em; }
+.page-why { color: var(--color-mute); }
+.live-chip { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .9rem; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-panel); font-size: .82rem; color: var(--color-mute); }
+.live-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-mute); }
+.live-chip[data-live="true"] i { background: var(--color-wind); box-shadow: 0 0 10px var(--color-wind); }
+
+.footer-word { font-weight: 700; letter-spacing: -.05em; color: var(--color-paper); }
+.receipt, .receipt:hover { transform: none; }
+.story-dots a { font-family: var(--font-display); font-size: .78rem; font-weight: 500; padding: .35rem .8rem .35rem .35rem; }
+.story-dots [aria-current="step"] a { background: #1f1f1f; color: var(--color-paper); border-color: #333; }
+.story-dots [aria-current="step"] a span { background: var(--color-wind); color: var(--color-ink); }

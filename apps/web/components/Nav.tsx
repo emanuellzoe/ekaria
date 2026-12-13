@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { STORY } from "@/components/Story";
-import { EkariaMark } from "@/components/EkariaLogo";
 
 const links = STORY;
 
@@ -13,22 +12,13 @@ export function Nav() {
     <header className="site-header">
       <nav className="site-nav" aria-label="Main navigation">
         <Link href="/" className="brand" aria-label="Ekaria home">
-          <EkariaMark size={30} color="var(--color-wind)" />
+          <span className="brand-dot" aria-hidden="true" />
           ekaria
         </Link>
         <div className="nav-items">
-          <Link href="/#how" className="nav-how">
-            how it works
-          </Link>
           {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined} title={l.title}>
-              <span className="nav-n" aria-hidden="true">
-                {l.n}
-              </span>
-              <span className="nav-txt">
-                {l.page}
-                <small>{l.hint}</small>
-              </span>
+            <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined} title={l.hint}>
+              {l.page}
             </Link>
           ))}
         </div>
@@ -43,7 +33,7 @@ export function Nav() {
             }
           }}
         >
-          beat the ai <span aria-hidden="true">→</span>
+          Beat the AI
         </Link>
       </nav>
     </header>

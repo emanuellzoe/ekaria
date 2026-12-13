@@ -14,7 +14,7 @@ export const STORY = [
     plain:
       "Scores every token 0–100 with CoinGecko data. Below the bar? Won't touch it.",
     href: "/tokens",
-    page: "token scanner",
+    page: "Token Scanner",
     hint: "is this token safe?",
   },
   {
@@ -26,7 +26,7 @@ export const STORY = [
     plain:
       "Picks a plan (trend, grid or sit out), writes it to Solana, then trades.",
     href: "/dashboard",
-    page: "agent live",
+    page: "Agent",
     hint: "what it trades & why",
   },
   {
@@ -38,7 +38,7 @@ export const STORY = [
     plain:
       "Pool getting drained? It sells to USDC on the spot, and logs that too.",
     href: "/feed",
-    page: "rug alerts",
+    page: "Rug Alerts",
     hint: "its escapes from scams",
   },
   {
@@ -50,7 +50,7 @@ export const STORY = [
     plain:
       "Re-check every receipt, try to fake one, or beat its calls.",
     href: "/verifier",
-    page: "verify & play",
+    page: "Verify & Play",
     hint: "check it · beat it",
   },
 ] as const;

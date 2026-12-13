@@ -31,16 +31,15 @@ export default function Home() {
     <div className="overview">
       <PageIntro
         step="decide"
-        title={<>what the agent is <i>doing</i></>}
+        title={<>what the agent <i>is doing.</i></>}
         why={<>Every 5 min: pick a token, pick a plan (<b>trend</b>, <b>grid</b> or <b>halt</b>), write the receipt, trade. Fake money, real prices.</>}
       >
-        <Link href="/verifier" className="proof-button">Check the receipts <span aria-hidden="true">→</span></Link>
+        <span className="live-chip" data-live={state === "Running"} aria-live="polite">
+          <i aria-hidden="true" />
+          {state === "Snapshot" ? "recorded" : state.toLowerCase()}
+          {s?.lastCycleAt ? ` · last cycle ${new Date(s.lastCycleAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}
+        </span>
       </PageIntro>
-      <div className="status-strip" aria-live="polite">
-        <strong data-live={state === "Running"}><i aria-hidden="true" />{state}</strong>
-        <span>{s ? `${s.runMode} mode · ${s.ledger} ledger` : error ? "Agent API unavailable. No live metrics shown." : "Waiting for agent API…"}</span>
-        {s?.lastCycleAt ? <span className="cycle-time">Last cycle {new Date(s.lastCycleAt).toLocaleTimeString()}</span> : null}
-      </div>
       <dl className="monitor-metrics">
         {metrics.map(([name, value, hint]) => <div key={name}><dt>{name}</dt><dd>{value ?? "—"}</dd><dd className="metric-hint">{hint}</dd></div>)}
       </dl>

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { COINGECKO_API_URL, Logo, SOLANA_URL } from "@/components/Brand";
-import { Receipt } from "@/components/Receipt";
 import { PredictionDemo } from "@/components/PredictionDemo";
 import { STORY } from "@/components/Story";
 import "./landing-idea.css";
@@ -10,145 +9,129 @@ import { short } from "@/lib/api";
 import { usePoll } from "@/lib/usePoll";
 import type { DecisionRow, Status } from "@/lib/types";
 
+const TAGS: Record<string, string[]> = {
+  pick: ["health gate", "coingecko"],
+  decide: ["regime brain", "receipt"],
+  protect: ["rug shield", "usdc exit"],
+  prove: ["verifier", "tamper lab", "game"],
+};
+
 const glossary = [
   ["receipt", "a decision's fingerprint, saved on Solana"],
-  ["hash", "that fingerprint. change 1 letter, it breaks"],
-  ["solana", "public chain. nobody edits it. not even us"],
+  ["hash", "the fingerprint. change 1 letter, it breaks"],
   ["rug pull", "devs drain the pool. price goes to 0"],
   ["candle", "5 minutes of price in one bar"],
   ["paper trading", "real prices, fake money"],
+  ["devnet", "Solana's free test network"],
 ];
 
-const finePrint = [
-  "paper money, real prices",
-  "one-tx rugs can't be dodged",
-  "small local llm, hard limits win",
-  "open source, bad trades included",
-];
+const finePrint = ["paper money, real prices", "one-tx rugs can't be dodged", "small local llm, hard limits win", "open source, bad trades included"];
 
 export default function Landing() {
   const { data: status } = usePoll<Status>("/status", 30_000);
   const { data: stats } = usePoll<{ tokensScored: number; rescues: number }>("/stats", 30_000);
   const { data: rows } = usePoll<DecisionRow[]>("/decisions?limit=5", 30_000);
-
-  const latest = rows?.[0] ?? null;
   const chain = rows ? [...rows].slice(0, 4).reverse() : [];
   const live = status && !status.snapshotAt && status.running;
 
-  const ticker = [
-    `${stats?.tokensScored?.toLocaleString("en-US") ?? "…"} tokens vibe-checked`,
-    `${status?.commits ?? "…"} receipts on solana`,
-    `${status?.attests ?? "…"} outcomes attested`,
-    `${stats?.rescues ?? "…"} rug exits`,
-    `~0.000005 SOL per receipt`,
-    `0 trust required`,
-  ];
+  const numbers = [
+    [stats?.tokensScored?.toLocaleString("en-US"), "tokens scanned"],
+    [status?.commits, "receipts on Solana"],
+    [stats?.rescues, "rug exits"],
+    ["~0.000005", "SOL per receipt"],
+  ] as const;
 
   return (
     <main className="landing">
       {/* ------------------------------------------------ hero */}
       <section className="hero">
-        <div className="hero-copy">
-          <p className="sticker">
-            <span className={live ? "pulse" : "pulse pulse-off"} aria-hidden="true" />
-            <Logo name="solana-mark" height={12} decorative />
-            {live ? "live" : "recorded"} on solana devnet · paper trading
-          </p>
-          <h1 className="hero-title">
-            the ai trader
-            <br />
-            that keeps <mark>receipts</mark>.
-          </h1>
-          <p className="hero-sub">Every move hits Solana before it happens. No edits. No deleting. No cap.</p>
-          <div className="hero-ctas">
-            <a href="#play" className="btn btn-lime">
-              watch it play <span aria-hidden="true">↓</span>
-            </a>
-            <Link href="/verifier" className="btn btn-ghost">
-              check the receipts
-            </Link>
-          </div>
+        <p className="status-chip">
+          <span className={live ? "dot dot-live" : "dot"} aria-hidden="true" />
+          {live ? "live" : "recorded"} on Solana devnet
+        </p>
+        <h1 className="hero-title">
+          The AI trader that
+          <br />
+          <span className="dim">keeps its receipts.</span>
+        </h1>
+        <p className="hero-sub">Every move hits Solana before it happens. No edits, no deleting.</p>
+        <div className="hero-ctas">
+          <Link href="/verifier#play" className="btn btn-lime">
+            Beat the AI
+          </Link>
+          <Link href="/verifier" className="btn btn-ghost">
+            Check the receipts
+          </Link>
         </div>
-        <div className="hero-receipt">
-          <span className="receipt-label" aria-hidden="true">
-            latest decision, for real ↓
-          </span>
-          <Receipt row={latest} />
+      </section>
+
+      {/* ------------------------------------------------ product shot: a round, playing itself */}
+      <section className="showcase" id="play" aria-label="One round of Beat the AI, playing itself">
+        <div className="showcase-frame">
+          <PredictionDemo />
         </div>
       </section>
 
       {/* ------------------------------------------------ built on */}
       <div className="built-on" aria-label="Built with">
-        <a href={SOLANA_URL} target="_blank" rel="noreferrer" className="built-on-item">
-          <span className="built-on-label">receipts committed on</span>
-          <Logo name="solana-logo" height={20} />
-        </a>
-        <a href={COINGECKO_API_URL} target="_blank" rel="noreferrer" className="built-on-item">
-          <span className="built-on-label">market data powered by</span>
-          <Logo name="coingecko-api" height={26} />
-        </a>
-      </div>
-
-      {/* ------------------------------------------------ ticker */}
-      <div className="ticker" aria-label="Agent stats">
-        <div className="ticker-track">
-          {[0, 1].map((k) => (
-            <span key={k} aria-hidden={k === 1}>
-              {ticker.map((t) => (
-                <span key={t} className="ticker-item">
-                  {t} <b aria-hidden="true">✦</b>
-                </span>
-              ))}
-            </span>
-          ))}
+        <p>built on</p>
+        <div>
+          <a href={SOLANA_URL} target="_blank" rel="noreferrer">
+            <Logo name="solana-logo" height={18} />
+          </a>
+          <a href={COINGECKO_API_URL} target="_blank" rel="noreferrer">
+            <Logo name="coingecko-api" height={24} />
+          </a>
         </div>
       </div>
 
-      {/* ------------------------------------------------ 01 demo */}
-      <section className="section" id="play">
-        <div className="section-head">
-          <p className="kicker">(01) beat the ai</p>
-          <h2 className="section-title">
-            out-guess <i>the ai.</i>
-          </h2>
-        </div>
-        <PredictionDemo />
-      </section>
+      {/* ------------------------------------------------ numbers */}
+      <dl className="numbers">
+        {numbers.map(([v, l]) => (
+          <div key={l}>
+            <dd>{v ?? "…"}</dd>
+            <dt>{l}</dt>
+          </div>
+        ))}
+      </dl>
 
-      {/* ------------------------------------------------ 02 how */}
+      {/* ------------------------------------------------ how */}
       <section className="section" id="how">
         <div className="section-head">
-          <p className="kicker">(02) how it works</p>
+          <p className="eyebrow-chip">how it works</p>
           <h2 className="section-title">
-            4 steps. <i>every 5 min.</i>
+            Four steps. <span className="dim">Every 5 minutes.</span>
           </h2>
         </div>
-        <ol className="steps">
+        <ol className="cards cards-4">
           {STORY.map((s) => (
-            <li key={s.key} className="step">
-              <span className="step-n">0{s.n}</span>
-              <h3>{s.title}</h3>
-              <p>{s.plain}</p>
-              <Link href={s.href} className="step-link">
-                {s.page} <span aria-hidden="true">→</span>
+            <li key={s.key}>
+              <Link href={s.href} className="card">
+                <span className="card-n">0{s.n}</span>
+                <h3>{s.title}</h3>
+                <p>{s.plain}</p>
+                <span className="tags">
+                  {TAGS[s.key]?.map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </span>
               </Link>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* ------------------------------------------------ 03 check */}
+      {/* ------------------------------------------------ check */}
       <section className="section">
         <div className="section-head">
-          <p className="kicker">(03) don&apos;t trust it</p>
+          <p className="eyebrow-chip">don&apos;t trust it</p>
           <h2 className="section-title">
-            catch it <i>lying.</i>
+            Three ways to <span className="dim">catch it lying.</span>
           </h2>
         </div>
-        <div className="ways">
-          <Link href="/verifier" className="way">
-            <span className="way-verb">check</span>
-            <div className="way-art chain" aria-hidden="true">
+        <div className="cards cards-3">
+          <Link href="/verifier" className="card">
+            <div className="card-art chain" aria-hidden="true">
               {chain.map((r, i) => (
                 <span key={r.seq} className={i === chain.length - 1 ? "on" : ""}>
                   #{r.seq}
@@ -156,24 +139,26 @@ export default function Landing() {
                 </span>
               ))}
             </div>
-            <h3>re-check every receipt</h3>
+            <h3>Re-check every receipt</h3>
             <p>Your browser vs. Solana. All {status?.commits ?? "…"} of them.</p>
-            <span className="way-go">verify →</span>
+            <span className="tags">
+              <span>verify</span>
+            </span>
           </Link>
-          <Link href="/verifier#tamper" className="way">
-            <span className="way-verb">break</span>
-            <div className="way-art forge" aria-hidden="true">
+          <Link href="/verifier#tamper" className="card">
+            <div className="card-art forge" aria-hidden="true">
               <code>health: 42 → 95</code>
               <code>result: loss → win</code>
-              <b>✗ doesn&apos;t match solana</b>
+              <b>✗ doesn&apos;t match Solana</b>
             </div>
-            <h3>try to fake one</h3>
+            <h3>Try to fake one</h3>
             <p>Edit a real receipt. Watch it fail.</p>
-            <span className="way-go">tamper lab →</span>
+            <span className="tags">
+              <span>tamper lab</span>
+            </span>
           </Link>
-          <Link href="/verifier#play" className="way way-hot">
-            <span className="way-verb">beat</span>
-            <svg className="way-art teaser-candles" viewBox="0 0 360 120" aria-hidden="true">
+          <Link href="/verifier#play" className="card">
+            <svg className="card-art teaser-candles" viewBox="0 0 360 120" aria-hidden="true">
               {[[20, 70, 52, 80, 60], [60, 60, 40, 72, 46], [100, 48, 30, 58, 36], [140, 40, 34, 66, 58], [180, 56, 44, 70, 50]].map(([x, o, h, l, c]) => (
                 <g key={x} className={c! < o! ? "t-up" : "t-down"}>
                   <line x1={x! + 8} x2={x! + 8} y1={h} y2={l} />
@@ -189,22 +174,24 @@ export default function Landing() {
                 </g>
               ))}
             </svg>
-            <h3>beat its calls</h3>
+            <h3>Beat its calls</h3>
             <p>Draw 3 candles. Closest wins.</p>
-            <span className="way-go">play →</span>
+            <span className="tags">
+              <span>game</span>
+            </span>
           </Link>
         </div>
       </section>
 
-      {/* ------------------------------------------------ 04 words */}
+      {/* ------------------------------------------------ words */}
       <section className="section">
         <div className="section-head">
-          <p className="kicker">(04) new here?</p>
+          <p className="eyebrow-chip">new here?</p>
           <h2 className="section-title">
-            words, <i>decoded.</i>
+            Words, <span className="dim">decoded.</span>
           </h2>
         </div>
-        <dl className="glossary">
+        <dl className="rows">
           {glossary.map(([w, d]) => (
             <div key={w}>
               <dt>{w}</dt>
@@ -212,17 +199,7 @@ export default function Landing() {
             </div>
           ))}
         </dl>
-      </section>
-
-      {/* ------------------------------------------------ 05 honest */}
-      <section className="section">
-        <div className="section-head">
-          <p className="kicker">(05) fine print</p>
-          <h2 className="section-title">
-            the honest part, <i>no cap.</i>
-          </h2>
-        </div>
-        <ul className="honest">
+        <ul className="honest" aria-label="The honest part">
           {finePrint.map((f) => (
             <li key={f}>{f}</li>
           ))}
@@ -232,16 +209,16 @@ export default function Landing() {
       {/* ------------------------------------------------ closer */}
       <section className="closer">
         <h2>
-          stop trusting.
+          Stop trusting.
           <br />
-          <mark>start checking.</mark>
+          <span className="dim">Start checking.</span>
         </h2>
         <div className="hero-ctas">
-          <Link href="/verifier" className="btn btn-ink">
-            verify it yourself <span aria-hidden="true">→</span>
+          <Link href="/verifier#play" className="btn btn-lime">
+            Beat the AI
           </Link>
-          <Link href="/verifier#play" className="btn btn-ink-ghost">
-            beat the ai
+          <Link href="/verifier" className="btn btn-ghost">
+            Verify it yourself
           </Link>
         </div>
       </section>
