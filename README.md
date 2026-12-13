@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="apps/web/public/brand/ekaria-logo-dark.svg" alt="Logo Ekaria" width="120" height="120">
+</p>
+
 # Ekaria
 
 **The AI trader that keeps its receipts.** Live: [ekaria.vercel.app](https://ekaria.vercel.app) · Demo video: [2:23 on X](https://x.com/emanuellzoe/status/2132014330115948789)
