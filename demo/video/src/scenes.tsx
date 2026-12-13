@@ -1,23 +1,45 @@
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import data from "./data.json";
+import { Bubble, Eki, TrustMeBot } from "./mascots";
 import { Barcode, Big, BrandRow, C, Candles, EkariaMark, FONT, Kicker, MONO, ReceiptCard, Stage, TokenLogo, Words, makeCandles, ramp, short, useSpring } from "./ui";
 
 type P = { dur: number };
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 const latest = data.decisions[0]!;
 
-/* ------------------------------------------------------------------ 1 hook */
+/* ------------------------------------------------------------------ 1 hook: character skit (Eki vs TrustMeBot) */
 export function Hook({ dur }: P) {
   const f = useCurrentFrame();
-  const strike = ramp(f, dur - 34, 16, Easing.inOut(Easing.cubic));
+  const botIn = useSpring(0, 12);
+  const ekiIn = useSpring(48, 9);
+  const strikeAt = 118;
+  const strike = ramp(f, strikeAt, 10, Easing.out(Easing.cubic));
+  const sweat = ramp(f, strikeAt + 6, 30);
+  const botOut = ramp(f, dur - 26, 18, Easing.in(Easing.cubic));
+  const pump = Math.abs(Math.sin(f / 5)) * 14;
   return (
-    <Stage style={{ justifyContent: "center", alignItems: "center" }}>
-      <Kicker style={{ position: "absolute", top: 300, opacity: ramp(f, 0, 12) }}>every trading bot says</Kicker>
-      <div style={{ position: "relative" }}>
-        <Big size={260}>
-          <Words text="trust me." start={8} gap={7} />
-        </Big>
-        <div style={{ position: "absolute", left: -20, right: 0, top: "52%", height: 22, background: C.lime, transformOrigin: "left", transform: `scaleX(${strike}) rotate(-2deg)` }} />
+    <Stage>
+      {/* floor line, Instagram-skit style */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 820, height: 4, background: "#1d1d1d" }} />
+      {/* TrustMeBot */}
+      <div style={{ position: "absolute", left: 300, top: 470, transform: `translateX(${(1 - botIn) * -700 - botOut * 900}px)` }}>
+        <div style={{ position: "absolute", left: 40, top: -250, fontSize: 70, fontWeight: 800, color: C.lime, letterSpacing: "-0.04em", transform: `translateY(${-pump}px)`, opacity: ramp(f, 10, 8) * (1 - strike * 0.7) }}>
+          +1,284%
+        </div>
+        <div style={{ position: "absolute", left: 220, top: -150 }}>
+          <div style={{ position: "relative" }}>
+            <Bubble text="trust me bro." start={18} side="left" />
+            <div style={{ position: "absolute", left: 16, right: 16, top: "50%", height: 12, background: C.lime, transformOrigin: "left", transform: `scaleX(${strike}) rotate(-3deg)` }} />
+          </div>
+        </div>
+        <TrustMeBot size={330} sweat={sweat} />
+      </div>
+      {/* Eki */}
+      <div style={{ position: "absolute", left: 1280, top: 520, transform: `translateY(${(1 - ekiIn) * 500}px) scale(${1 + (1 - ekiIn) * 0.3}, ${1 - (1 - ekiIn) * 0.3})`, transformOrigin: "bottom" }}>
+        <div style={{ position: "absolute", right: 160, top: -170 }}>
+          <Bubble text="receipts?" start={96} side="right" bg={C.lime} color={C.lime} />
+        </div>
+        <Eki size={300} look={f < 70 ? 0 : -1} mood={f >= 86 && f < strikeAt + 20 ? "squint" : f >= strikeAt + 20 ? "happy" : "open"} />
       </div>
     </Stage>
   );
@@ -114,7 +136,7 @@ export function Gate({ dur }: P) {
           const a = ramp(f, t0, 12);
           const bar = ramp(f, t0 + 4, 20);
           return (
-            <div key={t.mint} style={{ display: "flex", alignItems: "center", gap: 24, padding: "22px 32px", borderBottom: `1px solid #1c1c1c`, opacity: a, transform: `translateX(${(1 - a) * 60}px)` }}>
+            <div key={t.mint} style={{ display: "flex", alignItems: "center", gap: 24, padding: "17px 32px", borderBottom: `1px solid #1c1c1c`, opacity: a, transform: `translateX(${(1 - a) * 60}px)` }}>
               <TokenLogo src={t.icon} sym={t.sym} size={58} />
               <div style={{ width: 200, fontSize: 34, fontWeight: 700, textDecoration: t.ok ? "none" : "line-through", color: t.ok ? C.paper : C.mute }}>{t.sym}</div>
               <div style={{ fontFamily: MONO, fontSize: 34, fontWeight: 700, width: 80, color: t.ok ? C.lime : C.bad }}>{Math.round(t.score * bar)}</div>

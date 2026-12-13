@@ -29,6 +29,8 @@ Built for **Long Tail (CoinGecko API × Superteam)**, AI agents track.
 | **Proof Layer** | `hash(decision)` is folded into an on-chain hash chain by the `ekaria_ledger` program before any trade, then the outcome is attested. The public Verifier recomputes every hash in the browser and checks the chain. |
 | **Rug Shield** | Watches held pools. Liquidity −30% in 5 min, health < 40, or > 80% sells → sell to USDC (≤ 5% slippage) and record a rescue on-chain. Rescued tokens are blacklisted. |
 
+The problem, features, strengths and honest limits are summed up in [`docs/DEMO.md`](docs/DEMO.md), along with the demo video plan.
+
 Decisions that resolve conflicts between these layers (emergency exits, mode switches, long-tail definition, commit policy) are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Receipts for any agent

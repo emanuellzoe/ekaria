@@ -47,7 +47,7 @@ async function call(path, body, accept) {
 for (let i = 0; i < SCENES.length; i++) {
   const s = SCENES[i];
   const file = `vo-${s.id}.mp3`;
-  if (!FORCE && manifest.vo[s.id] && existsSync(new URL(file, dir))) continue;
+  if (!FORCE && manifest.vo[s.id]?.words && existsSync(new URL(file, dir))) continue;
   console.log(`vo  ${s.id}`);
   const res = await call(
     `/text-to-speech/${VOICE}/with-timestamps?output_format=mp3_44100_128`,
@@ -63,8 +63,20 @@ for (let i = 0; i < SCENES.length; i++) {
   );
   const body = await res.json();
   writeFileSync(new URL(file, dir), Buffer.from(body.audio_base64, "base64"));
-  const ends = body.alignment?.character_end_times_seconds ?? [];
-  manifest.vo[s.id] = { file: `audio/${file}`, seconds: ends.length ? ends[ends.length - 1] : null };
+  const al = body.alignment ?? { characters: [], character_start_times_seconds: [], character_end_times_seconds: [] };
+  const ends = al.character_end_times_seconds;
+  // word start times, for the on-screen captions
+  const words = [];
+  let cur = null;
+  al.characters.forEach((ch, k) => {
+    if (/\s/.test(ch)) {
+      if (cur) words.push(cur);
+      cur = null;
+    } else if (!cur) cur = { w: ch, t: al.character_start_times_seconds[k] };
+    else cur.w += ch;
+  });
+  if (cur) words.push(cur);
+  manifest.vo[s.id] = { file: `audio/${file}`, seconds: ends.length ? ends[ends.length - 1] : null, words };
   writeFileSync(manifestUrl, JSON.stringify(manifest, null, 2));
 }
 

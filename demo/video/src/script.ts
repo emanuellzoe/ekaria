@@ -5,7 +5,7 @@ export const SCENES = [
   { id: "intro", vo: "Meet Ekaria. An AI agent that trades small Solana tokens, and keeps its receipts." },
   {
     id: "gate",
-    vo: "Every five minutes, it scores Solana pools from zero to a hundred, using CoinGecko on-chain data. Under seventy-five? It won't touch it. So far, it has scored over two and a half thousand pools.",
+    vo: "Every five minutes, it scores Solana pools from zero to a hundred, using CoinGecko on-chain data. Under seventy-five? It won't touch it. So far, it has scored thousands of them.",
   },
   {
     id: "receipt",
@@ -32,6 +32,10 @@ export const SFX = {
   alarm: { prompt: "short tense warning alert beep, two pulses", seconds: 1.5 },
   riser: { prompt: "short tension riser swell, cinematic", seconds: 2.5 },
   type: { prompt: "fast keyboard typing, a few keystrokes", seconds: 1.2 },
+  pop: { prompt: "cute cartoon pop, bubbly", seconds: 0.6 },
+  boing: { prompt: "cartoon boing spring bounce, short", seconds: 0.8 },
+  blip: { prompt: "8-bit retro game blip, character speech beep", seconds: 0.6 },
+  swipe: { prompt: "quick cartoon swipe exit, swoosh away", seconds: 0.8 },
 } as const;
 
 export type SfxId = keyof typeof SFX;

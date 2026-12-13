@@ -1,10 +1,10 @@
 {
-  "generatedAt": 1797107354392,
+  "generatedAt": 1797135428931,
   "programId": "7ev31yaPxTb11HqB574qu9H4HuwNuFUviF81C6siTDsc",
   "stats": {
-    "n": 86,
-    "a": 86,
-    "tokensScored": 2572,
+    "n": 272,
+    "a": 272,
+    "tokensScored": 7954,
     "rescues": 1
   },
   "tokens": [
@@ -16,18 +16,11 @@
       "icon": "tokens/3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh.img"
     },
     {
-      "sym": "SPCX",
-      "quote": "USDC",
-      "score": 99,
-      "mint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
-      "icon": "tokens/SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb.img"
-    },
-    {
-      "sym": "ZEC",
+      "sym": "WETH",
       "quote": "SOL",
-      "score": 99,
-      "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
-      "icon": "tokens/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS.img"
+      "score": 100,
+      "mint": "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+      "icon": "tokens/7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs.img"
     },
     {
       "sym": "RAY",
@@ -44,6 +37,20 @@
       "icon": "tokens/G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG.img"
     },
     {
+      "sym": "ZEC",
+      "quote": "SOL",
+      "score": 98,
+      "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+      "icon": "tokens/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS.img"
+    },
+    {
+      "sym": "STONK",
+      "quote": "SOL",
+      "score": 98,
+      "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+      "icon": "tokens/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx.img"
+    },
+    {
       "sym": "PSOL",
       "quote": "SOL",
       "score": 98,
@@ -51,101 +58,94 @@
       "icon": "tokens/pSo1f9nQXWgXibFtKf7NWYxb5enAM4qfP6UJSiXRQfL.img"
     },
     {
-      "sym": "ANSEM",
+      "sym": "PONKE",
       "quote": "SOL",
-      "score": 97,
-      "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
-      "icon": "tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump.img"
+      "score": 95,
+      "mint": "5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC",
+      "icon": "tokens/5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC.img"
     },
     {
-      "sym": "hyUSD",
-      "quote": "USDC",
-      "score": 96,
-      "mint": "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E",
-      "icon": "tokens/5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E.img"
-    },
-    {
-      "sym": "STONK",
+      "sym": "CLAUDIA",
       "quote": "SOL",
-      "score": 96,
-      "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
-      "icon": "tokens/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx.img"
+      "score": 95,
+      "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+      "icon": "tokens/2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM.img"
     }
   ],
   "rejected": [
     {
-      "sym": "QEPE",
-      "quote": "WBTC",
-      "score": 55,
-      "mint": "A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
-      "icon": "tokens/A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL.img"
+      "sym": "NBR",
+      "quote": "SOL",
+      "score": 59,
+      "mint": "KEeiecR2fEofM6LN7BsbsoQmGFMnBWwywNTktkaU99f",
+      "icon": "tokens/KEeiecR2fEofM6LN7BsbsoQmGFMnBWwywNTktkaU99f.img"
     },
     {
-      "sym": "MOTES",
+      "sym": "TEDDIES",
       "quote": "SOL",
-      "score": 55,
-      "mint": "97Uy4WAdh1AbZ76WdrLEtjhtiuy1fkPFfwbhp3CUBsMj",
-      "icon": "tokens/97Uy4WAdh1AbZ76WdrLEtjhtiuy1fkPFfwbhp3CUBsMj.img"
+      "score": 57,
+      "mint": "AkCACaiHxhgNS8B14KkduU59EC732T6mLBhJ8zagE8QP",
+      "icon": "tokens/AkCACaiHxhgNS8B14KkduU59EC732T6mLBhJ8zagE8QP.img"
     },
     {
       "sym": "hacked",
       "quote": "SOL",
-      "score": 54,
+      "score": 55,
       "mint": "FK7bc3fR8UL8uogN2u8J9yEpEbQJKR7yKsp3G8rvpump",
       "icon": "tokens/FK7bc3fR8UL8uogN2u8J9yEpEbQJKR7yKsp3G8rvpump.img"
     }
   ],
   "decisions": [
     {
-      "seq": 85,
-      "hash": "b9e1954db0cbb94591e94bc6248b17f3409285efdb51fe2ffd817ad9ba34e9ac",
+      "seq": 271,
+      "hash": "10a0585355eaf81e789f0ddd271430d3d9a3a1da618af1aa45bd6bf67c7f772c",
       "mode": "grid",
       "regime": "range",
       "token": "PSOL / SOL",
       "health": 98,
-      "liquidityUsd": 782885.4487,
+      "liquidityUsd": 783899.2685,
       "model": "llama3.2:3b",
-      "reason": "Price is oscillating inside a band, indicated by the 24h volatility of 2.673% and the global market capitalization change of -1.099873114740706%",
-      "commitSig": "2SsK5QNz5s1jhNyV6fTRbGRq1FVdy3WUeKGc2ZuNYQH4upvvQ2zw3QWieT487dTaa4skqh52ifmXJnuWPrdzgMHk",
+      "reason": "Price is oscillating inside a band, as indicated by the 0.213% volatility 24hPct signal.",
+      "commitSig": "3VJW6FdmbbX9UHA314E6vjHmAU4pouvYiafi7pJuxrK7Y7aiVzE4eDLwzmXCoWTtDjq9q7Qhfdtt3ikd3Ggp7NAA",
       "ts": null
     },
     {
-      "seq": 84,
-      "hash": "feabc236938d9e220f681ac9d585a6d37e4eba4d6a836eef10d29cdf79198ea3",
+      "seq": 270,
+      "hash": "415f01e8d9ddd95950e3ddf4ddb6e3e52ca67725fc0bbad5ecd647f3d32d9eb5",
       "mode": "grid",
       "regime": "range",
-      "token": "BIRB / USDC",
-      "health": 99,
-      "liquidityUsd": 1519124.1044,
+      "token": "STONK / SOL",
+      "health": 98,
+      "liquidityUsd": 1016156.9587,
       "model": "llama3.2:3b",
-      "reason": "Price is oscillating within a band (volatility24hPct = 4.02) and the RSI is not extreme (rsi = 42.69) with no signals for trend or danger.",
-      "commitSig": "5nSVoDCfbsTsgwLkVcNDsV7QX9evzmjkyCD6i8D5USrcbC1xLEEegnqNYD4sRXR8LHfUn3QL8GgzXbkMmEFK1x6F",
+      "reason": "Price is oscillating inside a band (volatility24hPct: 11.992) and RSI is 45.72, indicating a neutral sentiment.",
+      "commitSig": "L6aawq7dcW9QWQzBxMKw4ZerSrd9f73W5uxMRzX3KK7TKFGLRxLqH97iP4PcFeadPETzAMik46vtijEckkYNVtk",
       "ts": null
     },
     {
-      "seq": 83,
-      "hash": "ec77bf1c4ad65958b206bce77f13e3446fe41f229cc78411a094985bfc1889d9",
+      "seq": 269,
+      "hash": "ab9d1471aa2f86d1352c395f6159110adff55defbc36dd2c57fcc38adc757245",
       "mode": "grid",
       "regime": "range",
       "token": "PSOL / SOL",
       "health": 98,
-      "liquidityUsd": 782010.2482,
+      "liquidityUsd": 784354.0265,
       "model": "llama3.2:3b",
-      "reason": "Price is oscillating inside a band, as indicated by the 2.708% volatility, which is below the 3% threshold.",
-      "commitSig": "5wtCU8hZXijcYERwEVWiQe8m2DtYbPhg4v7SbFie6gMVodMS9EF8tzPBA6wcMrcsvt2XPFUqcEYoENWAzeQQsx52",
+      "reason": "Price is oscillating within a band (bbWidthPct = 0.6767384036544197) and volatility is negative (-0.239)",
+      "commitSig": "5oZkDyqJJbb7SgbZSU3dAfw43oJL5qHyoxcwbs7gCZhQLj3jyem5RT9K6TeWWaD64PR5qQFEKJP8jCWywxfTAumt",
       "ts": null
     },
     {
-      "seq": 82,
-      "hash": "4f8e11f1c6d13967fd3b0063ef8ca22c12cfe2c40b3f24f8432e7fe0c55ddc6f",
+      "seq": 268,
+      "hash": "b029822f0b216942c7a863b2dce43a22794548cd95970232c3a8a9c2bebecb5c",
       "mode": "grid",
       "regime": "range",
-      "token": "BIRB / USDC",
-      "health": 99,
-      "liquidityUsd": 1519836.9126,
+      "token": "STONK / SOL",
+      "health": 98,
+      "liquidityUsd": 1016632.1681,
       "model": "llama3.2:3b",
-      "reason": "Price is oscillating inside a band (volatility24hPct = 4.265) and RSI is 44.49, indicating a neutral sentiment.",
-      "commitSig": "3WtZdLFcZETA9UWnNgauJhVouTwNxbxo58tKV1jwWbRcirWy2DbbAfy314gbyKm2bKezxBsdWd9kPMnFSU1418jS",
+      "reason": "Price is oscillating inside a band, with a 24h volatility of 12.046% and a global market capitalization change of -1.9297414192808182%",
+      "commitSig": "2MpJGMgn9QrK5cCMHqqUrR8DTosEazZ8zt8KvED2xmuqYLJ2LKEdK3frDzfVG7fiSgHrA5Gewc2TqMxmBatuEPaE",
       "ts": null
     }
   ],

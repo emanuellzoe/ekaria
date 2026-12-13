@@ -1,9 +1,10 @@
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useVideoConfig } from "remotion";
+import { Captions } from "./captions";
 import { Beat, Chain, Gate, Hook, Intro, Outro, Problem, ReceiptScene, Rug, Tamper } from "./scenes";
 import { SCENES, type SceneId, type SfxId } from "./script";
 
 export type Manifest = {
-  vo: Partial<Record<SceneId, { file: string; seconds: number | null }>>;
+  vo: Partial<Record<SceneId, { file: string; seconds: number | null; words?: { w: string; t: number }[] }>>;
   sfx: Partial<Record<SfxId, string>>;
   music: string | null;
 };
@@ -14,10 +15,11 @@ export const VO_LEAD = 8; // frames of breath before each line
 const TAIL = 22; // frames after each line before the next scene
 
 /** Scene length: its voice line (or a reading-speed estimate before audio exists) plus breathing room. */
+const MIN_FRAMES: Partial<Record<SceneId, number>> = { hook: 190 }; // the character skit needs room to land its joke
 export function sceneFrames(id: SceneId, manifest: Manifest): number {
   const s = SCENES.find((x) => x.id === id)!;
   const secs = manifest.vo[id]?.seconds ?? s.vo.split(" ").length / 2.6;
-  return Math.max(75, Math.ceil(secs * FPS) + VO_LEAD + TAIL);
+  return Math.max(MIN_FRAMES[id] ?? 75, Math.ceil(secs * FPS) + VO_LEAD + TAIL);
 }
 
 const VIEW: Record<SceneId, (p: { dur: number }) => React.ReactNode> = {
@@ -35,7 +37,7 @@ const VIEW: Record<SceneId, (p: { dur: number }) => React.ReactNode> = {
 
 /** Sound cues per scene, in frames from the scene start; they follow the same timings as the animations. */
 const CUES: Record<SceneId, (d: number) => [SfxId, number, number?][]> = {
-  hook: (d) => [["impact", 6], ["whoosh", d - 36, 0.7]],
+  hook: (d) => [["boing", 4], ["blip", 18, 0.6], ["blip", 26, 0.5], ["pop", 50], ["boing", 54, 0.6], ["blip", 96, 0.6], ["glitch", 118, 0.5], ["swipe", d - 26]],
   problem: (d) => [["whoosh", 0, 0.5], ["type", 38], ["glitch", 72, 0.8], ["tick", Math.round(d * 0.42)]],
   intro: (d) => [["riser", 0, 0.6], ["impact", 10], ["chime", Math.round(d * 0.35) + 12, 0.6]],
   gate: (d) => [["whoosh", 0, 0.5], ...Array.from({ length: 8 }, (_, i) => ["tick", 8 + i * Math.max(6, Math.floor((d * 0.55) / 8)), 0.5] as [SfxId, number, number]), ["stamp", Math.round(d * 0.45), 0.7]],
@@ -76,6 +78,7 @@ export function EkariaDemo({ manifest, durations }: Props) {
         return (
           <Sequence key={s.id} from={starts[i]} durationInFrames={dur} name={s.id}>
             <View dur={dur} />
+            <Captions text={s.vo} words={vo?.words} lead={VO_LEAD} seconds={vo?.seconds ?? s.vo.split(" ").length / 2.6} />
             {vo && (
               <Sequence from={VO_LEAD}>
                 <Audio src={staticFile(vo.file)} volume={1} />
